@@ -47,6 +47,25 @@ test.describe('One new thing at a time', () => {
         expect(errors.all()).toEqual([]);
     });
 
+    test('a key pressed while it speaks makes it jump to that key\'s place', async ({ page }) => {
+        // a slow voice: it talks for the whole test
+        await page.evaluate(() => { window.speechSynthesis.speak = (u) => { if (u.onstart) u.onstart({}); }; });
+        const { W, H } = await look(page);
+        await page.keyboard.press('KeyP');
+        await expect.poll(async () => (await look(page)).objs.length).toBe(1);
+        await page.waitForTimeout(300);
+        const p = (await look(page)).objs[0];
+        expect(p.x).toBeGreaterThan(W * 0.6);
+        await page.keyboard.press('KeyZ');
+        await page.waitForTimeout(400);
+        const z = await look(page);
+        expect(z.objs.map((x) => x.id)).toEqual([p.id]);
+        expect(z.objs[0].x).toBeLessThan(W * 0.35);
+        expect(z.objs[0].y).toBeGreaterThan(H * 0.55);
+        expect(z.objs[0].y).toBeGreaterThan(p.y + 50);
+        expect(errors.all()).toEqual([]);
+    });
+
     test('press, then slide: it comes to the finger and is carried along', async ({ page }) => {
         const { W, H } = await look(page);
         await tap(page, W * 0.25, H * 0.3);

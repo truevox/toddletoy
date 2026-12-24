@@ -56,7 +56,9 @@ describe('KeyActions.play', () => {
     });
     test('a forearm on the keyboard makes one thing, and a later key works again', async () => {
         const queue = { current: null, waiting: [] };
+        const jumpHere = jest.fn();
         const scene = makeScene({
+            sceneInputHandler: { jumpHere, releaseSpawnLock: jest.fn() },
             speechManager: { queue },
             spawnAndAnnounce: jest.fn(async () => { const obj = {}; queue.current = { obj }; return obj; })
         });
@@ -65,6 +67,7 @@ describe('KeyActions.play', () => {
         expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
         await ka.play(press());
         expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
+        expect(jumpHere).toHaveBeenCalledWith(null, 300, 200); // it came to the key instead
         queue.current = null; // it has said its name
         await ka.play(press());
         expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(2);
