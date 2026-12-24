@@ -100,7 +100,7 @@ export class SpeechManager {
         const noun = getLocalizedString(data, code) || getLocalizedString(data, 'en') ||
             (data.value !== undefined && data.value !== null ? String(data.value) : '');
         let colorWord = '';
-        if (data.color) colorWord = getLocalizedString(data.color, code) || getLocalizedString(data.color, 'en');
+        if (data.color && !data.chunk) colorWord = getLocalizedString(data.color, code) || getLocalizedString(data.color, 'en');
         return composeLabelTokens({
             kind: detectKind(data),
             nounKey: data.value !== undefined && data.value !== null ? String(data.value) : '',
