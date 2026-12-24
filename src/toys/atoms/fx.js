@@ -169,10 +169,13 @@ const DRAW = {
     ctx.save();
     ctx.translate(x, e.y);
     ctx.rotate(-0.35);
+    ctx.fillStyle = '#6b5a1e';
+    ctx.fillRect(r * 1.1, -r * 0.95, r * 0.24, r * 0.4); // stalk
     ctx.beginPath();
-    ctx.moveTo(-r * 1.1, -r * 0.45);
-    ctx.quadraticCurveTo(0, r * 1.5, r * 1.2, -r * 0.55);
-    ctx.quadraticCurveTo(0, r * 0.55, -r * 1.1, -r * 0.45);
+    ctx.moveTo(-r * 1.3, -r * 0.35);
+    ctx.bezierCurveTo(-r * 0.7, r * 1.35, r * 1.05, r * 0.95, r * 1.36, -r * 0.65);
+    ctx.lineTo(r * 1.08, -r * 0.66);
+    ctx.bezierCurveTo(r * 0.6, r * 0.2, -r * 0.3, r * 0.3, -r * 1.3, -r * 0.35);
     ctx.fillStyle = `rgb(${Math.round(120 + 135 * k)},${Math.round(180 + 34 * k)},${Math.round(60 - 20 * k)})`;
     ctx.fill();
     ctx.strokeStyle = '#6b5a1e'; ctx.lineWidth = 2.5; ctx.stroke();

@@ -16,7 +16,7 @@ export function computeLayout(w, h, safeBottom = 0) {
   const r = ballRadius(w, h);
   const trayH = Math.round(r * 3.1) + safeBottom;
   const trayTop = h - trayH;
-  const gap = Math.min(r * 4.2, (w - r * 2) / ELEMENTS.length);
+  const gap = Math.min(r * 4.2, (w - r) / ELEMENTS.length);
   const tray = ELEMENTS.map((el, i) => ({
     el, r, x: w / 2 + (i - (ELEMENTS.length - 1) / 2) * gap, y: trayTop + r * 1.55,
   }));
