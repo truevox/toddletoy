@@ -235,13 +235,13 @@ export const createParade = (play) => {
             saved.length = 0;
         },
         resize() {
-            // a new screen needs a new loop: set off again from where the front now is
+            // a new screen needs a new loop, from where the front now is (nothing new to say)
             for (const line of lines) {
                 if (!line.marching) continue;
-                const left = line.t;
-                line.marching = false;
-                march(line, line.members[0], 0);
-                line.t = left;
+                const lead = line.members[0];
+                line.loop = loopAt(lead.x, lead.y);
+                line.s = line.loop.sNear(lead.x);
+                settle(line);
             }
         },
         save(obj) {

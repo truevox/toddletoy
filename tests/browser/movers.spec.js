@@ -68,7 +68,7 @@ test.describe('Rocket', () => {
         expect(Math.hypot(back.x - home.x, back.y - home.y)).toBeLessThan(30);
         expect(back).toMatchObject({ visible: true, numeral: '' });
         expect(back.captions).toBe(1);
-        expect(Math.abs(back.angle)).toBeLessThan(5);
+        await expect.poll(async () => Math.abs((await get(page, rocket)).angle)).toBeLessThan(5); // after its landing hop
     });
 
     test('the rocket dropped on a number works too, 0 goes at once, big numbers start at ten', async ({ page }) => {

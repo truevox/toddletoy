@@ -38,7 +38,7 @@ export function installReferencePlaything() {
             },
             fling(obj, vx, vy) {
                 note('fling', name(obj), Math.round(vx), Math.round(vy));
-                return name(obj) === 'Rocket';
+                return name(obj) === 'Car'; // (the rocket has a module of its own)
             },
             tap(obj) {
                 note('tap', name(obj));
