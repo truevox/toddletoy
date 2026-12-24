@@ -55,8 +55,12 @@ export function keepFor(obj, baseMs, chunkOnScreen) {
     return baseMs;
 }
 
-/** Screen-capacity order: 0 goes first, then letters a chunk is waiting for, then made things. */
+/** A loaded basket or a topped pizza: other things are inside it. */
+export const holdsThings = (obj) => !!(obj.basketItems?.length || obj.pizzaToppings?.length);
+
+/** Screen-capacity order: 0 goes first, then letters a chunk is waiting for, made things, holders. */
 export function evictionRank(obj, wanted) {
+    if (holdsThings(obj)) return 3;
     if (obj.made) return 2;
     if (isSingleLetter(obj) && wanted.has(String(obj.itemData && obj.itemData.value).toUpperCase())) return 1;
     return 0;

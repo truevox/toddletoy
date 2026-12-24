@@ -17,6 +17,9 @@ Drag one thing onto another and let go. If they fit, they become something new.
 
 An animal and food is not a pair here: the animal eats it (see THINGS-THAT-REACT.md), monkey and banana included.
 
+Pizza and basket come first for letters: a letter let go on a pizza sticks to it, and one let go on a basket (or a
+basket let go on a letter) goes in, even when the names start with that letter (P on the pizza, B in the basket).
+
 ## Rules of feel
 1. **Only a deliberate drop combines**: a real drag, let go gently (under 600 px/s), with the glyphs overlapping. Never
    a tap, a throw, a cancelled touch, or things merely nudging each other.

@@ -16,6 +16,8 @@ import { glyphDistance, glyphHeight, COMBINE_REACH } from './GlyphBox.js';
 import { OfferHalo } from './OfferHalo.js';
 import { setCaptionAlpha, collectDisplayObjects } from '../systems/motion/CaptionFade.js';
 import * as luck from './CombineLuck.js';
+import { isPizza } from '../playthings/pizzaRules.js';
+import { isBasket } from '../playthings/basketRules.js';
 
 const ENTER_GAP = ENGAGE_GAP + 6;   // bodies this close would start pushing: offer
 const HOLD_GAP = ENGAGE_GAP + 26;   // ... and keep offering until this far apart
@@ -99,7 +101,14 @@ export class CombineController {
             hit = !!(this.combination(dragged, target, 'right') || this.combination(dragged, target, 'left'));
             row.set(b, hit);
         }
-        return hit;
+        return hit && !this.heldInstead(dragged, target);
+    }
+
+    /** On a pizza or in a basket a letter is one more thing to hold, not a match. */
+    heldInstead(dragged, target) {
+        const a = dragged.itemData, b = target.itemData;
+        const holder = a.type === 'letter' ? isPizza(target) || isBasket(target) : b.type === 'letter' && isBasket(dragged);
+        return holder && !!this.scene.playthings?.fits(dragged, target);
     }
 
     // ---- offers ---------------------------------------------------------------------
@@ -281,6 +290,6 @@ export class CombineController {
     luckyLetter(spawnType) { return luck.luckyLetter(this, spawnType); }
     wantedSet() { return new Set(luck.wantedFor(this).map(v => String(v).toUpperCase())); }
     keepFor(obj, baseMs, chunkOnScreen) { return this.enabled() ? luck.keepFor(obj, baseMs, chunkOnScreen) : baseMs; }
-    evictionRank(obj, wanted) { return this.enabled() ? luck.evictionRank(obj, wanted) : 0; }
+    evictionRank(obj, wanted) { return this.enabled() || luck.holdsThings(obj) ? luck.evictionRank(obj, wanted) : 0; }
     hasChunk() { return luck.chunksOf(this.scene).length > 0; }
 }

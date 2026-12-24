@@ -1,3 +1,4 @@
+import { pizzaParts } from '../src/game/playthings/pizzaArt.js';
 import { placeTopping, clampToPizza, isPizza, isTopped, MAX_TOPPINGS, PLACE_RADIUS, TOPPING_SCALE } from '../src/game/playthings/pizzaRules.js';
 
 const apart = (list) => list.flatMap((a, i) => list.slice(i + 1).map(b => Math.hypot(a.dx - b.dx, a.dy - b.dy)));
@@ -26,5 +27,58 @@ describe('pizza toppings', () => {
         expect(isPizza({ itemData: { type: 'letter', value: 'P' } })).toBe(false);
         expect(isTopped(pizza)).toBe(false);
         expect(isTopped({ ...pizza, pizzaToppings: [{}] })).toBe(true);
+    });
+});
+
+describe('the pizza disc texture', () => {
+    function fakePlay() {
+        const textures = new Map();
+        const children = [];
+        const scene = {
+            scale: { width: 1000, height: 800 },
+            textures: {
+                exists: (k) => textures.has(k),
+                createCanvas: (k) => textures.set(k, {}) && { getContext: () => context, refresh: () => {} },
+                getTextureKeys: () => [...textures.keys()],
+                remove: (k) => textures.delete(k)
+            },
+            add: {
+                image: (x, y, key) => {
+                    const gone = [];
+                    const go = {
+                        texture: { key }, once: (name, fn) => gone.push(fn),
+                        destroy: () => { gone.forEach((fn) => fn()); children.splice(children.indexOf(go), 1); }
+                    };
+                    children.push(go);
+                    return go;
+                }
+            },
+            children: { list: children }
+        };
+        const context = new Proxy({}, { get: () => () => ({ addColorStop: () => {} }), set: () => true });
+        return { play: { scene }, textures, children, scene };
+    }
+
+    test('the old size goes once nothing shows it, and not before', () => {
+        const { play, textures, children, scene } = fakePlay();
+        textures.set('something-else', {});
+        pizzaParts(play, []);
+        const [small] = [...textures.keys()].slice(1);
+        scene.scale = { width: 500, height: 400 };
+        pizzaParts(play, []);
+        expect(textures.has(small)).toBe(true); // the first pizza is still on screen
+        children.splice(0, 1);
+        pizzaParts(play, []);
+        expect(textures.has(small)).toBe(false);
+        expect(textures.size).toBe(2); // the current disc, and what is not ours
+    });
+
+    test('an old picture still fading out takes its size with it when it goes', () => {
+        const { play, textures, children, scene } = fakePlay();
+        pizzaParts(play, []);
+        scene.scale = { width: 500, height: 400 };
+        pizzaParts(play, []); // rebuilt while the first is still leaving
+        children[0].destroy();
+        expect(textures.size).toBe(1);
     });
 });

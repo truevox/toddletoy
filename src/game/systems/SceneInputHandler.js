@@ -48,6 +48,8 @@ export class SceneInputHandler {
         if (scene.gridMode.enabled && scene.gridMode.gridManager) {
             const gridCell = scene.gridMode.gridManager.getGridCell(x, y);
             if (gridCell) {
+                const held = scene.getObjectUnderPointer(x, y);
+                if (held && scene.playthings?.tap(held)) return; // a loaded basket tips out, not replaced
                 const { row, col } = gridCell;
                 if (!scene.canSpawnAfterMovement()) return;
                 const obj = await scene.spawnObjectInGridCell(row, col, 'random');

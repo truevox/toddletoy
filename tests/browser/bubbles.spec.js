@@ -299,9 +299,29 @@ test.describe('Bubbles', () => {
             most = Math.max(most, (await info(page)).bubbles.length);
         }
         expect(most).toBeLessThanOrEqual(14);
-        expect((await info(page)).bubbles.filter((b) => b.thing).length).toBeGreaterThan(1); // the 1 s cleanup took none
-        const state = await info(page);
-        for (const b of state.bubbles) if (b.thing) expect(state.objects.map((o) => o.id)).toContain(b.thing);
+        const held = (await info(page)).bubbles.filter((b) => b.thing).map((b) => b.thing);
+        expect(held.length).toBeGreaterThan(1); // the 1 s cleanup took none
+        await freeze(page);
+
+        // now fill the screen past its capacity: ordinary things go, the older bubbled ones stay
+        const cap = held.length + 2;
+        await page.evaluate((cap) => {
+            const s = window.appRoutes.getGameScene();
+            s.autoCleanupManager.autoCleanupConfig = { enabled: false };
+            s.configManager.config.advanced.maxObjects = cap;
+        }, cap);
+        const plain = [];
+        for (let i = 0; i < 6; i++) plain.push((await place(page, [items.number(i, 0.1 + 0.15 * i, 0.9)]))[0]);
+        // only a real new thing makes the screen let go of one: press on a bare spot
+        const [fx, fy] = await clearSpot(page);
+        const { width, height } = await info(page);
+        await mouseAt(page, fx * width, fy * height);
+        await page.mouse.down();
+        await page.mouse.up();
+        await expect.poll(async () => (await info(page)).objects.length).toBe(cap);
+        const ids = (await info(page)).objects.map((o) => o.id);
+        for (const id of held) expect(ids).toContain(id);
+        expect(plain.filter((id) => !ids.includes(id)).length).toBeGreaterThanOrEqual(4);
     });
 
     test('a long random session: no errors, nothing stuck', async ({ page }) => {
@@ -334,6 +354,11 @@ test.describe('Bubbles', () => {
             await page.waitForTimeout(rand() * 120);
             if (i % 40 === 39) expect((await info(page)).bubbles.length).toBeLessThanOrEqual(14);
         }
+        // animals dropped on each other march for a while: wait for any parade to stand
+        await expect.poll(() => page.evaluate(() => {
+            const s = window.appRoutes.getGameScene(), parade = s.playthings.modules.find((m) => m.id === 'parade');
+            return s.objects.filter((o) => parade.owns(o)).length;
+        }), { timeout: 30000 }).toBe(0);
         await settle(page, 1500);
         const state = await info(page);
         for (const o of state.objects) {

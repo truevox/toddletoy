@@ -57,6 +57,12 @@ describe('words', () => {
             { text: 'one duck', indices: [1] }
         ]);
     });
+
+    test('numbers in a list are just the number, each said for itself', () => {
+        const five = { value: 5, type: 'number' };
+        expect(listPhrases([five], en)).toEqual([{ text: 'five', indices: [0] }]);
+        expect(listPhrases([five, '🍎', { ...five }], en).map((p) => p.text)).toEqual(['five', 'one apple', 'five']);
+    });
 });
 
 describe('Playthings', () => {

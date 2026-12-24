@@ -12,7 +12,7 @@ import { composeLabelTokens, detectKind, getLabelWords, joinTokens } from '../sp
 import { SpeechQueue } from '../speech/SpeechQueue.js';
 import { WordHighlighter } from '../speech/WordHighlighter.js';
 import { SystemVoiceSource, readSpeechSettings } from '../speech/SystemVoiceSource.js';
-import { queueSteps, dropWaiting, runSilently, stepDuration, SilentRuns } from '../speech/StepSpeech.js';
+import { queueSteps, dropWaiting, runSilently, stepDuration, SilentRuns, yieldLists, handOff } from '../speech/StepSpeech.js';
 
 const MAX_WAITING = 2;
 
@@ -77,6 +77,7 @@ export class SpeechManager {
             const request = { obj, segments: this.buildSegments(obj, language), language };
             if (news) request.segments.unshift(...this.preamble(options.say));
             if (request.segments.length === 0) return;
+            yieldLists(this, obj);
             const result = this.queue.enqueue(request, { again: news });
             this.runSilently(result.dropped);
             if (result.start) this.startRequest(request);
@@ -152,6 +153,7 @@ export class SpeechManager {
 
     playSegment(session) {
         if (session !== this.session) return;
+        session.wordEnded = false;
         if (session.index >= session.request.segments.length || session.skipRest) {
             this.finishRequest();
             return;
@@ -173,6 +175,8 @@ export class SpeechManager {
             this.clearWatchdog();
             this.currentSpeech = null;
             this.highlighter.clear();
+            session.wordEnded = true;
+            if (session.handOff && !session.skipRest) { handOff(this); return; }
             const wait = session.skipRest ? 0 : minimum - (Date.now() - startedAt);
             if (wait > 0) this.stepTimer = setTimeout(() => { if (alive()) next(); }, wait);
             else next();
@@ -183,6 +187,7 @@ export class SpeechManager {
         const estimate = (segment.text.length * 100 + 500) / Math.max(rate, 0.25);
         if (run) {
             minimum = stepDuration(segment.text, rate);
+            session.stepDue = startedAt + minimum;
             run.step(session.index);
             if (!alive()) return; // the callback cancelled or replaced this list
         }

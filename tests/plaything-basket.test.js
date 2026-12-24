@@ -2,6 +2,8 @@ import emojis from '../public/emojis.json';
 import { peekSpots, landingSpot, arcPoint, isBasket, MAX_ITEMS } from '../src/game/playthings/basketRules.js';
 import { isParcel, pack } from '../src/game/playthings/basketParcel.js';
 import { isFood, BASKET } from '../src/game/playthings/kinds.js';
+import { Playthings } from '../src/game/playthings/Playthings.js';
+import { createBasket } from '../src/game/playthings/basket.js';
 
 describe('the basket emoji', () => {
     const basket = emojis.find(e => e.emoji === BASKET);
@@ -60,10 +62,66 @@ describe('parcels', () => {
         expect(isParcel(parcel)).toBe(true);
     });
 
+    test('a place in a line or a flight stays behind', () => {
+        const play = { serialize: () => ({ parade: { line: 'p1', at: 0 }, rocket: { x: 0.5, y: 0.5, n: 3 }, feed: { n: 1 } }) };
+        expect(pack(play, { type: 'emoji', itemData: { emoji: '🐶' } }).play).toEqual({ feed: { n: 1 } });
+        const moving = { serialize: () => ({ parade: { line: 'p1', at: 1 } }) };
+        expect(pack(moving, { type: 'emoji', itemData: { emoji: '🐶' } }).play).toBeUndefined();
+    });
+
     test('corrupt saved parcels are refused', () => {
         for (const bad of [null, 1, {}, { type: 'emoji' }, { type: 'emoji', item: {} }, { type: 'x', item: { value: 1 } }]) {
             expect(isParcel(bad)).toBe(false);
         }
         expect(isParcel({ type: 'number', item: { value: 0 } })).toBe(true);
     });
+});
+
+describe('with "Things react" off, or grid mode on', () => {
+    function setup({ combining = true, grid = false } = {}) {
+        const spawned = [];
+        const scene = {
+            objects: [],
+            gridMode: { enabled: grid },
+            configManager: { config: { advanced: { combining: { enabled: combining } } } },
+            keepObjectInBounds: () => {}
+        };
+        const play = new Playthings(scene, []);
+        play.spawn = (type, item) => { const o = { type, itemData: item }; spawned.push(item.en); return o; };
+        play.moveTo = () => {};
+        play.cue = () => {};
+        play.save = () => {};
+        play.attachments = { add: () => ({}), remove: () => {}, list: () => [] };
+        play.glyph = () => ({ width: 1, height: 1 });
+        play.add(createBasket);
+        const basket = { x: 500, y: 400, itemData: { type: 'emoji', emoji: BASKET, en: 'Basket' } };
+        basket.basketItems = ['Car', 'Dog'].map(en => ({ type: 'emoji', item: { emoji: '🚗', en } }));
+        return { play, basket, spawned };
+    }
+
+    test.each([[{ combining: false }], [{ grid: true }]])('a tap still tips a loaded basket out, at once (%o)', (opts) => {
+        const { play, basket, spawned } = setup(opts);
+        expect(play.tap(basket)).toBe(true);
+        expect(spawned.sort()).toEqual(['Car', 'Dog']);
+        expect(basket.basketItems).toEqual([]);
+        expect(play.tap(basket)).toBe(false); // empty again: an ordinary toy
+    });
+
+    test('nothing else gets through', () => {
+        const { play, basket } = setup({ combining: false });
+        expect(play.tap({ itemData: { emoji: '🚗' } })).toBe(false);
+        expect(play.fits({ itemData: { emoji: '🚗' } }, basket)).toBe(false);
+    });
+});
+
+test('with reduced motion a thing bounced off a full basket stays on the screen', () => {
+    const calls = [];
+    const scene = { keepObjectInBounds: (o) => calls.push(o) };
+    const basket = createBasket({
+        scene, reduced: true, moveTo: () => {}, cue: () => {}, react: () => {}
+    });
+    const full = { x: 990, y: 400, itemData: { type: 'emoji', emoji: BASKET }, basketItems: Array(MAX_ITEMS).fill({}) };
+    const thing = { x: 1000, y: 400, itemData: { type: 'emoji', emoji: '🚗' } };
+    expect(basket.drop(thing, full)).toBe(true);
+    expect(calls).toEqual([thing]);
 });

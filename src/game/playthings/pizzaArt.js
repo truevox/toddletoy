@@ -50,15 +50,29 @@ export function drawPizza(ctx, px) {
     }
 }
 
+const discPx = (scene) => Math.ceil(sizes(scene).glyph * PIZZA_SIZE * dpr(scene));
+
+/** Discs of sizes the screen no longer is, once no picture (but the one going) shows them. */
+function dropOldDiscs(scene, going) {
+    const keep = `tt-pizza-${discPx(scene)}`;
+    const stale = scene.textures.getTextureKeys().filter(k => k.startsWith('tt-pizza-') && k !== keep);
+    if (!stale.length) return;
+    const shown = new Set(scene.children.list.filter(c => c !== going).map(c => c.texture && c.texture.key));
+    for (const key of stale) if (!shown.has(key)) scene.textures.remove(key);
+}
+
 function discImage(scene) {
-    const px = Math.ceil(sizes(scene).glyph * PIZZA_SIZE * dpr(scene));
+    const px = discPx(scene);
     const key = `tt-pizza-${px}`;
     if (!scene.textures.exists(key)) {
         const texture = scene.textures.createCanvas(key, px, px);
         drawPizza(texture.getContext(), px);
         texture.refresh();
     }
-    return { go: scene.add.image(0, 0, key), px };
+    dropOldDiscs(scene);
+    const go = scene.add.image(0, 0, key);
+    if (go.once) go.once('destroy', () => dropOldDiscs(scene, go)); // a rebuilt pizza's old one fades out first
+    return { go, px };
 }
 
 /** Disc first, then one piece per topping; offsets and sizes are in glyph heights. */

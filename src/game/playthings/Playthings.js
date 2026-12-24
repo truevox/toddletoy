@@ -8,6 +8,7 @@
  *   dropFree(obj, x, y)      slow drop that no target took (empty space, or your own visuals); true = handled
  *   fling(obj, vx, vy)       a real throw (px/s), also with reduced motion; true = no normal glide
  *   tap(obj)                 true = replaces the normal tap hop, sound and name
+ *   spill(obj)               tap while playthings are off: only to give back what obj holds
  *   dragStart(obj)           a press really became a drag (give up owns() here)
  *   spawned(obj, pointerId)  a finger on empty space made obj and is still down
  *   pointerDown(x, y, id)    before object hit test and spawning; true = the press is yours
@@ -38,7 +39,7 @@
  *   play.speakName(obj), play.words() (ctx for words.js), play.save()
  *
  * Combining rules (combine/) win over modules. With the parent's switch off or in grid
- * mode only removed, reset, resize, save, restore and restored are called. A hook that
+ * mode only spill, removed, reset, resize, save, restore and restored are called. A hook that
  * throws is logged once and counts as false. Call playthings.save() after changing state.
  *
  *   export const createHat = (play) => ({
@@ -151,7 +152,11 @@ export class Playthings {
     }
 
     fling(obj, vx, vy) { return this.first('fling', obj, vx, vy); }
-    tap(obj) { return this.first('tap', obj); }
+    /** With playthings off one thing still gets through: spill(obj), so nothing stays shut in. */
+    tap(obj) {
+        if (this.enabled()) return this.first('tap', obj);
+        return this.modules.some(m => this.call(m, 'spill', obj) === true);
+    }
     pointerDown(x, y, id) { return this.first('pointerDown', x, y, id); }
     dragStart(obj) { this.live('dragStart', obj); }
     spawned(obj, id) { this.live('spawned', obj, id); }
