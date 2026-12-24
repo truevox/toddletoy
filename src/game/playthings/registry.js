@@ -4,4 +4,6 @@
  * Order is priority: the first module that says yes wins (fits/drop, fling, tap, pointerDown).
  * Add your module with one import and one entry.
  */
-export const REGISTRY = [];
+import { createBasket } from './basket.js';
+
+export const REGISTRY = [createBasket];
