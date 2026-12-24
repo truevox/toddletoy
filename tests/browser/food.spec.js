@@ -432,10 +432,16 @@ test.describe('Interrupted', () => {
 
     test('picking the basket up mid-pour keeps what has not fallen out', async ({ page }) => {
         const basket = await filled(page);
-        await tap(page, basket);
-        await page.waitForTimeout(330);
+        await waitForMoveReady(page);
         const p = await at(page, basket);
-        await dragTo(page, basket, { x: p.x, y: p.y - 120 });
+        const o = await canvasPoint(page, 0, 0);
+        await page.mouse.click(o.x + p.x, o.y + p.y);
+        // straight back on it, with nothing slow in between: the pour takes under a second
+        await page.waitForTimeout(250);
+        await page.mouse.down();
+        await page.mouse.move(o.x + p.x, o.y + p.y - 120, { steps: 3 });
+        await page.waitForTimeout(250);
+        await page.mouse.up();
         await settle(page, 1500);
         const all = await things(page);
         const inside = all.find((o) => o.id === basket).basket.length;
