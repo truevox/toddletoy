@@ -30,6 +30,7 @@ import { Backdrop } from './game/systems/Backdrop.js'
 import { SoftPhysics } from './game/systems/SoftPhysics.js'
 import { installScrapbook } from './game/scrapbook/installScrapbook.js'
 import { CombineController } from './game/combine/CombineController.js'
+import { Playthings } from './game/playthings/Playthings.js'
 
 class GameScene extends Phaser.Scene {
     constructor() {
@@ -75,6 +76,7 @@ class GameScene extends Phaser.Scene {
         this.objectMotion = new ObjectMotion(this);
         this.softPhysics = new SoftPhysics(this); // separation, throw/bounce, screen capacity
         this.combine = new CombineController(this); // drag one thing onto another
+        this.playthings = new Playthings(this); // things that react (game/playthings/)
 
         this.backdrop = new Backdrop(this).create(); // soft living background, depth far below everything
 
@@ -222,6 +224,9 @@ class GameScene extends Phaser.Scene {
 
         this.objectMotion.update(time, delta);
 
+        // Modules move what they own; attachments follow their hosts' motion
+        if (this.playthings) this.playthings.update(time, delta);
+
         // Offer a partner to anything being dragged (before separation, which holds it still)
         if (this.combine) this.combine.update(time, delta);
 
@@ -313,12 +318,14 @@ class GameScene extends Phaser.Scene {
         if (this.gridMode && this.gridMode.enabled) {
             this.lastRenderKey = key;
             this.gridModeController.handleResize();
+            this.playthings?.resize(previous, { width, height });
             if (this.inputManager && this.inputManager.handleResize) this.inputManager.handleResize(previous);
             return;
         }
 
         if (this.lastRenderKey !== undefined && key !== this.lastRenderKey) {
             this.lastRenderKey = key;
+            this.playthings?.resize(previous, { width, height }); // before anything is saved
             rebuildObjectsForResize(this, previous, { width, height });
             if (this.inputManager && this.inputManager.handleResize) this.inputManager.handleResize(previous);
             return;
@@ -333,6 +340,7 @@ class GameScene extends Phaser.Scene {
             this.keepObjectInBounds(obj);
         });
 
+        this.playthings?.resize(previous, { width, height });
         if (this.inputManager && this.inputManager.handleResize) {
             this.inputManager.handleResize(previous);
         }
@@ -428,6 +436,7 @@ class GameScene extends Phaser.Scene {
     destroy() {
         // Clean up all managers
         this.scrapbook?.destroy();
+        this.playthings?.destroy();
         if (this.audioManager) this.audioManager.destroy();
         if (this.particleManager) this.particleManager.destroy();
         if (this.renderManager) this.renderManager.destroy();

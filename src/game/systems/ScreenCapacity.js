@@ -47,6 +47,7 @@ export function enforceCapacity(scene, width, height, maxObjects, crowdCap = Inf
             if (!o || !o.active || isDragged(scene, o)) continue;
             if (scene.speechManager && scene.speechManager.isObjectSpeaking && scene.speechManager.isObjectSpeaking(o)) continue;
             if (combine && combine.holds(o)) continue;
+            if (scene.playthings && scene.playthings.keeps(o)) continue;
             const r = combine ? combine.evictionRank(o, wanted) : 0;
             if (r < rank) { victim = o; rank = r; }
             if (rank === 0) break;

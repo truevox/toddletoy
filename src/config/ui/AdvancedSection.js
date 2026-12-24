@@ -151,8 +151,8 @@ export class AdvancedSection {
                 <div class="combining-section">
                     <label class="advanced-option">
                         <input type="checkbox" id="combining-enabled" checked>
-                        🤝 Let things combine
-                        <span class="advanced-note">Drag one thing onto another to make something new, like 2 + 3 or C + A + T (not in grid mode)</span>
+                        🤝 Things react to each other
+                        <span class="advanced-note">Drag one thing onto another and see what happens, like 2 + 3 or C + A + T (not in grid mode)</span>
                     </label>
                 </div>
 

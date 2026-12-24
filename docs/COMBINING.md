@@ -24,7 +24,7 @@ Drag one thing onto another and let go. If they fit, they become something new.
    order, and if only the other order fits, that one is used.
 4. **Helpful luck.** While a chunk is on screen, new taps favour letters that would extend it.
 5. **What a child made lasts longer** than what a tap made (auto-cleanup and screen capacity).
-6. **No age setting.** One parent switch (Advanced: "Let things combine", on by default). Not in grid mode.
+6. **No age setting.** One parent switch (Advanced: "Things react to each other", on by default). Not in grid mode.
 7. **The same reaction every time.** The first purple and the fiftieth get the same burst and sound.
 
 ## Scrapbook

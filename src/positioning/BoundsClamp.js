@@ -58,6 +58,8 @@ export function getCompositeComponents(obj) {
     if (Array.isArray(numberModes)) {
         numberModes.forEach(c => c && c.object && components.push(c.object));
     }
+    // playthings' attachments, by their rest rectangle (a hop or a tilt never changes a size)
+    if (Array.isArray(obj.attachments)) obj.attachments.forEach(a => a.inBounds && components.push(a));
     return components;
 }
 

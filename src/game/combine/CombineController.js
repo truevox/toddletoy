@@ -82,7 +82,13 @@ export class CombineController {
         return this.rules.findCombination(dragged.itemData, target.itemData, this.context(), side) || null;
     }
 
+    /** A combining rule, or a plaything module (asked every time: it may depend on state). */
     fits(dragged, target) {
+        return this.ruleFits(dragged, target) || !!this.scene.playthings?.fits(dragged, target);
+    }
+
+    ruleFits(dragged, target) {
+        if (this.scene.playthings?.owns(target) || this.scene.playthings?.owns(dragged)) return false;
         const a = dragged.itemData, b = target.itemData;
         if (!a || !b) return false;
         this.context(); // may drop the cache
@@ -116,6 +122,8 @@ export class CombineController {
         const mm = this.scene.movementManager;
         if (mm && mm.hasMovingObject && mm.hasMovingObject(obj.id)) return false;
         for (const [d, offer] of this.offers) if (offer.target === obj && d !== dragged) return false;
+        const play = this.scene.playthings;
+        if (play && play.owns(obj) && !play.targetable(obj)) return false;
         return true;
     }
 
@@ -213,8 +221,20 @@ export class CombineController {
         }
         if (!target) return false;
         const side = dragged.x < target.x ? 'left' : 'right';
-        const found = this.combination(dragged, target, side);
-        return found ? this.combine(dragged, target, found) : false;
+        const found = this.ruleFits(dragged, target) && this.combination(dragged, target, side);
+        return found ? this.combine(dragged, target, found) : this.dropOnPlaything(dragged, target);
+    }
+
+    /** No rule: a plaything may take the drop. */
+    dropOnPlaything(dragged, target) {
+        const scene = this.scene;
+        if (!scene.playthings) return false;
+        this.withdraw(dragged);
+        if (!scene.playthings.drop(dragged, target)) return false;
+        if (scene.audioManager) scene.audioManager.endDrag(dragged);
+        if (scene.softPhysics) scene.softPhysics.wake();
+        if (scene.saveGameState) scene.saveGameState();
+        return true;
     }
 
     /** Make the result first, then take the sources away: nothing can be lost or doubled. */

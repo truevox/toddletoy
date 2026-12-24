@@ -150,10 +150,14 @@ export class SoftPhysics {
 
         let beat = false;
         if (t - this.lastBeat > HEARTBEAT_MS) { beat = true; this.lastBeat = t; }
+        const play = scene.playthings;
         for (let i = 0; i < n; i++) {
             const o = objs[i];
             if (!o || !o.active) continue;
             const s = this.stateFor(o, t);
+            // a plaything moves what it owns: no body, and it never keeps the solver awake
+            if (play && play.owns(o)) { s.owned = true; s.vx = 0; s.vy = 0; continue; }
+            if (s.owned) this.takeBack(o, s, t);
             if (!this.awake) {
                 if (Math.abs(o.x - s.x) > 0.01 || Math.abs(o.y - s.y) > 0.01) this.wake();
             }
@@ -171,6 +175,25 @@ export class SoftPhysics {
         }
         if (!this.awake) return;
         this.step(dt, t);
+    }
+
+    /** Ownership ended: it is an ordinary body again, eased apart from where it was left. */
+    takeBack(o, s, t) {
+        s.owned = false;
+        s.x = o.x; s.y = o.y;
+        s.lowMobUntil = t + NEWBORN_MS; s.lowMob = DROP_MOB;
+        this.measure(o, s, t);
+        this.wake();
+    }
+
+    /** Send an object gliding (px/s), as a throw does; not with reduced motion. */
+    fling(obj, vx, vy) {
+        if (this.reduced || !obj) return;
+        const s = this.stateFor(obj, now());
+        const speed = Math.hypot(vx, vy);
+        const k = speed > MAX_THROW_SPEED ? MAX_THROW_SPEED / speed : 1;
+        s.x = obj.x; s.y = obj.y; s.vx = vx * k; s.vy = vy * k;
+        this.wake();
     }
 
     /** Track ResizeRebuild: objects being re-created are never evicted. */
@@ -229,6 +252,15 @@ export class SoftPhysics {
         const dropped = Math.hypot(this.vel.vx, this.vel.vy) <= MAX_DROP_SPEED;
         if (dropped && !cancelled && this.scene.combine && this.scene.combine.tryCombine(prev)) { this.wake(); return; }
         if (cancelled) { this.vel.vx = 0; this.vel.vy = 0; }
+        const play = this.scene.playthings;
+        if (play && !cancelled && ((dropped && play.dropFree(prev)) || ((this.vel.vx || this.vel.vy) && play.fling(prev, this.vel.vx, this.vel.vy)))) {
+            if (this.scene.audioManager) this.scene.audioManager.endDrag(prev);
+            s.vx = 0; s.vy = 0; s.x = prev.x; s.y = prev.y;
+            this.wake();
+            this.save();
+            return;
+        }
+        if (play && play.owns(prev)) { this.vel.vx = 0; this.vel.vy = 0; }
         const thrown = !this.reduced && (this.vel.vx || this.vel.vy);
         const am = this.scene.audioManager;
         if (am) { if (thrown) am.playThrow(prev); else am.playDrop(prev); }
@@ -245,8 +277,8 @@ export class SoftPhysics {
         // 1. read positions, integrate throws (gliding bodies are fixed for the solver: they push, they are not pushed)
         for (let i = 0; i < n; i++) {
             const o = objs[i], s = o.__soft;
-            bodies[i] = s && o.active ? s : null;
-            if (!s || !o.active) continue;
+            bodies[i] = s && o.active && !s.owned ? s : null;
+            if (!s || !o.active || s.owned) continue;
             s.moved = false; s.glide = false;
             s.x = o.x; s.y = o.y;
             // a thing offered to a dragged one holds still (see combine/CombineController.js)

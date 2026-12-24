@@ -30,14 +30,14 @@ export function noteParts(kind, freq, { bright = false, decayScale = 1 } = {}) {
     return parts;
 }
 
-const sweep = (wave, points, gain, attack, decay, delay = 0) => ({ t: 'sweep', wave, points, gain, attack, decay, delay });
-const noise = (type, points, q, gain, attack, decay, delay = 0) => ({ t: 'noise', filter: { type, points, q }, gain, attack, decay, delay });
+export const sweep = (wave, points, gain, attack, decay, delay = 0) => ({ t: 'sweep', wave, points, gain, attack, decay, delay });
+export const noise = (type, points, q, gain, attack, decay, delay = 0) => ({ t: 'noise', filter: { type, points, q }, gain, attack, decay, delay });
 
-function build(event, ctx, level, parts) {
+export function build(event, ctx, level, parts) {
     const end = parts.reduce((m, p) => Math.max(m, (p.delay || 0) + p.attack + p.decay), 0);
     return {
         event, kind: ctx.kind, noteIndex: ctx.noteIndex, note: noteName(ctx.noteIndex), freq: noteFreq(ctx.noteIndex),
-        pan: ctx.pan, priority: PRIORITY[event] || 1, level, parts, dur: end + 0.02,
+        pan: ctx.pan, priority: ctx.priority || PRIORITY[event] || 1, level, parts, dur: end + 0.02,
     };
 }
 

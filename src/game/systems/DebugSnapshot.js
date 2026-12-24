@@ -46,6 +46,7 @@ function componentObjects(obj) {
         if (c.object) parts.push(c.object);
         if (Array.isArray(c.objects)) parts.push(...c.objects);
     });
+    (obj.attachments || []).forEach(a => { if (a.inBounds) parts.push(a); });
     return parts.filter(p => p && p.active !== false);
 }
 
@@ -67,6 +68,7 @@ export function buildSnapshot(scene) {
         renderScale: dpr(scene),
         canvas: { width: canvas.width, height: canvas.height },
         objects,
-        overlaps: countOverlaps(objects.map(o => o.bounds))
+        overlaps: countOverlaps(objects.map(o => o.bounds)),
+        playthings: scene.playthings ? scene.playthings.snapshot() : null
     };
 }

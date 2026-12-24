@@ -35,5 +35,7 @@ export function applyPose(obj, pose, liftPx) {
         obj.originY = 0.5 - ly / (obj.height * sy);
         if (typeof obj.updateDisplayOrigin === 'function') obj.updateDisplayOrigin();
     }
-    if (pose.alpha !== undefined && obj.alpha !== pose.alpha) obj.alpha = pose.alpha;
+    obj.poseAlpha = pose.alpha;
+    const alpha = obj.glyphHidden ? 0 : pose.alpha;
+    if (alpha !== undefined && obj.alpha !== alpha) obj.alpha = alpha;
 }

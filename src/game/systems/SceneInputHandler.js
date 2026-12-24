@@ -11,6 +11,14 @@ const now = () => Date.now();
 const MOUSE_ID = 0;
 const LEGACY_ID = 'legacy'; // a drag set through the old scene.draggedObject property
 
+/** Is (x, y) on one of the object's touchable attachments? */
+function hitsAttachment(obj, x, y) {
+    const list = obj.attachments;
+    if (!list) return false;
+    for (const a of list) if (a.hit && a.visible && a.getBounds().contains(x, y)) return true;
+    return false;
+}
+
 export class SceneInputHandler {
     constructor(scene) {
         this.scene = scene;
@@ -52,6 +60,8 @@ export class SceneInputHandler {
         // A finger landing on (or just by) an object another finger is holding does nothing: no tug-of-war,
         // and no new object under a lifted, tilted drag
         if (this.nearDragged(x, y)) return;
+        // A plaything may claim the press (it is still tracked: moves and the lift reach it)
+        if (scene.playthings?.pointerDown(x, y, id)) { rec.consumed = true; rec.moved = true; return; }
         const hitObject = scene.getObjectUnderPointer(x, y);
         const isSpeaking = scene.speechManager.getIsSpeaking();
 
@@ -61,7 +71,8 @@ export class SceneInputHandler {
         if (!hitObject) {
             if (scene.spawnGuard.canSpawn(id, now())) {
                 scene.spawnGuard.noteSpawn(id, now());
-                await scene.spawnAndAnnounce(x, y, 'random');
+                const made = await scene.spawnAndAnnounce(x, y, 'random');
+                if (made && this.registry.get(id) === rec) scene.playthings?.spawned(made, id);
             }
             return;
         }
@@ -83,6 +94,7 @@ export class SceneInputHandler {
     nearDragged(x, y) {
         for (const o of this.scene.getDraggedObjects()) {
             if (!o || !o.active || typeof o.getBounds !== 'function') continue;
+            if (hitsAttachment(o, x, y)) return true;
             const b = o.getBounds();
             const padX = Math.max(12, b.width * 0.2), padY = Math.max(12, b.height * 0.3);
             if (x >= b.x - padX && x <= b.x + b.width + padX && y >= b.y - padY && y <= b.y + b.height + padY) return true;
@@ -107,12 +119,14 @@ export class SceneInputHandler {
         const { x, y } = data;
         const rec = this.registry.get(data.id ?? MOUSE_ID);
         if (!rec) return;
+        this.scene.playthings?.pointerMove(x, y, rec.id);
 
         // A press that has not wandered yet is still a possible tap: do not shove the object
         if (trackMove(rec, x, y, now()) || !rec.obj) return; // still a possible tap, or nothing held
 
         const obj = rec.obj;
         if (!obj.active) { this.registry.dropObject(obj); return; }
+        if (!rec.pickedUp) this.scene.playthings?.dragStart(obj); // before it moves
         // Use immediate positioning during drag (no lerp lag)
         this.scene.moveObjectTo(obj, x, y, false); // false = instant, no smooth lerp
         this.scene.spawnGuard.noteMove(rec.id, now());
@@ -137,6 +151,8 @@ export class SceneInputHandler {
         if (!tap || !tapObj) return;
         if (this.scene.objects && this.scene.objects.indexOf(tapObj) === -1) return;
 
+        if (this.scene.playthings?.tap(tapObj)) return; // a plaything answers this tap itself
+
         // A tap: react, and say the name again whether or not speech was running
         if (this.scene.objectMotion) this.scene.objectMotion.react(tapObj);
         this.scene.audioManager.playTap(tapObj);
@@ -150,6 +166,7 @@ export class SceneInputHandler {
         if (rec.obj) this.stopDragging(id, { cancelled });
         this.registry.end(id);
         this.releaseSpawnLock();
+        this.scene.playthings?.pointerUp(id, { cancelled });
     }
 
     /** The post-spawn input lock (used by keys / gamepad too) ends when no finger is down. */
@@ -212,7 +229,7 @@ export class SceneInputHandler {
         // Find the topmost object at the given coordinates
         for (let i = this.scene.objects.length - 1; i >= 0; i--) {
             const obj = this.scene.objects[i];
-            if (obj.active && obj.getBounds().contains(x, y)) {
+            if (obj.active && (obj.getBounds().contains(x, y) || hitsAttachment(obj, x, y))) {
                 return obj;
             }
         }

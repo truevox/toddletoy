@@ -12,6 +12,7 @@ import { composeLabelTokens, detectKind, getLabelWords, joinTokens } from '../sp
 import { SpeechQueue } from '../speech/SpeechQueue.js';
 import { WordHighlighter } from '../speech/WordHighlighter.js';
 import { SystemVoiceSource, readSpeechSettings } from '../speech/SystemVoiceSource.js';
+import { queueSteps, dropWaiting, runSilently, stepDuration, SilentRuns } from '../speech/StepSpeech.js';
 
 const MAX_WAITING = 2;
 
@@ -29,6 +30,8 @@ export class SpeechManager {
         this.currentLanguageCodes = [];
         this.speechTimeoutId = null;  // watchdog / silent pacing timer
         this.tokenCounter = 0;        // guards late callbacks of finished segments
+        this.silentRuns = new SilentRuns(); // step lists pushed out of the queue
+        this.stepTimer = null;
 
         this.onVisibilityChange = () => {
             if (typeof document !== 'undefined' && document.visibilityState === 'visible') this.source.resumeIfPaused();
@@ -67,7 +70,7 @@ export class SpeechManager {
 
         // Already speaking or waiting: a repeat tap must not add a duplicate
         const news = !!(options.say && options.say.length);
-        if (news) this.queue.removeWaiting(obj); // its plain name is about to be said anyway
+        if (news) this.dropWaiting(obj); // its plain name is about to be said anyway
         else if (this.queue.has(obj)) return;
 
         try {
@@ -75,12 +78,25 @@ export class SpeechManager {
             if (news) request.segments.unshift(...this.preamble(options.say));
             if (request.segments.length === 0) return;
             const result = this.queue.enqueue(request, { again: news });
+            this.runSilently(result.dropped);
             if (result.start) this.startRequest(request);
         } catch (error) {
             console.error('Speech failed, continuing silently:', error);
             this.finishRequest();
         }
     }
+
+    /**
+     * Say a list of texts, paced, in the first enabled language (see speech/StepSpeech.js).
+     * onStep(i) as each starts; onDone(completed) exactly once. queue:false replaces this
+     * object's waiting or running list.
+     */
+    speakSteps(obj, steps, options) { queueSteps(this, obj, steps, options); }
+
+    /** Waiting requests of `obj` are withdrawn; a step list among them is told so. */
+    dropWaiting(obj, options) { dropWaiting(this, obj, options); }
+
+    runSilently(requests) { runSilently(this, requests); }
 
     /** One segment per language: ordered tokens and the label words for the caption. */
     buildSegments(obj, language) {
@@ -140,28 +156,42 @@ export class SpeechManager {
             this.finishRequest();
             return;
         }
+        const run = session.request.run;
+        const startedAt = Date.now();
         const segment = session.request.segments[session.index];
         const token = ++this.tokenCounter;
         const alive = () => token === this.tokenCounter && session === this.session;
         let ended = false;
+        let minimum = 0; // a step list is never gabbled, however fast the voice reports back
+        const next = () => {
+            session.index++;
+            this.playSegment(session);
+        };
         const endSegment = () => {
             if (ended || !alive()) return;
             ended = true;
             this.clearWatchdog();
             this.currentSpeech = null;
             this.highlighter.clear();
-            session.index++;
-            this.playSegment(session);
+            const wait = session.skipRest ? 0 : minimum - (Date.now() - startedAt);
+            if (wait > 0) this.stepTimer = setTimeout(() => { if (alive()) next(); }, wait);
+            else next();
         };
 
-        const { rate, volume } = readSpeechSettings(this.scene.configManager ? this.scene.configManager.getSpeechConfig() : null);
+        const speechConfig = this.scene.configManager ? this.scene.configManager.getSpeechConfig() : null;
+        const { rate, volume } = readSpeechSettings(speechConfig);
         const estimate = (segment.text.length * 100 + 500) / Math.max(rate, 0.25);
+        if (run) {
+            minimum = stepDuration(segment.text, rate);
+            run.step(session.index);
+            if (!alive()) return; // the callback cancelled or replaced this list
+        }
         const caption = segment.silent ? [] : this.captionWords(session.request.obj, segment.languageCode);
         this.highlighter.begin(session.request.obj, caption, estimate);
 
         let handle = null;
         try {
-            handle = this.source.speak({ ...segment, rate, volume }, {
+            handle = run && speechConfig && speechConfig.mute ? null : this.source.speak({ ...segment, rate, volume }, {
                 onStart: () => {},
                 onWord: (index) => { if (alive()) this.highlighter.onWord(index); },
                 onEnd: endSegment,
@@ -174,10 +204,11 @@ export class SpeechManager {
             console.warn('Voice source failed, continuing silently:', error);
             handle = null;
         }
+        if (ended || !alive()) return; // it reported back before speak() returned
         this.currentSpeech = handle;
 
         // Watchdog: some browsers never fire `end`. With no sound at all this paces the silent highlight.
-        const limit = handle ? estimate * 2 + 2000 : estimate;
+        const limit = handle ? estimate * 2 + 2000 : Math.max(estimate, minimum);
         this.clearWatchdog();
         this.speechTimeoutId = setTimeout(() => {
             if (!alive()) return;
@@ -195,6 +226,7 @@ export class SpeechManager {
     }
 
     clearWatchdog() {
+        clearTimeout(this.stepTimer);
         if (this.speechTimeoutId) {
             clearTimeout(this.speechTimeoutId);
             this.speechTimeoutId = null;
@@ -203,6 +235,8 @@ export class SpeechManager {
 
     /** The current request is done (or abandoned): unlock and start the next waiting one. */
     finishRequest() {
+        const run = this.session && this.session.request.run;
+        const completed = !!run && !this.session.skipRest && !run.stopped;
         this.tokenCounter++;
         this.clearWatchdog();
         this.highlighter.clear();
@@ -213,6 +247,7 @@ export class SpeechManager {
         let next = this.queue.advance();
         while (next && this.isGone(next.obj)) next = this.queue.advance();
         if (next) this.startRequest(next);
+        if (run) run.finish(completed);
     }
 
     isGone(obj) {
@@ -225,7 +260,8 @@ export class SpeechManager {
      */
     objectRemoved(obj) {
         if (!obj) return;
-        this.queue.removeWaiting(obj);
+        this.dropWaiting(obj);
+        this.silentRuns.stop(obj);
         if (this.session && this.session.request.obj === obj) {
             this.session.skipRest = true;
             this.highlighter.clear(); // its captions are going away
@@ -248,6 +284,7 @@ export class SpeechManager {
     /** Stop everything immediately: the current word, the queue, the highlight. */
     cancelSpeech() {
         const hadSound = !!this.currentSpeech;
+        const runs = [this.session && this.session.request, ...this.queue.waiting].filter(r => r && r.run).map(r => r.run);
         this.tokenCounter++;
         this.session = null;
         this.queue.clear();
@@ -257,6 +294,8 @@ export class SpeechManager {
         this.currentSpeech = null;
         this.isSpeaking = false;
         this.currentSpeakingObject = null;
+        for (const run of runs) run.finish(false);
+        this.silentRuns.stop();
     }
 
     destroy() {

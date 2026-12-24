@@ -19,10 +19,11 @@ export class SpeechQueue {
      * Add a request. Returns { start, dropped }: `start` is true when nothing was
      * speaking so the caller should begin it now; `dropped` lists requests pushed
      * out because more than maxWaiting were waiting (oldest first).
-     * `again` allows an object that is speaking now to wait for a second turn (it has something new to say).
+     * `again` allows an object that is speaking now to wait for a second turn (it has something new to say);
+     * `always` queues it whatever else that object has.
      */
-    enqueue(request, { again = false } = {}) {
-        const duplicate = again ? this.waiting.some(r => r.obj === request.obj) : this.has(request.obj);
+    enqueue(request, { again = false, always = false } = {}) {
+        const duplicate = !always && (again ? this.waiting.some(r => r.obj === request.obj) : this.has(request.obj));
         if (duplicate) return { start: false, dropped: [], duplicate: true };
         if (!this.current) {
             this.current = request;

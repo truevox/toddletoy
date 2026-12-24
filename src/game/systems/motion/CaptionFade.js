@@ -22,5 +22,6 @@ export function collectDisplayObjects(obj) {
     if (groups) groups.forEach(g => (g.words || []).forEach(w => w && items.push(w)));
     const rows = obj.componentLayout && obj.componentLayout.numberModes;
     if (rows) rows.forEach(r => r && r.object && items.push(r.object));
+    if (obj.attachments) obj.attachments.forEach(a => items.push(a.go));
     return items;
 }

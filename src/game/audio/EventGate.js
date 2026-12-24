@@ -14,6 +14,18 @@ const RULES = {
     bounce: { gap: 70, perKey: 250 },
     pop: { gap: 55, perKey: 0 },
     combine: { gap: 0, perKey: 0 },
+    // playthings' cues (CueRecipes.js)
+    munch: { gap: 120, perKey: 180 },
+    stick: { gap: 60, perKey: 0 },
+    plop: { gap: 60, perKey: 0 },
+    tumble: { gap: 150, perKey: 0 },
+    tick: { gap: 0, perKey: 100 },
+    launch: { gap: 200, perKey: 400 },
+    land: { gap: 150, perKey: 300 },
+    join: { gap: 80, perKey: 0 },
+    step: { gap: 180, perKey: 0 },
+    blow: { gap: 300, perKey: 0 },
+    bubblePop: { gap: 45, perKey: 0 },
 };
 const SAME_MS = 30;
 
