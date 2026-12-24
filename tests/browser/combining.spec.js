@@ -107,6 +107,9 @@ test.describe('Combining', () => {
         expect(s.halos).toBe(1);
         const held = s.objects.find((o) => o.id === b);
         expect(Math.hypot(held.x - before.x, held.y - before.y)).toBeLessThan(1);
+        const captionAlpha = () => page.evaluate((id) => window.appRoutes.getGameScene().objects
+            .find((o) => o.id === id).allLanguageWords[0].words[0].alpha, a);
+        expect(await captionAlpha()).toBe(0); // the carried thing's captions do not print over the target's
         // dragged away again: the glow goes and nothing has combined
         const o = await canvasPoint(page, 0, 0);
         await page.mouse.move(o.x + 80, o.y + 100, { steps: 8 });
@@ -116,6 +119,7 @@ test.describe('Combining', () => {
         s = await state(page);
         expect(s.halos).toBe(0);
         expect(s.objects).toHaveLength(2);
+        expect(await captionAlpha()).toBe(1);
     });
 
     test('a fast throw across a fitting thing does not combine', async ({ page }) => {

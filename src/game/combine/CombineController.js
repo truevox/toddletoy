@@ -14,6 +14,7 @@ import { isDragged } from '../input/dragAccess.js';
 import { toColorInt } from '../systems/EffectColors.js';
 import { glyphDistance, glyphHeight, COMBINE_REACH } from './GlyphBox.js';
 import { OfferHalo } from './OfferHalo.js';
+import { setCaptionAlpha, collectDisplayObjects } from '../systems/motion/CaptionFade.js';
 import * as luck from './CombineLuck.js';
 
 const ENTER_GAP = ENGAGE_GAP + 6;   // bodies this close would start pushing: offer
@@ -158,7 +159,15 @@ export class CombineController {
     offer(dragged, target) {
         target.offered = true;
         this.offers.set(dragged, { target, halo: new OfferHalo(this.scene, target, this.reduced) });
+        this.showOnTop(dragged);
         if (this.scene.softPhysics) this.scene.softPhysics.wake();
+    }
+
+    /** The two now overlap: draw the one being carried on top and hush its captions. */
+    showOnTop(dragged) {
+        const list = this.scene.children;
+        if (list && list.bringToTop) for (const part of collectDisplayObjects(dragged)) list.bringToTop(part);
+        setCaptionAlpha(dragged, 0);
     }
 
     withdraw(dragged) {
@@ -166,6 +175,7 @@ export class CombineController {
         if (!offer) return;
         this.offers.delete(dragged);
         offer.target.offered = false;
+        setCaptionAlpha(dragged, 1);
         offer.halo.destroy();
         if (this.scene.softPhysics) this.scene.softPhysics.wake();
     }

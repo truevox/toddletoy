@@ -103,6 +103,21 @@ describe('CombineController offers', () => {
         expect(offered).toEqual([target]);
     });
 
+    test('the carried thing is drawn on top with its captions hushed while offered', () => {
+        scene.children = { bringToTop: jest.fn() };
+        thing(scene, 300, 300, item('a'));
+        const dragged = thing(scene, 200, 300, item('a'));
+        const caption = { alpha: 1 };
+        dragged.allLanguageWords = [{ words: [caption] }];
+        const rec = drag(scene, dragged, 250, 300);
+        combine.update(0, 16);
+        expect(scene.children.bringToTop).toHaveBeenCalledWith(dragged);
+        expect(caption.alpha).toBe(0);
+        dragged.x = rec.x = 50;
+        combine.update(0, 16);
+        expect(caption.alpha).toBe(1);
+    });
+
     test('release, setting off and removal all withdraw the offer', () => {
         const target = thing(scene, 300, 300, item('a'));
         const dragged = thing(scene, 200, 300, item('a'));
