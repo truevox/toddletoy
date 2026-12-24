@@ -148,6 +148,14 @@ export class AdvancedSection {
                     </div>
                 </div>
 
+                <div class="combining-section">
+                    <label class="advanced-option">
+                        <input type="checkbox" id="combining-enabled" checked>
+                        🤝 Let things combine
+                        <span class="advanced-note">Drag one thing onto another to make something new, like 2 + 3 or C + A + T (not in grid mode)</span>
+                    </label>
+                </div>
+
                 <div class="grid-mode-section">
                     <h3 class="subsection-title" data-help-anchor="grid-mode">📐 Grid Mode (Advanced)</h3>
                     <p class="section-help">Optional structured layout where objects snap to a fixed grid. When disabled (default), objects can be placed anywhere.</p>
@@ -225,6 +233,9 @@ export class AdvancedSection {
         countingRadios.forEach(radio => {
             radio.addEventListener('change', onConfigChange);
         });
+
+        const combining = this.container.querySelector('#combining-enabled');
+        if (combining) combining.addEventListener('change', onConfigChange);
 
         // Auto-cleanup controls
         const cleanupCheckbox = this.container.querySelector('#auto-cleanup-enabled');

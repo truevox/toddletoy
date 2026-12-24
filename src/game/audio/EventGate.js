@@ -13,6 +13,7 @@ const RULES = {
     throw: { gap: 60, perKey: 0 },
     bounce: { gap: 70, perKey: 250 },
     pop: { gap: 55, perKey: 0 },
+    combine: { gap: 0, perKey: 0 },
 };
 const SAME_MS = 30;
 

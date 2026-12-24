@@ -168,9 +168,9 @@ test.describe('Multi-touch sandbox', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
         await expect.poll(async () => (await state(page)).dragged.length).toBe(0);
         await expect.poll(async () => (await state(page)).voices, { timeout: 4000 }).toBe(0);
+        await expect.poll(async () => (await state(page)).drags).toBe(0); // settled on the next frame
         const s = await state(page);
         expect(s.isDragging).toBe(false);
-        expect(s.drags).toBe(0);
         expect(s.open).toBe(0);
         // the toy still works afterwards
         await send('touchStart', { 1: { x: W * 0.5, y: H * 0.9 } });

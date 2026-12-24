@@ -63,6 +63,8 @@ export function loadCurrentConfig(screen) {
     }
     screen.setCheckboxValue('#skip-config-checkbox', config.advanced.skipConfig);
 
+    screen.setCheckboxValue('#combining-enabled', config.advanced.combining.enabled);
+
     // Auto-cleanup configuration
     screen.setCheckboxValue('#auto-cleanup-enabled', config.advanced.autoCleanup.enabled);
     screen.setInputValue('#cleanup-timer-seconds', config.advanced.autoCleanup.timeoutSeconds);
@@ -249,6 +251,10 @@ export function buildConfigFromUI(screen) {
                 // Counting mode is a radio group
                 objectCounting: checked('#object-counting-enabled', nm.objectCounting),
                 onlyApples: checked('#only-apples-enabled', nm.onlyApples)
+            },
+            combining: {
+                ...cur.advanced.combining,
+                enabled: checked('#combining-enabled', cur.advanced.combining?.enabled !== false)
             },
             autoCleanup: {
                 ...cur.advanced.autoCleanup,

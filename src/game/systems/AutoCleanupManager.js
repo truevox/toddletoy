@@ -46,6 +46,8 @@ export class AutoCleanupManager {
             return;
         }
         
+        const combine = this.scene.combine;
+        const chunkOnScreen = !!combine && combine.hasChunk();
         const objectsToCleanup = this.scene.objects.filter(obj => {
             if (!obj || !obj.active) return false;
             
@@ -56,12 +58,15 @@ export class AutoCleanupManager {
             
             // ...or objects a finger is holding right now
             if (isDragged(this.scene, obj)) return false;
+            // ...or one glowing as the partner for it
+            if (combine && combine.holds(obj)) return false;
 
             // Only cleanup objects that have a lastTouchedTime (were actually interacted with)
             if (!obj.lastTouchedTime) return false;
             
             const timeSinceLastTouch = now - obj.lastTouchedTime;
-            return timeSinceLastTouch > timeoutMs;
+            // things a child made (or still needs) last longer
+            return timeSinceLastTouch > (combine ? combine.keepFor(obj, timeoutMs, chunkOnScreen) : timeoutMs);
         });
         
         objectsToCleanup.forEach(obj => {

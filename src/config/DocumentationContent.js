@@ -66,6 +66,8 @@ export const documentationSections = [
         <li>Encourage your child to explore and ask questions</li>
         <li>Point at objects and say their names together</li>
         <li>Ask "What color is that?" or "What number is this?"</li>
+        <li>Drag one thing onto another to see if they combine: 2 + 3, red + blue, C + A + T. Things that fit will glow</li>
+        <li>Open the little book in the corner together to see what you have found, and hunt for what is missing</li>
         <li>Celebrate discoveries with excitement and praise</li>
         <li>Use the multilingual features to teach new languages together</li>
       </ul>

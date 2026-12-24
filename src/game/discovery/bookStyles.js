@@ -85,7 +85,9 @@ const CSS = `
 
 @media (min-width: 700px) {
     .book-head { grid-template-columns: 170px 1fr auto; grid-template-areas: "progress tabs close"; gap: 14px; padding: 10px 14px 0; }
-    .book-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; padding: 14px; }
+    .book-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 14px; }
+    .book-name { font-size: 21px; }
+    .book-name2 { font-size: 17px; }
 }
 @keyframes book-bounce { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.28); } 55% { transform: scale(0.9); } 75% { transform: scale(1.08); } }
 @keyframes book-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }

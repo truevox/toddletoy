@@ -24,8 +24,11 @@ export class MotionGhosts {
 
     get count() { return this.ghosts.length; }
 
-    /** @param {Array} items display objects; items[0] is the glyph. */
-    add(items, size, reduced) {
+    /**
+     * @param {Array} items display objects; items[0] is the glyph.
+     * @param {{x:number,y:number}} [into] slide and shrink into this point (combining) instead of popping
+     */
+    add(items, size, reduced, into) {
         const snaps = [];
         for (const it of items) {
             if (!it) continue;
@@ -34,7 +37,7 @@ export class MotionGhosts {
             snaps.push(snapshot(it));
         }
         if (snaps.length === 0) return;
-        this.ghosts.push({ items: snaps, t: 0, size: size || 60, reduced, dur: reduced ? GHOST_REDUCED_MS : GHOST_MS });
+        this.ghosts.push({ items: snaps, t: 0, size: size || 60, reduced, into, dur: reduced ? GHOST_REDUCED_MS : GHOST_MS });
     }
 
     update(dtMs) {
@@ -46,6 +49,7 @@ export class MotionGhosts {
                 this.ghosts.splice(i, 1);
                 continue;
             }
+            if (g.into) { this.merge(g, g.t / g.dur); continue; }
             ghostPose(g.t / g.dur, g.reduced, this.pose);
             const p = this.pose;
             const ax = g.items[0].x, ay = g.items[0].y; // captions shrink toward the glyph, keeping their layout
@@ -59,6 +63,22 @@ export class MotionGhosts {
                 go.y = ay + (s.y - ay) * p.sy - p.lift * g.size;
                 go.alpha = s.a * p.alpha;
             }
+        }
+    }
+
+    /** Everything slides to the meeting point while shrinking and fading (still and fading if reduced). */
+    merge(g, u) {
+        const ax = g.items[0].x, ay = g.items[0].y;
+        const k = g.reduced ? 1 : 1 - 0.8 * u;
+        const e = g.reduced ? 0 : 1 - (1 - u) * (1 - u);
+        for (const s of g.items) {
+            const go = s.go;
+            go.scaleX = s.sx * k;
+            go.scaleY = s.sy * k;
+            const cx = ax + (s.x + s.cxOff * s.sx - ax) * k + (g.into.x - ax) * e;
+            go.x = cx - s.cxOff * go.scaleX;
+            go.y = ay + (s.y - ay) * k + (g.into.y - ay) * e;
+            go.alpha = s.a * (1 - u);
         }
     }
 

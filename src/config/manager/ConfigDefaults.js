@@ -65,6 +65,10 @@ export function getDefaults() {
             skipConfig: false,
             // Most objects on screen at once: 0 = automatic (from object size and screen area)
             maxObjects: 0,
+            // Drag one thing onto another and, if they fit, they become something new
+            combining: {
+                enabled: true
+            },
             // Calm by default: a number shows its numeral and caption. The other
             // ways of showing it are opt-in (Advanced settings).
             numberModes: {

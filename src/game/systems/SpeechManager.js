@@ -53,7 +53,8 @@ export class SpeechManager {
 
     // ---- requests -------------------------------------------------------------------
 
-    speakText(obj, language = 'en') {
+    /** @param {{say?: Object[]}} [options] items named first, in the first enabled language, in the same request */
+    speakText(obj, language = 'en', options = {}) {
         if (!obj || !obj.itemData) {
             console.warn('Invalid object for speech');
             return;
@@ -65,12 +66,15 @@ export class SpeechManager {
         if (this.scene.updateObjectTouchTime) this.scene.updateObjectTouchTime(obj);
 
         // Already speaking or waiting: a repeat tap must not add a duplicate
-        if (this.queue.has(obj)) return;
+        const news = !!(options.say && options.say.length);
+        if (news) this.queue.removeWaiting(obj); // its plain name is about to be said anyway
+        else if (this.queue.has(obj)) return;
 
         try {
             const request = { obj, segments: this.buildSegments(obj, language), language };
+            if (news) request.segments.unshift(...this.preamble(options.say));
             if (request.segments.length === 0) return;
-            const result = this.queue.enqueue(request);
+            const result = this.queue.enqueue(request, { again: news });
             if (result.start) this.startRequest(request);
         } catch (error) {
             console.error('Speech failed, continuing silently:', error);
@@ -84,6 +88,7 @@ export class SpeechManager {
         const config = this.scene.configManager ? this.scene.configManager.getConfig() : null;
         const enabled = config?.languages?.enabled || [{ code: 'en' }];
         const codes = (language === 'both' || language === 'all') ? enabled.map(l => l.code) : [language];
+        if (data.chunk) codes.length = 1; // "CA" is the same in every language: say it once
         const fallbackValue = data.value !== undefined && data.value !== null ? String(data.value) : '';
         const segments = [];
         codes.forEach(code => {
@@ -94,6 +99,14 @@ export class SpeechManager {
             segments.push({ languageCode: code, tokens, text, words: getLabelWords(text) });
         });
         return segments;
+    }
+
+    /** "red circle, blue star": what went in, said before what came out; no caption to light. */
+    preamble(items) {
+        const config = this.scene.configManager ? this.scene.configManager.getConfig() : null;
+        const code = config?.languages?.enabled?.[0]?.code || 'en';
+        const text = items.map(item => joinTokens(this.tokensFor(item, code), code)).filter(Boolean).join(', ');
+        return text ? [{ languageCode: code, tokens: [], text, words: getLabelWords(text), silent: true }] : [];
     }
 
     tokensFor(data, code) {
@@ -143,7 +156,8 @@ export class SpeechManager {
 
         const { rate, volume } = readSpeechSettings(this.scene.configManager ? this.scene.configManager.getSpeechConfig() : null);
         const estimate = (segment.text.length * 100 + 500) / Math.max(rate, 0.25);
-        this.highlighter.begin(session.request.obj, this.captionWords(session.request.obj, segment.languageCode), estimate);
+        const caption = segment.silent ? [] : this.captionWords(session.request.obj, segment.languageCode);
+        this.highlighter.begin(session.request.obj, caption, estimate);
 
         let handle = null;
         try {

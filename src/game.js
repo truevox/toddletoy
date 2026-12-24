@@ -29,6 +29,9 @@ import { rebuildObjectsForResize } from './game/systems/ResizeRebuild.js'
 import { Backdrop } from './game/systems/Backdrop.js'
 import { SoftPhysics } from './game/systems/SoftPhysics.js'
 import { installDiscoveryBook } from './game/discovery/installDiscoveryBook.js'
+import { CombineController } from './game/combine/CombineController.js'
+import { Discoveries } from './game/combine/Discoveries.js'
+import { safeStorage } from './utils/safeStorage.js'
 
 class GameScene extends Phaser.Scene {
     constructor() {
@@ -73,6 +76,8 @@ class GameScene extends Phaser.Scene {
         this.autoCleanupManager = new AutoCleanupManager(this);
         this.objectMotion = new ObjectMotion(this);
         this.softPhysics = new SoftPhysics(this); // separation, throw/bounce, screen capacity
+        this.discoveries = new Discoveries(safeStorage);
+        this.combine = new CombineController(this); // drag one thing onto another
 
         this.backdrop = new Backdrop(this).create(); // soft living background, depth far below everything
 
@@ -219,6 +224,9 @@ class GameScene extends Phaser.Scene {
         this.movementManager.updateObjectMovements();
 
         this.objectMotion.update(time, delta);
+
+        // Offer a partner to anything being dragged (before separation, which holds it still)
+        if (this.combine) this.combine.update(time, delta);
 
         // Keep objects apart, glide thrown ones, hold the screen to its capacity
         if (this.softPhysics) this.softPhysics.update();

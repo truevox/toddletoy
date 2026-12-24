@@ -640,6 +640,16 @@ Turns off all spoken words.
 
 ---
 
+## 🤝 Let Things Combine
+
+On by default, under Advanced. When your child drags one thing onto another and lets go, things that fit become something new: colours mix, numbers add up, letters spell words from the enabled languages, a letter cheers for an animal that starts with it, and a few emoji pairs make a surprise. Things that fit glow; things that do not are simply nudged aside.
+
+The first discovery brings a small book to the top-right corner. It shows what has been found and hints at what has not. It is stored only on this device. Things a child makes stay on screen for at least a minute.
+
+Turn this off for the simplest tap-and-see play. It does not apply in Grid Mode.
+
+---
+
 ## Grid Mode
 
 📐 **What it is**: Changes ToddleToy from free-form placement to a structured grid layout.

@@ -52,7 +52,7 @@ export class ObjectMotion {
                 popMs: -1, popFresh: false,
                 reactMs: -1, reactKind: 'emoji',
                 bumpMs: -1, bumpStrength: 0,
-                dragF: 0, tilt: 0, lastX: obj.x,
+                dragF: 0, offerF: 0, tilt: 0, lastX: obj.x,
                 idleW: fresh ? 0 : 1
             };
         }
@@ -96,7 +96,7 @@ export class ObjectMotion {
         const size = glyphSize(obj) || 60;
         const items = collectDisplayObjects(obj);
         delete obj.motionState;
-        this.ghosts.add(items, size, this.reduced);
+        this.ghosts.add(items, size, this.reduced, obj.combineInto);
         return true;
     }
 
@@ -136,6 +136,13 @@ export class ObjectMotion {
         if (!dragged && Math.abs(s.tilt) < 0.02) s.tilt = 0;
         const lift = 1 + DRAG_LIFT * s.dragF;
         acc.sx *= lift; acc.sy *= lift; acc.angle += s.tilt;
+        // offered as a partner for what is being dragged: swell and breathe, inviting the drop
+        s.offerF += ((obj.offered ? 1 : 0) - s.offerF) * (1 - Math.exp(-dt / 80));
+        if (!obj.offered && s.offerF < 0.002) s.offerF = 0;
+        if (s.offerF > 0 && !reduced) {
+            const swell = 1 + s.offerF * (0.12 + 0.05 * Math.sin(this.clock / 140));
+            acc.sx *= swell; acc.sy *= swell;
+        }
         if (dragged) s.reactMs = -1;
 
         // pop-in

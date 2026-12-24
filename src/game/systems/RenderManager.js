@@ -73,7 +73,8 @@ export class RenderManager {
         // Create text labels for all enabled languages
         enabledLanguages.forEach((language, index) => {
             const text = buildColorizedLabel(data, language.code);
-            if (!text) {
+            // a letter chunk reads the same in every language: show it once
+            if (!text || (data.chunk && allLanguageWords.length > 0)) {
                 return;
             }
 

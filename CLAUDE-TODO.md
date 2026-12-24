@@ -38,7 +38,7 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 - [x] Stage 3 — It sounds good: speech queue, voices, word order (v2.7.0), musical sound engine and event sounds (v2.8.0), taps always spawn (v2.8.1). Open: Russian/Arabic/Hindi agreement needs a native speaker; real-device listen
 - [x] Stage 4 — Many fingers, many keys: multi-touch with palm handling (v2.9.0), baby keyboard and up to four gamepads (v2.10.0). Open: real-device check of the 50 ms palm window and thresholds, iOS multi-touch, real controllers
 - [ ] Stage 5 — Something to discover, for longer than toddling (design: docs/COMBINING.md)
-  - [ ] 5a Combining (colours, sums, spelling, letter matches, surprises) and the discovery book
+  - [x] 5a Combining (colours, sums, spelling, letter matches, surprises) and the discovery book (v2.11.0). Open: play test with a 5-8 year old; native-speaker check of the 42 new emoji names; real-tablet feel of the 600 px/s drop limit
   - [ ] 5b Tap a number to cycle its displays (calm default done in v2.3)
   - [ ] 5c Attract mode
   - [ ] 5d ~250 emoji, no recent repeats, weights honoured

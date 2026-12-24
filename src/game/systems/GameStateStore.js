@@ -26,6 +26,7 @@ export class GameStateStore {
                 text: obj.text,
                 itemData: obj.itemData,
                 type: obj.type,
+                made: obj.made || undefined,
                 lastTouchedTime: obj.lastTouchedTime || Date.now()
             })),
             timestamp: Date.now()
@@ -109,6 +110,7 @@ export class GameStateStore {
         obj.itemData = objData.itemData;
         obj.type = objData.type;
         obj.id = objData.id;
+        if (objData.made) obj.made = true;
         obj.lastTouchedTime = objData.lastTouchedTime || Date.now();
 
         // Add to objects array
@@ -131,6 +133,8 @@ export class GameStateStore {
 
     // Cleanup methods
     resetToyState() {
+        if (this.scene.combine) this.scene.combine.reset();
+
         // Stop all audio tones
         if (this.scene.audioManager) {
             this.scene.audioManager.stopAllTones();

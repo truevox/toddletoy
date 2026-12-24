@@ -10,6 +10,8 @@ ToddleToy is a small collection of touch-first learning toys for young children 
 
 Tap, click, press any key or use a gamepad and something appears where you touched: a shape, a letter, a number or an emoji. It is named out loud in each language you have enabled, with a tone whose pitch follows its position and a burst of particles. Things can be dragged around; they tidy themselves away after a while.
 
+**Things combine.** Drag one thing onto another and let go: colours mix (red + blue = purple), numbers add up (2 + 3 = 5, counted aloud), letters spell (C + A + T becomes a cat, or G + A + T + O when Spanish is on), a letter finds an animal that starts with it, and a few pairs make a surprise. Things that fit glow as you drag near them. A **discovery book** in the corner remembers what a child has found, on that device only. Parents can switch combining off under Advanced settings.
+
 Numbers can also be shown in other systems, stacked around the numeral: Cistercian and Kaktovik numerals, binary (as hearts), and place-value counting with apples, bags, boxes and trucks.
 
 ![Sandbox](./docs/screenshots/sandbox.png)
@@ -78,7 +80,6 @@ Current Chrome, Edge, Safari and Firefox on desktop, Android and iOS/iPadOS. Aut
 
 ## Known limitations
 
-- The sandbox canvas renders at 1× pixel density, so its text and emoji look slightly soft on high-density phone screens.
 - Flag emoji are drawn by the device; desktop Windows shows two-letter codes instead of flags.
 - Country outlines are the 1:110m Natural Earth set: very small countries and islands are simplified or missing.
 - Card text in the Solar System and continent/ocean labels on the globe are English only.

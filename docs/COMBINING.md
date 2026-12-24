@@ -16,7 +16,7 @@ Drag one thing onto another and let go. If they fit, they become something new.
 | a few emoji pairs | a surprise | sun + rain -> rainbow |
 
 ## Rules of feel
-1. **Only a deliberate drop combines**: a real drag, released slowly, with the glyphs overlapping. Never
+1. **Only a deliberate drop combines**: a real drag, let go gently (under 600 px/s), with the glyphs overlapping. Never
    a tap, a throw, a cancelled touch, or things merely nudging each other.
 2. **Things that fit show it.** While dragging, a fitting neighbour holds still and glows instead of being
    pushed away. Things that do not fit are pushed aside exactly as before. No failure sound, ever.

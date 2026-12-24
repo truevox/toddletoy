@@ -16,6 +16,8 @@ import { draggedObjects, isDragged, anyDragged } from '../input/dragAccess.js';
 const NEWBORN_MS = 600, NEWBORN_MOB = 0.25, DROP_MOB = 0.35;
 const STILL_TICKS = 12, HEARTBEAT_MS = 1000, FAST_MEASURE_MS = 1000, MEASURE_EVERY = 100;
 const GLYPH_PAD = 1.1;
+// Small children rarely stop before letting go: over a fitting thing, slower than this is a drop, not a throw
+export const MAX_DROP_SPEED = 600;
 const MAX_DT = 0.05, MIN_EASE = 30, MIN_CROWD = 3;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -43,7 +45,12 @@ export class SoftPhysics {
         this.upT = 0;
         this.onMove = () => {
             const t = now();
-            for (const d of draggedObjects(scene)) if (d && d.active) this.samplesOf(d).push(t, d.x, d.y);
+            for (const d of draggedObjects(scene)) {
+                if (!d || !d.active) continue;
+                this.samplesOf(d).push(t, d.x, d.y);
+                // a whole drag can fit between two frames: remember it so its release is still handled
+                if (scene.combine && scene.combine.isPickedUp(d)) this.prevDragged.add(d);
+            }
         };
         // stamp the real release time: a slow frame must not make a throw look like a stop
         this.onUp = () => { this.upT = now(); };
@@ -218,6 +225,9 @@ export class SoftPhysics {
         const s = prev.__soft;
         s.lowMobUntil = t + NEWBORN_MS; s.lowMob = DROP_MOB;
         sm.velocity(rt, this.vel);
+        // a drop onto a fitting thing combines them, even from a hand still moving (a fling or a cancel never does)
+        const dropped = Math.hypot(this.vel.vx, this.vel.vy) <= MAX_DROP_SPEED;
+        if (dropped && !cancelled && this.scene.combine && this.scene.combine.tryCombine(prev)) { this.wake(); return; }
         if (cancelled) { this.vel.vx = 0; this.vel.vy = 0; }
         const thrown = !this.reduced && (this.vel.vx || this.vel.vy);
         const am = this.scene.audioManager;
@@ -239,7 +249,8 @@ export class SoftPhysics {
             if (!s || !o.active) continue;
             s.moved = false; s.glide = false;
             s.x = o.x; s.y = o.y;
-            s.fixed = isDragged(this.scene, o) || (mm.hasMovingObject && mm.hasMovingObject(o.id));
+            // a thing offered to a dragged one holds still (see combine/CombineController.js)
+            s.fixed = isDragged(this.scene, o) || !!(this.scene.combine && this.scene.combine.holds(o)) || (mm.hasMovingObject && mm.hasMovingObject(o.id));
             s.mob = t < s.lowMobUntil ? s.lowMob : 1;
             if (s.fixed) { s.vx = 0; s.vy = 0; }
             else if (s.vx !== 0 || s.vy !== 0) {

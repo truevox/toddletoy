@@ -10,8 +10,8 @@
 import { noteFreq, noteName } from './Scale.js';
 import { TIMBRES } from './Timbres.js';
 
-export const EVENTS = ['spawn', 'tap', 'pickup', 'dragStep', 'drop', 'throw', 'bounce', 'pop'];
-const PRIORITY = { spawn: 3, tap: 3, pop: 3, pickup: 2, drop: 2, throw: 2, bounce: 1, dragStep: 1 };
+export const EVENTS = ['spawn', 'tap', 'pickup', 'dragStep', 'drop', 'throw', 'bounce', 'pop', 'combine'];
+const PRIORITY = { spawn: 3, tap: 3, pop: 3, combine: 3, pickup: 2, drop: 2, throw: 2, bounce: 1, dragStep: 1 };
 const MAX_PARTIAL_HZ = 9000;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -73,6 +73,12 @@ export function makeSound(event, opts = {}) {
         case 'pop': // cute descending pop
             return build(event, ctx, 0.45, [sweep('sine', [[0, f * 1.6], [1, f * 0.55]], 1, 0.003, 0.14),
                 noise('highpass', [[0, 2000], [1, 2000]], 0.7, 0.25, 0.002, 0.02)]);
+        case 'combine': { // a little rising pentatonic run; a new discovery (strength 1) climbs higher
+            const steps = ctx.strength >= 1 ? [0, 2, 4, 5, 7] : [0, 2, 4];
+            return build(event, ctx, 0.5, steps.flatMap((step, i) =>
+                noteParts(ctx.kind, noteFreq(ctx.noteIndex + step), { decayScale: 0.7 })
+                    .map(p => ({ ...p, delay: i * 0.075 }))));
+        }
         default:
             return build('tap', ctx, 0.4, noteParts(ctx.kind, f));
     }
