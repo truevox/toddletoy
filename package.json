@@ -1,6 +1,6 @@
 {
   "name": "toddler-toy-pwa",
-  "version": "2.17.0",
+  "version": "2.17.1",
   "description": "Montessori-aligned interactive toddler toy PWA",
   "main": "index.html",
   "scripts": {

@@ -228,6 +228,7 @@ export class GlobeToy {
   }
 
   _doubleTap(x, y) {
+    if (this.things.tap(x, y, true)) return; // poking an animal twice is not a zoom
     const ll = this._unprojectClient(x, y);
     if (this.zoom < 2) this.flyTo(ll ? ll.lon : this.lon, ll ? ll.lat : this.lat, 2.8, { dur: 450 });
     else this.goHome();
@@ -251,6 +252,7 @@ export class GlobeToy {
 
   _handleTap(clientX, clientY) {
     if (!this.renderer || !this._countries) return;
+    if (this.things.tap(clientX, clientY)) { this._pulse = null; this.play.onFirstTap(); return; }
     const h = this._hit(clientX, clientY);
     if (h.space) { this.play.onSpaceTap(); return; }
     this._pulse = null; this.play.onFirstTap();
@@ -294,6 +296,16 @@ export class GlobeToy {
     this.audio.pop();
     speakText(this.configManager, 'Ocean', 1.1, 'en-US');
     this._dirty = true; this._requestFrame();
+  }
+
+  /** An animal's card. It is not a country: no selection, no passport. */
+  showAnimal(card) {
+    this._sel = null;
+    this.ui.showCard(card);
+    this.things.place();
+    this.ui.announce(card.name);
+    this.redraw();
+    this._syncDebug();
   }
 
   speakNames(names) {
@@ -362,6 +374,10 @@ export class GlobeToy {
       }
     }
 
+    const hopping = this.things.update(now);
+    if (hopping || this._hopping) this._dirty = true; // includes one last frame to land
+    if (hopping) moving = true;
+    this._hopping = hopping;
     const sel = this._selState(now);
     if (sel && sel.active) { moving = true; this._dirty = true; }
     if (this.particles.active) { this.particles.update(dt); moving = true; this._dirty = true; }

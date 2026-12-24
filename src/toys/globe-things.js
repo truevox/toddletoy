@@ -1,10 +1,13 @@
 /**
- * The things to play with on the globe (just the Sun so far): who a press
+ * The things to play with on the globe (the Sun and the animals): who a press
  * belongs to, and drawing them in the right order. A press that lands on none of
  * them is left to the globe's own gestures.
  */
 import { NightLayer, drawSun } from './globe-night.js';
 import { sunDirection, keepClear } from './globe-sun.js';
+import { Critters } from './globe-critters.js';
+import { makeView } from './globe-math.js';
+import { speakableLanguages, SPEECH_LANG } from './globe-intl.js';
 
 /** Where the Sun starts, in globe radii from the centre (y down): upper left, part night. */
 const SUN_START = { u: -0.85, v: -0.85 };
@@ -13,6 +16,7 @@ export class GlobeThings {
   constructor(toy) {
     this.toy = toy;
     this.night = new NightLayer();
+    this.critters = new Critters();
     this.sunPref = { ...SUN_START };
     this.sunPos = { x: 0, y: 0 };
     this.sunVec = sunDirection(SUN_START.u, SUN_START.v);
@@ -29,8 +33,13 @@ export class GlobeThings {
     return { x: e.clientX - b.left, y: e.clientY - b.top };
   }
 
-  /** Which thing is under (x, y)? Animals and the boat will come before the Sun. */
+  _view() { return makeView(this.toy.lon, this.toy.lat); }
+
+  _animalAt(x, y) { return this.critters.hit(x, y, this._view(), this.toy.renderer); }
+
+  /** Which thing is under (x, y)? An animal wins over the Sun. */
   hit(x, y) {
+    if (this._animalAt(x, y)) return 'animal';
     const s = this.sunPos;
     if (Math.hypot(x - s.x, y - s.y) <= Math.max(28, this.sunRadius() + 8)) return 'sun';
     return null;
@@ -40,7 +49,8 @@ export class GlobeThings {
     if (!this.toy.renderer) return false;
     const p = this._local(e);
     const kind = this.hit(p.x, p.y);
-    if (!kind || this._holds(kind)) return false;
+    // animals are poked by a tap, so a drag that starts on one still turns the globe
+    if (!kind || kind === 'animal' || this._holds(kind)) return false;
     this.held.set(e.pointerId, kind);
     this.toy.onThingStart();
     this._drag(kind, p);
@@ -103,16 +113,47 @@ export class GlobeThings {
     this.toy.redraw();
   }
 
+  /** True if a tap at client (x, y) was on an animal (and pokes it). */
+  tap(clientX, clientY, silent = false) {
+    const p = this._local({ clientX, clientY });
+    const a = this._animalAt(p.x, p.y);
+    if (!a) return false;
+    if (!silent) this._poke(a);
+    return true;
+  }
+
+  _poke(a) {
+    const toy = this.toy;
+    const names = speakableLanguages(toy.configManager)
+      .filter(code => a.names[code])
+      .map(code => ({ code, lang: SPEECH_LANG[code], name: a.names[code] }));
+    if (!names.length) names.push({ code: 'en', lang: SPEECH_LANG.en, name: a.names.en });
+    this.critters.poke(a, performance.now());
+    this.poked = a.id;
+    toy.showAnimal({ flag: a.emoji, name: names[0].name, sub: '', more: names.slice(1).map(n => [n.code.toUpperCase(), n.name]) });
+    toy.audio.chirp(a.pitch);
+    toy.speakNames(names);
+  }
+
+  /** True while something is still animating. */
+  update(now) { return this.critters.moving(now); }
+
   /** Drop every finger (leaving the page). */
   release() {
     if (this._holds('sun')) this._store();
     this.held.clear();
+    this.critters.reset();
   }
 
   /** Over the countries: the dark side and its lights. */
   drawNight(ctx, r, view) {
     this.night.drawShade(ctx, this.sunVec, r.cx, r.cy, r.S, r.dpr);
     this.night.drawCities(ctx, view, this.sunVec, r.cx, r.cy, r.S, r.zoom, r.w, r.h);
+  }
+
+  /** On the ground, under the names. */
+  drawGround(ctx, r, view) {
+    this.critters.draw(ctx, view, r, performance.now(), this.toy.reducedMotion());
   }
 
   drawTop(ctx) {
@@ -123,5 +164,12 @@ export class GlobeThings {
     const b = this.toy.canvas.getBoundingClientRect();
     d.sun = `${Math.round(b.left + this.sunPos.x)},${Math.round(b.top + this.sunPos.y)}`;
     d.sunZ = this.sunVec.z.toFixed(2);
+    d.poked = this.poked || '';
+    const view = this._view(), list = [];
+    for (const a of this.critters.list) {
+      const p = this.critters.project(a, view, this.toy.renderer);
+      if (p.z > 0.4) list.push([a.id, Math.round(b.left + p.x), Math.round(b.top + p.y)]);
+    }
+    d.animals = JSON.stringify(list);
   }
 }

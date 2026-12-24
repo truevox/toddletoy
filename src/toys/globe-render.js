@@ -144,6 +144,7 @@ export class GlobeRenderer {
     }
 
     if (extra) {
+      if (things) things.drawGround(ctx, this, view);
       if (extra.labels) this._drawLabels(extra.labels);
       if (things) things.drawTop(ctx, this, view);
       if (extra.particles) extra.particles.draw(ctx);

@@ -10,9 +10,9 @@ export const MAX_COUNTRY_LABELS = 14;
 const POOL = 48;
 
 const FIXED = [
-  ['North America', -100, 46, 'continent'], ['South America', -60, -14, 'continent'],
-  ['Europe', 16, 52, 'continent'], ['Africa', 20, 6, 'continent'], ['Asia', 88, 46, 'continent'],
-  ['Oceania', 140, -24, 'continent'], ['Antarctica', 20, -78, 'continent'],
+  ['North America', -95, 51, 'continent'], ['South America', -56, -22, 'continent'],
+  ['Europe', 16, 52, 'continent'], ['Africa', 17, -16, 'continent'], ['Asia', 76, 37, 'continent'],
+  ['Oceania', 172, -27, 'continent'], ['Antarctica', 20, -78, 'continent'],
   ['Pacific Ocean', -150, 2, 'ocean'], ['Pacific Ocean', 172, -4, 'ocean'],
   ['Atlantic Ocean', -38, 28, 'ocean'], ['Atlantic Ocean', -14, -26, 'ocean'],
   ['Indian Ocean', 80, -22, 'ocean'], ['Arctic Ocean', -10, 82, 'ocean'], ['Southern Ocean', 100, -62, 'ocean'],

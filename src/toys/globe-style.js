@@ -21,7 +21,9 @@ export const GLOBE_CSS = `
 #globe-toy .gt-flag{font-size:clamp(2.6rem,12vw,3.6rem);line-height:1;flex:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 #globe-toy .gt-text{min-width:0;flex:1}
 #globe-toy .gt-name{font-size:clamp(1.3rem,5.4vw,2rem);font-weight:800;line-height:1.12;overflow-wrap:break-word;hyphens:auto}
-#globe-toy.gt-land .gt-flag{font-size:2.5rem}
+#globe-toy.gt-land .gt-flag{font-size:2rem}
+#globe-toy.gt-land .gt-card{padding:10px}
+#globe-toy.gt-land .gt-card-main{gap:8px}
 #globe-toy.gt-land .gt-name{font-size:clamp(1.15rem,2.2vw,1.6rem)}
 #globe-toy .gt-sub{font-size:clamp(.85rem,3.4vw,1.05rem);color:rgba(255,255,255,.72);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 #globe-toy .gt-chip{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:2px 10px;font-size:.8rem;color:#fff}

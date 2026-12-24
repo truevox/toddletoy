@@ -96,3 +96,35 @@ test.describe('the Sun', () => {
         expect(Math.abs(s.y - (sun.y + 48))).toBeLessThan(12);
     });
 });
+
+const animals = async page => Object.fromEntries(
+    JSON.parse(await root(page).getAttribute('data-animals')).map(([id, x, y]) => [id, { x, y }]));
+
+test.describe('the animals', () => {
+    test('poking one names it, without a country or a passport stamp', async ({ page }) => {
+        const c = collectErrors(page);
+        const list = await animals(page);
+        const id = ['monkey', 'giraffe', 'elephant', 'dolphin'].find(k => list[k]);
+        expect(id).toBeTruthy();
+        const names = { monkey: 'Monkey', giraffe: 'Giraffe', elephant: 'Elephant', dolphin: 'Dolphin' };
+        await page.mouse.click(list[id].x, list[id].y);
+        await expect(page.locator('#globe-toy .gt-card.gt-show .gt-name')).toHaveText(names[id]);
+        await expect(root(page)).toHaveAttribute('data-selected', '');
+        await page.locator('#globe-toy .gt-pass-btn').click();
+        await expect(page.locator('#globe-toy .gt-pass .gt-flags span')).toHaveCount(0);
+        expect(c.all()).toEqual([]);
+    });
+
+    test('a drag that starts on an animal turns the globe', async ({ page }) => {
+        const a = Object.values(await animals(page))[0];
+        const lon = await root(page).getAttribute('data-lon');
+        await drag(page, a, { x: a.x - 90, y: a.y });
+        await expect(root(page)).not.toHaveAttribute('data-lon', lon);
+        await expect(root(page)).toHaveAttribute('data-poked', '');
+    });
+
+    test('animals round the back cannot be poked', async ({ page }) => {
+        const list = await animals(page);
+        for (const id of ['panda', 'koala', 'kangaroo', 'octopus']) expect(list[id]).toBeUndefined();
+    });
+});
