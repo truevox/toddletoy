@@ -8,7 +8,6 @@ export const RECIPES = [
     { from: ['🐮', '🍼'], to: '🥛' },     // cow + baby bottle = milk
     { from: ['🍞', '🧀'], to: '🥪' },     // bread + cheese = sandwich
     { from: ['🍎', '🍞'], to: '🥧' },     // apple + bread = pie
-    { from: ['🐵', '🍌'], to: '😍' },     // monkey + banana = heart eyes
     // Need the nature or objects categories (or spelling) to appear
     { from: ['☀️', '🌧️'], to: '🌈' },     // sun + rain = rainbow
     { from: ['🐛', '🍃'], to: '🦋' },     // caterpillar + leaf = butterfly

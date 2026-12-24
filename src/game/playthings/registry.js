@@ -5,5 +5,8 @@
  * Add your module with one import and one entry.
  */
 import { createBubbles } from './bubbles.js';
+import { createBasket } from './basket.js';
+import { createPizza } from './pizza.js';
+import { createFeed } from './feed.js';
 
-export const REGISTRY = [createBubbles];
+export const REGISTRY = [createBubbles, createBasket, createPizza, createFeed];
