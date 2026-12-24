@@ -15,6 +15,8 @@ Drag one thing onto another and let go. If they fit, they become something new.
 | letter + emoji whose name starts with it | the emoji cheers and keeps the letter | B on the bear |
 | a few emoji pairs | a surprise | sun + rain -> rainbow |
 
+An animal and food is not a pair here: the animal eats it (see THINGS-THAT-REACT.md), monkey and banana included.
+
 ## Rules of feel
 1. **Only a deliberate drop combines**: a real drag, let go gently (under 600 px/s), with the glyphs overlapping. Never
    a tap, a throw, a cancelled touch, or things merely nudging each other.

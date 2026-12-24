@@ -6,5 +6,6 @@
  */
 import { createBasket } from './basket.js';
 import { createPizza } from './pizza.js';
+import { createFeed } from './feed.js';
 
-export const REGISTRY = [createBasket, createPizza];
+export const REGISTRY = [createBasket, createPizza, createFeed];
