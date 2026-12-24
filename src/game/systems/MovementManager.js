@@ -53,6 +53,9 @@ export class MovementManager {
         // Set object position
         obj.setPosition(x, y);
         
+        // Playthings' attachments ride along at once (physics moves things after motion is drawn)
+        if (obj.attachments) this.scene.playthings?.attachments.place(obj);
+
         // Update all component positions using stored relative offsets
         if (obj.componentLayout) {
             // Update all language words using stored layout

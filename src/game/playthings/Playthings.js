@@ -22,6 +22,21 @@
  *                            (data may be corrupt: check it)
  *   restored()               after a load or resize rebuild has restored everything
  *
+ * The factory's `play` gives a module:
+ *   play.scene, play.reduced (prefers-reduced-motion)
+ *   play.glyph(item)                       bare display object for an emoji/letter/number/shape
+ *   play.attachments                       .add(obj, go, {dx,dy,scale,angle,behind,alpha,unit,aspect,bounds,hit})
+ *                                          .remove(a) .clear(obj) .list(obj) .hop(a)
+ *                                          .hideGlyph(obj, on) .padCaptions(obj, share)
+ *   obj.reach = 1.7                        how big obj is for dropping onto it (in glyphs)
+ *   play.spawn(type, item, x, y, {vx,vy,data,made})   a real toy object (vx/vy: it glides off)
+ *   play.absorb(obj, x, y, {sound})        obj shrinks into that point and is gone
+ *   play.moveTo(obj, x, y)                 move with captions and attachments, unclamped
+ *   play.react(obj)                        the tap hop
+ *   play.cue(name, obj, {x,y,step,size})   see audio/CueRecipes.js
+ *   play.say(obj, steps, {onStep,onDone,queue})       speechManager.speakSteps
+ *   play.speakName(obj), play.words() (ctx for words.js), play.save()
+ *
  * Combining rules (combine/) win over modules. With the parent's switch off or in grid
  * mode only removed, reset, resize, save, restore and restored are called. A hook that
  * throws is logged once and counts as false. Call playthings.save() after changing state.
