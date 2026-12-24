@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { collectErrors, seedConfig, skipOnboarding, enterSandbox, objectCount, waitForObjectCount, canvasPoint } from './helpers/app.js';
+import { collectErrors, seedConfig, skipOnboarding, enterSandbox, objectCount, waitForObjectCount, canvasPoint, waitForSpawnReady } from './helpers/app.js';
+import { FAKE_SPEECH } from './helpers/fakeSpeech.js';
 
 /**
- * Real multi-touch: several fingers spawn, tap, drag and throw independently (src/game/input/).
+ * Real multi-touch: several fingers tap, drag and throw independently (src/game/input/), and only
+ * one new thing is made at a time, however many fingers ask.
  * Fingers are injected through CDP Input.dispatchTouchEvent (page.mouse is one pointer), so the
  * spec needs a Chromium touch context.
  */
@@ -40,17 +42,29 @@ test.describe('Multi-touch sandbox', () => {
         };
     });
     const settle = (page, ms = 700) => page.waitForTimeout(ms);
+    /** One finger makes one thing, once the last one has said its name. */
+    async function make(page, point) {
+        await waitForSpawnReady(page);
+        const n = await objectCount(page);
+        await send('touchStart', { 1: point });
+        await waitForObjectCount(page, n + 1);
+        await send('touchEnd', {});
+    }
 
-    test('three fingers down at spread-out points make three objects', async ({ page, context }) => {
+    test('three fingers down at once make one object; the next one comes after it has spoken', async ({ page, context }) => {
         const c = collectErrors(page);
+        await page.addInitScript(FAKE_SPEECH);
         await start(page, context);
         const { width: W, height: H } = await size(page);
         const f = { 1: { x: W * 0.2, y: H * 0.25 }, 2: { x: W * 0.75, y: H * 0.5 }, 3: { x: W * 0.3, y: H * 0.8 } };
         await send('touchStart', f);
-        await waitForObjectCount(page, 3);
+        await waitForObjectCount(page, 1);
         await send('touchEnd', {});
+        await waitForSpawnReady(page);
         await settle(page);
-        expect(await objectCount(page)).toBe(3);
+        expect(await objectCount(page)).toBe(1); // nothing was held back to be made later
+        await make(page, { x: W * 0.75, y: H * 0.8 });
+        expect(await objectCount(page)).toBe(2);
         expect(notNoise(c.all())).toEqual([]);
     });
 
@@ -58,9 +72,8 @@ test.describe('Multi-touch sandbox', () => {
         const c = collectErrors(page);
         await start(page, context);
         const { width: W, height: H } = await size(page);
-        await send('touchStart', { 1: { x: W * 0.25, y: H * 0.3 }, 2: { x: W * 0.75, y: H * 0.7 } });
-        await waitForObjectCount(page, 2);
-        await send('touchEnd', {});
+        await make(page, { x: W * 0.25, y: H * 0.3 });
+        await make(page, { x: W * 0.75, y: H * 0.7 });
         await settle(page, 1200);
         const before = (await state(page)).objs;
         expect(before).toHaveLength(2);
@@ -93,7 +106,7 @@ test.describe('Multi-touch sandbox', () => {
         expect(notNoise(c.all())).toEqual([]);
     });
 
-    test('one finger holds an object while another taps empty space: that still spawns', async ({ page, context }) => {
+    test('one finger holds an object while another taps empty space: that spawns once the first has spoken', async ({ page, context }) => {
         await start(page, context);
         const { width: W, height: H } = await size(page);
         await send('touchStart', { 1: { x: W * 0.3, y: H * 0.35 } });
@@ -104,6 +117,7 @@ test.describe('Multi-touch sandbox', () => {
         await send('touchStart', { 1: { x: o.x, y: o.y } });
         await expect.poll(async () => (await state(page)).dragged.length).toBe(1);
         await send('touchMove', { 1: { x: o.x, y: o.y + 4 } });
+        await waitForSpawnReady(page);
         const free = { x: W * 0.8, y: H * 0.85 };
         await send('touchStart', { 1: { x: o.x, y: o.y + 4 }, 2: free });
         await waitForObjectCount(page, 2);
@@ -154,9 +168,8 @@ test.describe('Multi-touch sandbox', () => {
         const c = collectErrors(page);
         await start(page, context);
         const { width: W, height: H } = await size(page);
-        await send('touchStart', { 1: { x: W * 0.3, y: H * 0.3 }, 2: { x: W * 0.7, y: H * 0.7 } });
-        await waitForObjectCount(page, 2);
-        await send('touchEnd', {});
+        await make(page, { x: W * 0.3, y: H * 0.3 });
+        await make(page, { x: W * 0.7, y: H * 0.7 });
         await settle(page, 1200);
         const [a, b] = (await state(page)).objs;
         await send('touchStart', { 1: { x: a.x, y: a.y }, 2: { x: b.x, y: b.y } });
@@ -174,17 +187,27 @@ test.describe('Multi-touch sandbox', () => {
         expect(s.open).toBe(0);
         // the toy still works afterwards (past the 200 ms in which a finger that just dragged cannot spawn)
         await settle(page, 300);
-        await send('touchStart', { 1: { x: W * 0.5, y: H * 0.9 } });
-        await waitForObjectCount(page, 3);
-        await send('touchEnd', {});
+        await make(page, { x: W * 0.5, y: H * 0.9 });
         expect(notNoise(c.all())).toEqual([]);
     });
 
-    test('ten fingers drumming for two seconds: no errors, nothing stuck, the count stays within capacity', async ({ page, context }) => {
+    test('ten fingers drumming for two seconds: one new thing at a time, no errors, nothing stuck', async ({ page, context }) => {
         const c = collectErrors(page);
+        await page.addInitScript(FAKE_SPEECH);
         await start(page, context);
         const { width: W, height: H } = await size(page);
         const cap = await page.evaluate(() => window.appRoutes.getGameScene().softPhysics.capacity());
+        // every spawn a finger asks for: was the one before it still saying its name?
+        await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            const make = s.spawnAndAnnounce.bind(s);
+            let last = null;
+            window.__spawns = [];
+            s.spawnAndAnnounce = async (...args) => {
+                window.__spawns.push(!!last && s.speechManager.queue.current?.obj === last);
+                return (last = await make(...args));
+            };
+        });
         let maxSeen = 0;
         const t0 = Date.now();
         let round = 0;
@@ -202,6 +225,9 @@ test.describe('Multi-touch sandbox', () => {
             round++;
         }
         await settle(page, 1500);
+        const spawns = await page.evaluate(() => window.__spawns);
+        expect(spawns.length).toBeGreaterThan(0);
+        expect(spawns.filter(Boolean)).toEqual([]);
         const s = await state(page);
         expect(s.n).toBeLessThanOrEqual(cap);
         expect(maxSeen).toBeLessThanOrEqual(cap + 4); // a burst can be a frame ahead of the eviction

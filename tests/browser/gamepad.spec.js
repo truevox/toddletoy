@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { collectErrors, skipOnboarding, enterSandbox, objectCount, waitForObjectCount, waitForSpawnReady } from './helpers/app.js';
+import { FAKE_SPEECH } from './helpers/fakeSpeech.js';
 import { waitForMoveReady } from './helpers/scene.js';
 
 /**
  * Gamepads: a fake navigator.getGamepads (axes and buttons settable per pad from the test).
- * Each pad has its own cursor; a face button is a finger at the cursor.
+ * Each pad has its own cursor; a face button is a finger at the cursor. All pads share one turn:
+ * nothing new is made while the last new thing is still saying its name.
  */
 const FAKE_PADS = () => {
     const pads = [null, null, null, null];
@@ -93,7 +95,8 @@ test.describe('Gamepads', () => {
         expect(c.pageErrors).toEqual([]);
     });
 
-    test('two pads have two cursors and both spawn', async ({ page }) => {
+    test('two pads have two cursors and take turns to spawn', async ({ page }) => {
+        await page.addInitScript(FAKE_SPEECH);
         const c = collectErrors(page);
         await enterSandbox(page);
         await connect(page, 0);
@@ -107,11 +110,17 @@ test.describe('Gamepads', () => {
         expect(views.map((v) => v.i).sort()).toEqual([0, 1]);
         const [a, b] = [await cursor(page, 0), await cursor(page, 1)];
         expect(a.x).toBeLessThan(b.x - 100);
-        await button(page, 0, 0, true);
-        await button(page, 1, 1, true);
-        await page.waitForTimeout(100);
+        // both at once: one thing
+        await page.evaluate(() => { window.__pad.button(0, 0, true); window.__pad.button(1, 1, true); });
+        await waitForObjectCount(page, 1);
         await button(page, 0, 0, false);
         await button(page, 1, 1, false);
+        await waitForSpawnReady(page);
+        expect(await objectCount(page)).toBe(1);
+        // then the pad whose cursor is away from it makes the second
+        const first = await page.evaluate(() => window.appRoutes.getGameScene().objects[0].x);
+        const other = Math.abs(a.x - first) > Math.abs(b.x - first) ? 0 : 1;
+        await quickPress(page, other, 0);
         await waitForObjectCount(page, 2);
         const xs = await page.evaluate(() => window.appRoutes.getGameScene().objects.map((o) => o.x));
         expect(Math.abs(xs[0] - xs[1])).toBeGreaterThan(100);

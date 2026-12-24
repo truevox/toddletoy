@@ -210,12 +210,18 @@ test.describe('Bubbles', () => {
         expect(thing.captions.every((a) => a === 0)).toBe(true);
     });
 
-    test('two fingers blow at once; a palm blows nothing', async ({ page }) => {
+    test('two held fingers blow two bubbles, one thing after the other; a palm blows nothing', async ({ page }) => {
         const cdp = await page.context().newCDPSession(page);
         const { width, height } = await info(page);
         const o = await canvasPoint(page, 0, 0);
         const send = (type, points) => cdp.send('Input.dispatchTouchEvent', {
             type, touchPoints: points.map(([fx, fy], id) => ({ x: o.x + width * fx, y: o.y + height * fy, id: id + 1 })),
+        });
+        // the second thing can only be made once the first has said its name
+        await send('touchStart', [[0.28, 0.35]]);
+        await page.waitForFunction(() => {
+            const s = window.appRoutes.getGameScene();
+            return s.objects.length === 1 && !s.spawnTurn.busy;
         });
         await send('touchStart', [[0.28, 0.35], [0.72, 0.75]]);
         await page.waitForTimeout(1500);

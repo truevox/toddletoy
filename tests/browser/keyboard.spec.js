@@ -4,8 +4,9 @@ import {
 } from './helpers/app.js';
 
 /**
- * The baby keyboard: every key gives one big response, letters and digits show themselves,
- * position follows the key's place on a standard keyboard, shortcuts are never touched.
+ * The baby keyboard: a key makes one big thing (none while the last new one is still saying its
+ * name), letters and digits show themselves, position follows the key's place on a standard
+ * keyboard, shortcuts are never touched.
  */
 
 // Headless Chromium has no speech voices: a fake speechSynthesis that really takes a while to speak.
@@ -43,6 +44,12 @@ const recordBirths = (page) => page.evaluate(() => {
 });
 const births = (page) => page.evaluate(() => window.__births);
 
+/** Press a key once it is allowed to make something. */
+async function press(page, key) {
+    await waitForSpawnReady(page);
+    await page.keyboard.press(key);
+}
+
 test.describe('Baby keyboard', () => {
     test.beforeEach(async ({ context }) => {
         await skipOnboarding(context);
@@ -52,7 +59,7 @@ test.describe('Baby keyboard', () => {
         const c = collectErrors(page);
         await enterSandbox(page);
         for (const [i, key] of ['KeyA', 'KeyB', 'KeyC'].entries()) {
-            await page.keyboard.press(key);
+            await press(page, key);
             await waitForObjectCount(page, i + 1);
             const o = await lastObject(page);
             expect(o.type).toBe('letter');
@@ -68,7 +75,7 @@ test.describe('Baby keyboard', () => {
         let o = await lastObject(page);
         expect(o.type).toBe('number');
         expect(o.value).toBe(7);
-        await page.keyboard.press('Numpad3');
+        await press(page, 'Numpad3');
         await waitForObjectCount(page, 2);
         o = await lastObject(page);
         expect(o.type).toBe('number');
@@ -79,7 +86,7 @@ test.describe('Baby keyboard', () => {
         await seedConfig(context, LETTERS_OFF);
         await enterSandbox(page);
         for (const [i, key] of ['KeyB', 'KeyQ', 'KeyZ', 'KeyM'].entries()) {
-            await page.keyboard.press(key);
+            await press(page, key);
             await waitForObjectCount(page, i + 1);
             expect((await lastObject(page)).type).not.toBe('letter');
         }
@@ -90,9 +97,9 @@ test.describe('Baby keyboard', () => {
         await enterSandbox(page);
         await recordBirths(page);
         const { width, height } = await sceneSize(page);
-        for (const key of ['KeyQ', 'KeyP', 'KeyZ']) {
-            await page.keyboard.press(key);
-            await page.waitForTimeout(160);
+        for (const [i, key] of ['KeyQ', 'KeyP', 'KeyZ'].entries()) {
+            await press(page, key);
+            await waitForObjectCount(page, i + 1);
         }
         const [q, p, z] = await births(page);
         expect(q.x).toBeLessThan(p.x);
@@ -107,14 +114,10 @@ test.describe('Baby keyboard', () => {
     test('Space, Enter, arrows and punctuation each spawn something', async ({ page }) => {
         const c = collectErrors(page);
         await enterSandbox(page);
-        await page.keyboard.press('Space');
-        await page.keyboard.press('Enter');
-        await page.keyboard.press('ArrowLeft');
-        await page.keyboard.press('Period');
-        await page.keyboard.press('Backspace');
-        await page.waitForTimeout(300);
-        expect(await objectCount(page)).toBeGreaterThanOrEqual(1);
-        await expect.poll(() => page.evaluate(() => window.appRoutes.getGameScene().speechManager.getIsSpeaking() || true)).toBe(true);
+        for (const [i, key] of ['Space', 'Enter', 'ArrowLeft', 'Period', 'Backspace'].entries()) {
+            await press(page, key);
+            await waitForObjectCount(page, i + 1);
+        }
         expect(c.pageErrors).toEqual([]);
     });
 
@@ -126,23 +129,20 @@ test.describe('Baby keyboard', () => {
         expect(await objectCount(page)).toBe(1);
         // letting go and pressing again is a new press
         await page.waitForTimeout(200);
-        await page.keyboard.press('KeyH');
+        await press(page, 'KeyH');
         await waitForObjectCount(page, 2);
     });
 
-    test('ten different keys in quick succession stay within capacity and raise no errors', async ({ page }) => {
+    test('ten different keys in quick succession make one thing and raise no errors', async ({ page }) => {
+        await page.addInitScript(FAKE_SPEECH);
         const c = collectErrors(page);
         await enterSandbox(page);
         for (const key of ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP']) {
             await page.keyboard.press(key, { delay: 5 });
         }
-        await page.waitForTimeout(600);
-        const { n, cap } = await page.evaluate(() => {
-            const s = window.appRoutes.getGameScene();
-            return { n: s.objects.length, cap: s.softPhysics.capacity() };
-        });
-        expect(n).toBeGreaterThan(0);
-        expect(n).toBeLessThanOrEqual(cap);
+        await waitForSpawnReady(page); // none of the other nine was saved up for later
+        expect(await objectCount(page)).toBe(1);
+        expect((await lastObject(page)).text).toBe('Q');
         expect(c.pageErrors).toEqual([]);
         expect(c.errors).toEqual([]);
     });
@@ -164,19 +164,22 @@ test.describe('Baby keyboard', () => {
         expect(await objectCount(page)).toBe(0);
     });
 
-    test('a key pressed while an earlier object is still being spoken still spawns', async ({ page }) => {
+    test('a key pressed while the new thing is still being spoken does nothing; the next one spawns', async ({ page }) => {
         await page.addInitScript(FAKE_SPEECH);
         const c = collectErrors(page);
         await enterSandbox(page);
         await page.keyboard.press('KeyA');
         await waitForObjectCount(page, 1);
-        await page.waitForTimeout(60);
+        await page.waitForTimeout(160);
         expect(await page.evaluate(() => window.appRoutes.getGameScene().speechManager.getIsSpeaking())).toBe(true);
         await page.keyboard.press('KeyB');
+        await waitForSpawnReady(page);
+        expect(await objectCount(page)).toBe(1);
+        await page.keyboard.press('KeyC');
         await waitForObjectCount(page, 2);
         const first = await page.evaluate(() => { const s = window.appRoutes.getGameScene(); return s.objects[0].itemData.value; });
         expect(first).toBe('A');
-        expect((await lastObject(page)).text).toBe('B');
+        expect((await lastObject(page)).text).toBe('C');
         expect(c.pageErrors).toEqual([]);
     });
 
@@ -184,10 +187,10 @@ test.describe('Baby keyboard', () => {
         await seedConfig(context, { gridMode: { enabled: true, rows: 4, cols: 4, showGrid: true, autoPopulate: false } });
         const c = collectErrors(page);
         await enterSandbox(page);
-        await page.keyboard.press('KeyQ');
+        await press(page, 'KeyQ');
         await waitForObjectCount(page, 1);
-        await page.waitForTimeout(160);
-        await page.keyboard.press('KeyP');
+        await page.waitForTimeout(160); // the same-key guard, not the turn
+        await press(page, 'KeyP');
         await waitForObjectCount(page, 2);
         const cells = await page.evaluate(() => [...window.appRoutes.getGameScene().gridMode.occupiedCells.keys()].map((k) => k.split(',').map(Number)));
         expect(cells).toHaveLength(2);

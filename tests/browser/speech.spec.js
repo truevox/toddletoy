@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { collectErrors, skipOnboarding, enterSandbox } from './helpers/app.js';
+import { collectErrors, skipOnboarding, enterSandbox, waitForSpawnReady } from './helpers/app.js';
 import { FAKE_SPEECH } from './helpers/fakeSpeech.js';
 
 /** Speech queue, word order and caption highlighting, against the fake speechSynthesis. */
@@ -20,22 +20,27 @@ test.describe('Speech', () => {
         await page.addInitScript(FAKE_SPEECH);
     });
 
-    test('real taps on empty space spawn while an earlier object is still being spoken', async ({ page }) => {
+    test('real taps: none spawns while the new one speaks, and older ones are not pulled to the tap', async ({ page }) => {
         const c = collectErrors(page);
         await enterSandbox(page);
         const box = await page.locator('#game-container canvas:not(.tt-backdrop)').boundingBox();
-        const spots = [[0.25, 0.3], [0.75, 0.55], [0.3, 0.8]];
-        let first = null;
-        for (const [fx, fy] of spots) {
-            await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
-            // shorter than a spoken label (about 0.6 s here), longer than the anti-bounce cooldown
-            await page.waitForTimeout(280);
-            if (!first) first = await page.evaluate(() => { const o = window.appRoutes.getGameScene().objects[0]; return o && { id: o.id, x: o.x, y: o.y }; });
-        }
-        await expect.poll(() => page.evaluate(() => window.appRoutes.getGameScene().objects.length)).toBe(3);
-        // the first object was not pulled to the later taps
-        const again = await page.evaluate((id) => { const o = window.appRoutes.getGameScene().objects.find((x) => x.id === id); return o && { x: o.x, y: o.y }; }, first.id);
-        expect(Math.hypot(again.x - first.x, again.y - first.y)).toBeLessThan(40);
+        const tap = (fx, fy) => page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+        const things = () => page.evaluate(() => window.appRoutes.getGameScene().objects.map((o) => ({ id: o.id, x: o.x, y: o.y })));
+        await tap(0.25, 0.3);
+        await expect.poll(async () => (await things()).length).toBe(1);
+        await waitForSpawnReady(page);
+        const [first] = await things();
+        await tap(0.75, 0.55);
+        await expect.poll(async () => (await things()).length).toBe(2);
+        await tap(0.3, 0.8); // still speaking: the new one jumps here
+        await waitForSpawnReady(page);
+        let now = await things();
+        expect(now).toHaveLength(2);
+        expect(Math.hypot(now[0].x - first.x, now[0].y - first.y)).toBeLessThan(40);
+        await tap(0.75, 0.2);
+        await expect.poll(async () => (await things()).length).toBe(3);
+        now = await things();
+        expect(Math.hypot(now[0].x - first.x, now[0].y - first.y)).toBeLessThan(40);
         expect(c.pageErrors).toEqual([]);
     });
 

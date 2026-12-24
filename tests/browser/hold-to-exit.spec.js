@@ -198,7 +198,7 @@ test.describe('Toy state reset on exit', () => {
         await expect(page.locator('#toy-mode-selector')).toBeVisible();
         await page.keyboard.up('KeyQ');
         await page.keyboard.up('KeyW');
-        await reenter(page);
+        await reenter(page); // the turn KeyQ took must not survive the exit
         await page.keyboard.press('KeyA');
         await expect.poll(() => objectCount(page)).toBe(1);
         expect(c.pageErrors).toEqual([]);
