@@ -114,21 +114,21 @@ test.describe('Playthings', () => {
     });
 
     test('a slow drop on nothing is offered, a fling is taken instead of the throw', async ({ page }) => {
-        const [rocket, dog] = await place(page, [items.emoji('rocket', 0.2, 0.3), items.emoji('dog', 0.2, 0.75)]);
+        const [car, dog] = await place(page, [items.emoji('car', 0.2, 0.3), items.emoji('dog', 0.2, 0.75)]);
         const from = await at(page, dog);
         await dragTo(page, dog, { x: from.x + 150, y: from.y });
         await settle(page, 300);
         expect((await calls(page, 'dropFree'))[0][1]).toBe('Dog');
         expect(await calls(page, 'fling')).toEqual([]);
 
-        const start = await at(page, rocket);
-        await dragTo(page, rocket, { x: start.x + 220, y: start.y }, { steps: 4, hold: 0 });
+        const start = await at(page, car);
+        await dragTo(page, car, { x: start.x + 220, y: start.y }, { steps: 4, hold: 0 });
         await settle(page);
         const flung = await calls(page, 'fling');
         expect(flung).toHaveLength(1);
-        expect(flung[0][1]).toBe('Rocket');
+        expect(flung[0][1]).toBe('Car');
         expect(flung[0][2]).toBeGreaterThan(150);
-        const end = await at(page, rocket);
+        const end = await at(page, car);
         expect(end.x - start.x).toBeLessThan(250); // no glide on top of where it was let go
     });
 
