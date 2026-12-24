@@ -166,3 +166,143 @@ test.describe('the little boat', () => {
         await expect(root(page)).toHaveAttribute('data-boat-land', '0');
     });
 });
+
+/** Screen point of (lon, lat) for the view at rest (same maths as the toy, written out again). */
+async function screenOf(page, lon, lat) {
+    const [cx, cy, S] = (await root(page).getAttribute('data-globe')).split(',').map(Number);
+    const rad = d => (d * Math.PI) / 180;
+    const lat0 = rad(Number(await root(page).getAttribute('data-lat')));
+    const dl = rad(lon - Number(await root(page).getAttribute('data-lon')));
+    const phi = rad(lat);
+    return {
+        x: cx + S * Math.cos(phi) * Math.sin(dl),
+        y: cy - S * (Math.cos(lat0) * Math.sin(phi) - Math.sin(lat0) * Math.cos(phi) * Math.cos(dl)),
+    };
+}
+
+test.describe('moving the boat', () => {
+    test('a slow little drag moves it a little, and nothing else', async ({ page }) => {
+        const [lon0, lat0] = await boatPos(page);
+        const view = await root(page).getAttribute('data-lon');
+        const boat = await point(page, 'data-boat');
+        await page.mouse.move(boat.x, boat.y);
+        await page.mouse.down();
+        for (let i = 1; i <= 6; i++) {
+            await page.mouse.move(boat.x + i, boat.y + i);
+            await page.waitForTimeout(80);
+        }
+        await page.mouse.up();
+        const [lon1, lat1] = await boatPos(page);
+        expect(lon1).toBeGreaterThan(lon0 + 0.5);
+        expect(lon1).toBeLessThan(lon0 + 6);
+        expect(lat1).toBeLessThan(lat0);
+        await expect(root(page)).toHaveAttribute('data-lon', view);
+        await expect(root(page)).toHaveAttribute('data-selected', '');
+    });
+
+    test('grabbed by the coast of Brazil and let go, it picks no country', async ({ page }) => {
+        await drag(page, await point(page, 'data-boat'), await screenOf(page, -48, 1), 4);
+        await page.waitForTimeout(200);
+        const boat = await point(page, 'data-boat');
+        // press on the hull, over the shore side, and let go
+        for (const [dx, dy] of [[0, 0], [-12, 8], [10, -12]]) {
+            await page.mouse.click(boat.x + dx, boat.y + dy);
+            await expect(root(page)).toHaveAttribute('data-selected', '');
+        }
+        await expect(page.locator('#globe-toy .gt-card.gt-show')).toHaveCount(0);
+    });
+
+    test('can be led from the Atlantic round South America to the Pacific', async ({ page }) => {
+        test.setTimeout(90000);
+        const route = [[-35, 0], [-30, -20], [-45, -42], [-58, -57], [-70, -59], [-82, -55], [-88, -35], [-92, -5]];
+        for (const [lon, lat] of route) {
+            // one short drag per leg: the globe may turn under it, so aim again if need be
+            for (let go = 0; go < 4; go++) {
+                const [bl, bt] = await boatPos(page);
+                if (Math.hypot(bl - lon, bt - lat) < 4) break;
+                await drag(page, await point(page, 'data-boat'), await screenOf(page, lon, lat), 3);
+                await page.waitForTimeout(150);
+                await expect(root(page)).toHaveAttribute('data-boat-land', '0');
+            }
+            const [bl, bt] = await boatPos(page);
+            expect(Math.hypot(bl - lon, bt - lat), `leg to ${lon},${lat}, boat at ${bl},${bt}`).toBeLessThan(9);
+        }
+        const [lon, lat] = await boatPos(page);
+        expect(lon).toBeLessThan(-80);
+        expect(lat).toBeGreaterThan(-15);
+    });
+});
+
+test('two hundred random gestures: no errors, the boat stays wet, the Sun stays grabbable', async ({ page }) => {
+    test.setTimeout(420000);
+    const c = collectErrors(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); // momentum, flights and wakes too
+    const vp = page.viewportSize();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    let seed = Number(process.env.SOAK_SEED) || 20261224;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const onCanvas = p => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className === 'gt-main', [p.x, p.y]);
+    const somewhere = async () => {
+        for (;;) {
+            const p = { x: 4 + rnd() * (vp.width - 8), y: 4 + rnd() * (vp.height - 8) };
+            if (await onCanvas(p)) return p;
+        }
+    };
+    const anywhere = () => ({ x: 2 + rnd() * (vp.width - 4), y: 2 + rnd() * (vp.height - 4) });
+    const count = {};
+    for (let i = 0; i < 200; i++) {
+        const kind = ['sun', 'boat', 'animal', 'spin', 'tap', 'pinch', 'zoom'][Math.floor(rnd() * 7)];
+        count[kind] = (count[kind] || 0) + 1;
+        const steps = 1 + Math.floor(rnd() * 5);
+        if (kind === 'sun') await drag(page, await point(page, 'data-sun'), anywhere(), steps);
+        else if (kind === 'boat' && await root(page).getAttribute('data-boat')) {
+            const boat = await point(page, 'data-boat');
+            if (await onCanvas(boat)) await drag(page, boat, anywhere(), steps);
+        } else if (kind === 'animal') {
+            const list = Object.values(await animals(page));
+            const a = list[Math.floor(rnd() * list.length)];
+            if (a && await onCanvas(a)) await page.mouse.click(a.x, a.y);
+        } else if (kind === 'tap') {
+            const p = await somewhere();
+            await page.mouse.click(p.x, p.y);
+        } else if (kind === 'pinch') {
+            const a = await somewhere(), b = await somewhere();
+            const at = k => [
+                { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, id: 1 },
+                { x: b.x - (b.x - a.x) * k, y: b.y - (b.y - a.y) * k, id: 2 },
+            ];
+            const to = rnd() * 0.6 - 0.3;
+            await touch('touchStart', [at(0)[0]]);
+            await touch('touchStart', at(0));
+            for (let s = 1; s <= 3; s++) await touch('touchMove', at((to * s) / 3));
+            await touch('touchEnd', []);
+        } else if (kind === 'zoom') {
+            const button = page.locator(`#globe-toy button[aria-label="${['Zoom in', 'Zoom out', 'Zoom out all the way'][Math.floor(rnd() * 3)]}"]`);
+            if (await button.isVisible() && await button.isEnabled()) await button.click();
+        } else await drag(page, await somewhere(), anywhere(), steps);
+
+        await expect(root(page), `gesture ${i} (${kind})`).toHaveAttribute('data-boat-land', '0');
+        await expect.poll(async () => {
+            const s = await point(page, 'data-sun');
+            const over = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + e.className : 'none'; }, [s.x, s.y]);
+            return `${s.x > 0 && s.y > 0 && s.x < vp.width && s.y < vp.height ? '' : 'off screen '}${over}${over === 'CANVAS.gt-main' ? '' : ` at ${s.x},${s.y}`}`;
+        }, { message: `Sun hidden after gesture ${i} (${kind})`, timeout: 3000 }).toBe('CANVAS.gt-main');
+    }
+    expect(Object.keys(count).length).toBe(7);
+    // and it still does what it is told (a boat or animal on top wins that spot, so try its edges too)
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(1500);
+    const middle = { x: vp.width / 2, y: vp.height / 2 };
+    let off = Infinity;
+    for (const [dx, dy] of [[0, 0], [0, -24], [24, 0], [-24, 0], [0, 24]]) {
+        const s = await point(page, 'data-sun');
+        await drag(page, { x: s.x + dx, y: s.y + dy }, middle);
+        const now = await point(page, 'data-sun');
+        off = Math.hypot(now.x - middle.x, now.y - middle.y);
+        if (off < 3) break;
+    }
+    expect(off).toBeLessThan(3);
+    expect(c.all()).toEqual([]);
+});
+

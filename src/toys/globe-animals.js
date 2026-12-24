@@ -5,20 +5,22 @@
  * sit well clear of land.
  */
 import emojiData from '../../public/emojis.json';
+import { SPEECH_LANG } from './globe-intl.js';
 
 const CODES = ['en', 'es', 'zh', 'hi', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'tlh', 'jbo', 'eo'];
 const names = list => Object.fromEntries(CODES.map((c, i) => [c, list.split('|')[i]]));
 
-// Not in emojis.json (in the order of CODES). Worth a native speaker's check.
+// Not in emojis.json (in the order of CODES). Worth a native speaker's check. Klingon
+// and Lojban are left empty unless the word is a real one: English is used instead.
 const EXTRA = {
-  '🦘': names('Kangaroo|Canguro|袋鼠|कंगारू|كنغر|Kangourou|ক্যাঙ্গারু|Canguru|Кенгуру|Kanguru|Hutlh|kanguru.|Kanguruo'),
-  '🐘': names('Elephant|Elefante|大象|हाथी|فيل|Éléphant|হাতি|Elefante|Слон|Gajah|Hutlh|xanto|Elefanto'),
-  '🦒': names('Giraffe|Jirafa|长颈鹿|जिराफ़|زرافة|Girafe|জিরাফ|Girafa|Жираф|Jerapah|Hutlh|djirafa.|Ĝirafo'),
-  '🦙': names('Llama|Llama|美洲驼|लामा|لاما|Lama|লামা|Lhama|Лама|Llama|Hutlh|liama.|Lamao'),
-  '🐪': names('Camel|Camello|骆驼|ऊँट|جمل|Chameau|উট|Camelo|Верблюд|Unta|Hutlh|kumte|Kamelo'),
-  '🦬': names('Bison|Bisonte|野牛|बाइसन|بيسون|Bison|বাইসন|Bisão|Бизон|Bison|Hutlh|bizon.|Bizono'),
-  '🐧': names('Penguin|Pingüino|企鹅|पेंगुइन|بطريق|Manchot|পেঙ্গুইন|Pinguim|Пингвин|Penguin|Hutlh|pingu.|Pingveno'),
-  '🐻‍❄️': names('Polar bear|Oso polar|北极熊|ध्रुवीय भालू|دب قطبي|Ours polaire|মেরু ভালুক|Urso polar|Белый медведь|Beruang kutub|Hutlh|blabi cribe|Blanka urso'),
+  '🦘': names('Kangaroo|Canguro|袋鼠|कंगारू|كنغر|Kangourou|ক্যাঙ্গারু|Canguru|Кенгуру|Kanguru|||Kanguruo'),
+  '🐘': names('Elephant|Elefante|大象|हाथी|فيل|Éléphant|হাতি|Elefante|Слон|Gajah||xanto|Elefanto'),
+  '🦒': names('Giraffe|Jirafa|长颈鹿|जिराफ़|زرافة|Girafe|জিরাফ|Girafa|Жираф|Jerapah|||Ĝirafo'),
+  '🦙': names('Llama|Llama|美洲驼|लामा|لاما|Lama|লামা|Lhama|Лама|Llama|||Lamao'),
+  '🐪': names('Camel|Camello|骆驼|ऊँट|جمل|Chameau|উট|Camelo|Верблюд|Unta||kumte|Kamelo'),
+  '🦬': names('Bison|Bisonte|野牛|बाइसन|بيسون|Bison|বাইসন|Bisão|Бизон|Bison|||Bizono'),
+  '🐧': names('Penguin|Pingüino|企鹅|पेंगुइन|بطريق|Manchot|পেঙ্গুইন|Pinguim|Пингвин|Penguin|||Pingveno'),
+  '🐻‍❄️': names('Polar bear|Oso polar|北极熊|ध्रुवीय भालू|دب قطبي|Ours polaire|মেরু ভালুক|Urso polar|Белый медведь|Beruang kutub|||Blanka urso'),
 };
 
 // id, emoji, lon, lat, home (a country name, or null for the sea), voice pitch (Hz)
@@ -50,3 +52,16 @@ const known = emoji => emojiData.find(e => e.emoji === emoji);
 
 export const ANIMALS = ROWS.map(([id, emoji, lon, lat, home, pitch]) =>
   ({ id, emoji, lon, lat, home, pitch, names: EXTRA[emoji] || known(emoji) }));
+
+/**
+ * [{code, lang, name}] for the chosen languages, never empty. A language with no
+ * name for this animal gets the English one, said with an English voice.
+ */
+export function animalNames(animal, codes) {
+  const out = [];
+  for (const wanted of codes.length ? codes : ['en']) {
+    const code = animal.names[wanted] && SPEECH_LANG[wanted] ? wanted : 'en';
+    if (!out.some(n => n.code === code)) out.push({ code, lang: SPEECH_LANG[code], name: animal.names[code] });
+  }
+  return out;
+}

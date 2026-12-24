@@ -7,10 +7,9 @@ import { lonLatToVec, unproject, wrapDelta, wrapLon, clampTilt, RAD } from './gl
 
 const SPEED = 100 * RAD / 1000;  // radians per ms
 const BOB_MS = 8000;             // keeps bobbing this long after being let go
-const WAKE_MS = 1400;
-const WAKE = 24;
+const WAKE_MS = 1500;
+const WAKE = 48;
 const EDGE = 0.82;               // beyond this fraction of the radius the globe turns after it
-const TWO_PI = Math.PI * 2;
 
 export class Ship {
   constructor(countries) {
@@ -19,7 +18,7 @@ export class Ship {
     this.target = null;           // client-space finger while dragged {x, y}
     this.facing = 1; this.tilt = 0;
     this.bobUntil = 0;
-    this.wake = Array.from({ length: WAKE }, () => ({ v: [0, 0, 1], at: -WAKE_MS }));
+    this.wake = Array.from({ length: WAKE }, () => ({ v: [0, 0, 1], h: [1, 0, 0], at: -WAKE_MS }));
     this._w = 0; this._last = [...this.boat.v];
   }
 
@@ -73,9 +72,10 @@ export class Ship {
     const v = this.boat.v;
     // a new ripple every few pixels travelled
     const px = Math.hypot(v[0] - this._last[0], v[1] - this._last[1], v[2] - this._last[2]) * r.S;
-    if (px > 9) {
+    if (px > 7) {
       const w = this.wake[this._w = (this._w + 1) % WAKE];
       w.v[0] = this._last[0]; w.v[1] = this._last[1]; w.v[2] = this._last[2]; w.at = now;
+      for (let i = 0; i < 3; i++) w.h[i] = this.boat.heading[i];
       this._last[0] = v[0]; this._last[1] = v[1]; this._last[2] = v[2];
     }
     const p = this.project(view, r);
@@ -115,19 +115,35 @@ export class Ship {
     ctx.restore();
   }
 
+  /** Foam strokes left and right of the track, spreading into a soft V as they fade. */
   _drawWake(ctx, view, r, now, still) {
     if (still) return;
+    const s = this.size(r);
     ctx.strokeStyle = '#eaf8ff';
-    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
     for (const w of this.wake) {
       const t = (now - w.at) / WAKE_MS;
       if (t >= 1) continue;
       const p = this.project(view, r, w.v);
       if (p.z <= 0.1) continue;
-      ctx.globalAlpha = 0.8 * (1 - t);
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + this.size(r) * 0.2, 3 + 11 * t, 1.5 + 5 * t, 0, 0, TWO_PI); ctx.stroke();
+      const q = this.project(view, r, [w.v[0] + w.h[0] * 0.02, w.v[1] + w.h[1] * 0.02, w.v[2] + w.h[2] * 0.02]);
+      const len = Math.hypot(q.x - p.x, q.y - p.y);
+      if (len < 1e-6) continue;
+      const dx = (q.x - p.x) / len, dy = (q.y - p.y) / len;
+      const out = s * (0.1 + 0.42 * t), half = s * 0.11 * (1 - 0.5 * t), y = p.y + s * 0.22;
+      ctx.globalAlpha = 0.95 * (1 - t * t);
+      ctx.lineWidth = s * 0.11 * (1 - t) + 1;
+      ctx.beginPath();
+      for (let side = -1; side <= 1; side += 2) {
+        // each stroke trails backwards and outwards from the track
+        const mx = p.x - dy * out * side, my = y + dx * out * side;
+        const ex = dx * half - dy * half * 0.45 * -side, ey = dy * half + dx * half * 0.45 * -side;
+        ctx.moveTo(mx - ex, my - ey); ctx.lineTo(mx + ex, my + ey);
+      }
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.lineCap = 'butt';
   }
 }
 

@@ -11,6 +11,9 @@ export const GLOBE_CSS = `
 #globe-toy .gt-z{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);font-size:1.7rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
 #globe-toy .gt-z:disabled{opacity:.35;cursor:default}
 #globe-toy .gt-play{position:absolute;display:flex;gap:22px;justify-content:center;align-items:center;z-index:10}
+/* only the buttons take presses: the rows' gaps are still globe (and a place to leave the Sun) */
+#globe-toy .gt-play,#globe-toy .gt-zoom{pointer-events:none}
+#globe-toy .gt-play button,#globe-toy .gt-zoom button{pointer-events:auto}
 #globe-toy .gt-btn{position:relative;width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.85);font-size:1.9rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .12s}
 #globe-toy .gt-btn:active{transform:scale(.92)}
 #globe-toy .gt-surprise{background:linear-gradient(145deg,#c06bff,#ff6fb0)}

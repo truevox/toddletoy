@@ -17,9 +17,10 @@ function glowSprite() {
   const c = offscreen(32), g = c.getContext('2d');
   if (!g) return c;
   const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grad.addColorStop(0, 'rgba(255,255,225,1)');
-  grad.addColorStop(0.18, 'rgba(255,224,130,0.95)');
-  grad.addColorStop(0.45, 'rgba(255,180,60,0.3)');
+  grad.addColorStop(0, 'rgba(255,255,235,1)');
+  grad.addColorStop(0.2, 'rgba(255,238,160,1)');
+  grad.addColorStop(0.34, 'rgba(255,205,90,0.7)');
+  grad.addColorStop(0.62, 'rgba(255,175,55,0.28)');
   grad.addColorStop(1, 'rgba(255,160,40,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 32, 32);
@@ -30,6 +31,7 @@ export class NightLayer {
   constructor() {
     this.shade = null; this.big = null; this.glow = null; this._img = null; this._key = ''; this._bigKey = '';
     this.vecs = CITIES.map(c => lonLatToVec(c.lon, c.lat));
+    this.weights = CITIES.map(c => (c.big ? 1.35 : 1));
   }
 
   /** The dark side, clipped to the disc. `dpr` is the canvas backing scale. */
@@ -69,8 +71,10 @@ export class NightLayer {
   drawCities(ctx, view, sun, cx, cy, S, zoom, w, h) {
     if (!this.glow) this.glow = glowSprite();
     const { cl, sl, cp, sp } = view;
-    const base = Math.max(6, Math.min(12, S * 0.036)) * Math.min(1.5, Math.sqrt(zoom)) / Math.sqrt(Math.max(1, zoom));
-    for (const v of this.vecs) {
+    // S is the zoomed radius: size from the whole-globe one, then grow gently with zoom
+    const base = Math.max(11, Math.min(21, (S / zoom) * 0.064));
+    for (let i = 0; i < this.vecs.length; i++) {
+      const v = this.vecs[i];
       const a = v[0] * cl + v[1] * sl;
       const z = sp * v[2] + cp * a;
       if (z <= 0.06) continue;
@@ -78,7 +82,7 @@ export class NightLayer {
       const alpha = cityGlow(x * sun.x + y * sun.y + z * sun.z) * Math.min(1, (z - 0.06) * 6);
       if (alpha < 0.03) continue;
       const px = cx + S * x, py = cy - S * y;
-      const d = base * (1 + 0.25 * Math.min(2, zoom - 1)) * (0.65 + 0.35 * z);
+      const d = base * (1 + 0.18 * Math.min(2, zoom - 1)) * (0.65 + 0.35 * z) * this.weights[i];
       if (px < -d || py < -d || px > w + d || py > h + d) continue;
       ctx.globalAlpha = alpha;
       ctx.drawImage(this.glow, px - d / 2, py - d / 2, d, d);

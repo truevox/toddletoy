@@ -1,4 +1,4 @@
-import { ANIMALS } from '../src/toys/globe-animals.js';
+import { ANIMALS, animalNames } from '../src/toys/globe-animals.js';
 import { getGlobeData } from '../src/toys/globe-data.js';
 import { computeAnchors } from '../src/toys/globe-labels.js';
 import { pointInPolygon, angularDistance, DEG } from '../src/toys/globe-math.js';
@@ -10,12 +10,27 @@ const CODES = ['en', 'es', 'zh', 'hi', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'tlh'
 const at = id => ANIMALS.find(a => a.id === id);
 
 describe('animals on the globe', () => {
-  test('about twenty, each with a name in every language', () => {
+  test('about twenty, each with a name in every spoken language', () => {
     expect(ANIMALS.length).toBeGreaterThanOrEqual(18);
     expect(ANIMALS.length).toBeLessThanOrEqual(22);
     expect(new Set(ANIMALS.map(a => a.id)).size).toBe(ANIMALS.length);
-    // tlh and jbo have no voices, and not every older entry has them
     for (const a of ANIMALS) for (const code of CODES.filter(c => c !== 'tlh' && c !== 'jbo')) expect([a.id, code, !!a.names[code]]).toEqual([a.id, code, true]);
+  });
+
+  test('no made-up or placeholder words for the animals added here', () => {
+    const added = ['kangaroo', 'elephant', 'giraffe', 'llama', 'camel', 'bison', 'penguin', 'polarbear'];
+    for (const id of added) expect([id, at(id).names.tlh]).toEqual([id, '']);
+    expect(added.filter(id => at(id).names.jbo).map(id => at(id).names.jbo).sort()).toEqual(['kumte', 'xanto']);
+  });
+
+  test('a missing name is given in English, with an English voice', () => {
+    expect(animalNames(at('giraffe'), ['jbo', 'en', 'fr'])).toEqual([
+      { code: 'en', lang: 'en-US', name: 'Giraffe' },
+      { code: 'fr', lang: 'fr-FR', name: 'Girafe' },
+    ]);
+    const odd = { names: { en: 'Yak', fr: '' } };
+    expect(animalNames(odd, ['fr'])).toEqual([{ code: 'en', lang: 'en-US', name: 'Yak' }]);
+    expect(animalNames(odd, [])).toHaveLength(1);
   });
 
   test('they are where they say they live', () => {

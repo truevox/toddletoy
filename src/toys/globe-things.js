@@ -9,7 +9,8 @@ import { vecLon, vecLat } from './globe-boat.js';
 import { Critters } from './globe-critters.js';
 import { Ship } from './globe-ship.js';
 import { makeView } from './globe-math.js';
-import { speakableLanguages, SPEECH_LANG } from './globe-intl.js';
+import { speakableLanguages } from './globe-intl.js';
+import { animalNames } from './globe-animals.js';
 
 /** Where the Sun starts, in globe radii from the centre (y down): upper left, part night. */
 const SUN_START = { u: -0.85, v: -0.85 };
@@ -54,7 +55,8 @@ export class GlobeThings {
     const p = this._local(e);
     const kind = this.hit(p.x, p.y);
     // animals are poked by a tap, so a drag that starts on one still turns the globe
-    if (!kind || kind === 'animal' || this._holds(kind)) return false;
+    if (!kind || kind === 'animal') return false;
+    if (this._holds(kind)) return true; // a second finger on it: not a tap on the country beneath
     this.held.set(e.pointerId, kind);
     this.toy.onThingStart(kind);
     if (kind === 'boat') this.toy.audio.toot();
@@ -119,6 +121,7 @@ export class GlobeThings {
     this.sunPos = p;
     this._light();
     this.toy.redraw();
+    this.debug(this.toy.container.dataset);
   }
 
   /** True if a tap at client (x, y) was on an animal (and pokes it). */
@@ -132,10 +135,7 @@ export class GlobeThings {
 
   _poke(a) {
     const toy = this.toy;
-    const names = speakableLanguages(toy.configManager)
-      .filter(code => a.names[code])
-      .map(code => ({ code, lang: SPEECH_LANG[code], name: a.names[code] }));
-    if (!names.length) names.push({ code: 'en', lang: SPEECH_LANG.en, name: a.names.en });
+    const names = animalNames(a, speakableLanguages(toy.configManager));
     this.critters.poke(a, performance.now());
     this.poked = a.id;
     toy.showAnimal({ flag: a.emoji, name: names[0].name, sub: '', more: names.slice(1).map(n => [n.code.toUpperCase(), n.name]) });
@@ -179,6 +179,8 @@ export class GlobeThings {
     const b = this.toy.canvas.getBoundingClientRect();
     d.sun = `${Math.round(b.left + this.sunPos.x)},${Math.round(b.top + this.sunPos.y)}`;
     d.sunZ = this.sunVec.z.toFixed(2);
+    const g = this.toy.renderer;
+    d.globe = `${Math.round(b.left + g.cx)},${Math.round(b.top + g.cy)},${Math.round(g.S)}`;
     d.poked = this.poked || '';
     const view = this._view(), list = [];
     for (const a of this.critters.list) {

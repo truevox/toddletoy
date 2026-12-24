@@ -71,4 +71,21 @@ describe('the little boat', () => {
     expect(Math.abs(dot)).toBeLessThan(0.01);
     expect(boat.heading[2]).toBeLessThan(0); // going south
   });
+
+  test('can be led from the Atlantic to the Pacific round South America', () => {
+    const boat = createBoat();
+    const route = [[-35, 0], [-30, -20], [-45, -45], [-60, -59], [-80, -58], [-90, -35], [-95, -5]];
+    for (const [lon, lat] of route) {
+      for (let i = 0; i < 200 && sail(boat, lonLatToVec(lon, lat), 2 * RAD, isLand); i++) expect(isLand(...at(boat))).toBe(false);
+      expect(angularDistance(...at(boat), lon, lat) * DEG).toBeLessThan(1);
+    }
+  });
+
+  test('a few tiny nudges each move it', () => {
+    const boat = createBoat();
+    for (let i = 1; i <= 8; i++) {
+      expect(sail(boat, lonLatToVec(-45 + i * 0.2, 14), 1, isLand)).toBeGreaterThan(0.1 * RAD);
+    }
+    expect(vecLon(boat.v)).toBeCloseTo(-43.4, 0);
+  });
 });

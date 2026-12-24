@@ -193,6 +193,8 @@ export class GlobeToy {
     this.zoom = clampZoom(z);
     if (this.renderer) this.renderer.setZoom(this.zoom);
     if (this.ui) this.ui.setZoomState(this.zoom, ZOOM_MIN, ZOOM_MAX);
+    const home = this.zoom > ZOOM_MIN + 0.05; // the home button comes and goes
+    if (home !== this._hadHome) { this._hadHome = home; if (this.things) this.things.place(); }
     this._dirty = true;
   }
 

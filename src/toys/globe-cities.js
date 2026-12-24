@@ -61,4 +61,10 @@ const RAW = [
   ['Port Moresby', 'Papua New Guinea', -9.44, 147.18],
 ];
 
-export const CITIES = RAW.map(([name, country, lat, lon]) => ({ name, country, lat, lon }));
+// the very largest glow a little bigger
+const BIG = new Set(['Tokyo', 'Delhi', 'Shanghai', 'Sao Paulo', 'Mexico City', 'Cairo', 'Mumbai', 'Beijing',
+  'Dhaka', 'Osaka', 'New York', 'Karachi', 'Buenos Aires', 'Chongqing', 'Istanbul', 'Kolkata', 'Manila',
+  'Lagos', 'Rio de Janeiro', 'Guangzhou', 'Los Angeles', 'Moscow', 'Kinshasa', 'Paris', 'London',
+  'Bangkok', 'Jakarta', 'Seoul', 'Chicago', 'Lima', 'Bogota', 'Tehran']);
+
+export const CITIES = RAW.map(([name, country, lat, lon]) => ({ name, country, lat, lon, big: BIG.has(name) }));
