@@ -102,7 +102,7 @@ export const createBubbles = (play) => {
         const a = Math.PI / 2 - side * (0.5 + Math.random() * 0.9);
         const off = big.r + r * 0.6;
         const b = little(big.x + Math.cos(a) * off, big.y + Math.sin(a) * off, r, gesture);
-        if (b) { b.vx = Math.cos(a) * glyph() * 1.1; b.vy = Math.sin(a) * glyph() * 0.5; }
+        if (b && !play.reduced) { b.vx = Math.cos(a) * glyph() * 1.1; b.vy = Math.sin(a) * glyph() * 0.5; }
     }
 
     function trail(x, y, gesture) {

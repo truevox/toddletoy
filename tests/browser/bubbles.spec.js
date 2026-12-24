@@ -349,3 +349,28 @@ test.describe('Bubbles', () => {
         }
     });
 });
+
+test.describe('Bubbles with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test.beforeEach(async ({ context, page }) => {
+        await skipOnboarding(context);
+        await seedConfig(context, CONFIG);
+        await enterSandbox(page);
+    });
+
+    test('with reduced motion it rises straight up, with no wobble', async ({ page }) => {
+        await blow(page, 0.5, 0.7, 300);
+        await page.mouse.up();
+        const shape = () => page.evaluate(() => {
+            const b = window.appRoutes.getGameScene().playthings.modules[0].list.find((x) => x.thing);
+            return { x: b.x, y: b.y, squash: b.image.scaleX - b.image.scaleY };
+        });
+        const before = await shape();
+        await page.waitForTimeout(1200);
+        const after = await shape();
+        expect(after.y).toBeLessThan(before.y - 10);
+        expect(Math.abs(after.x - before.x)).toBeLessThan(3);
+        expect(after.squash).toBeCloseTo(0, 5);
+    });
+});
