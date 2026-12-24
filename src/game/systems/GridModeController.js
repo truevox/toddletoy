@@ -44,7 +44,7 @@ export class GridModeController {
         const entries = [...gm.occupiedCells.entries()];
         for (const [key, obj] of entries) {
             const [row, col] = key.split(',').map(Number);
-            const data = { id: obj.id, type: obj.type, itemData: obj.itemData, x: obj.x, y: obj.y, lastTouchedTime: obj.lastTouchedTime };
+            const data = { id: obj.id, type: obj.type, itemData: obj.itemData, x: obj.x, y: obj.y, lastTouchedTime: obj.lastTouchedTime, play: this.scene.playthings?.serialize(obj) };
             gm.occupiedCells.delete(key);
             obj.gridCell = null;                // removeObject must not respawn or clear the new entry
             this.scene.audioManager.silenceDuring(() => this.scene.removeObject(obj)); // a rebuild, not a pop

@@ -14,6 +14,7 @@ export function rebuildObjectsForResize(scene, previous, current) {
             type: obj.type,
             itemData: obj.itemData,
             made: obj.made,
+            play: scene.playthings?.serialize(obj),
             lastTouchedTime: obj.lastTouchedTime,
             ...remapPosition(obj.x, obj.y, previous, current)
         }));
@@ -23,11 +24,13 @@ export function rebuildObjectsForResize(scene, previous, current) {
         }
         old.forEach(obj => {
             if (scene.movementManager) scene.movementManager.clearMovement(obj.id);
+            obj.rebuilding = true; // playthings' removed() can tell this from a real removal
             scene.audioManager.silenceDuring(() => scene.removeObject(obj)); // a rebuild, not a pop
         });
         for (const snap of snaps) {
             try { await scene.restoreObject(snap); } catch (error) { console.warn('Rebuild after resize failed for', snap.id, error); }
         }
+        scene.playthings?.restored();
         if ((scene.objects || []).length > 0) scene.saveGameState();
     };
     scene.resizeRebuild = (scene.resizeRebuild || Promise.resolve()).then(run, run);

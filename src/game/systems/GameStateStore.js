@@ -27,6 +27,7 @@ export class GameStateStore {
                 itemData: obj.itemData,
                 type: obj.type,
                 made: obj.made || undefined,
+                play: this.scene.playthings?.serialize(obj),
                 lastTouchedTime: obj.lastTouchedTime || Date.now()
             })),
             timestamp: Date.now()
@@ -75,6 +76,7 @@ export class GameStateStore {
                 }
             }
 
+            this.scene.playthings?.restored();
             console.log('✨ Game state restoration complete');
 
         } catch (error) {
@@ -127,6 +129,8 @@ export class GameStateStore {
         fitCompositeToView(this.scene, obj);
         if (this.scene.keepObjectInBounds) this.scene.keepObjectInBounds(obj);
 
+        this.scene.playthings?.restore(obj, objData.play);
+
         console.log(`✨ Restored ${objData.type}:`, displayText, 'at', objData.x, objData.y);
         return obj;
     }
@@ -134,6 +138,7 @@ export class GameStateStore {
     // Cleanup methods
     resetToyState() {
         if (this.scene.combine) this.scene.combine.reset();
+        this.scene.playthings?.reset();
 
         // Stop all audio tones
         if (this.scene.audioManager) {

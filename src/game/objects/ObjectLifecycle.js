@@ -182,6 +182,7 @@ export class ObjectLifecycle {
             this.scene.particleManager.stopDragTrail(obj);
             if (this.scene.pointerRegistry) this.scene.pointerRegistry.dropObject(obj);
             if (this.scene.combine) this.scene.combine.objectRemoved(obj);
+            this.scene.playthings?.objectRemoved(obj);
 
             // Clean up word sparkles
             this.scene.particleManager.cleanupWordSparkles(obj);
@@ -204,11 +205,9 @@ export class ObjectLifecycle {
             }
 
             // Pop out: hand the display objects to a short-lived ghost that destroys them
-            if (this.scene.objectMotion && this.scene.objectMotion.releaseToGhost(obj)) {
-                // destroyed by the ghost when its animation ends
-            } else {
-                this.destroyDisplayObjects(obj);
-            }
+            const ghosted = !!(this.scene.objectMotion && this.scene.objectMotion.releaseToGhost(obj));
+            if (!ghosted) this.destroyDisplayObjects(obj);
+            this.scene.playthings?.attachments.detach(obj, ghosted);
 
         } catch (error) {
             console.warn('Error removing object:', error);

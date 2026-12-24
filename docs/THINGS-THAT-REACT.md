@@ -56,6 +56,10 @@ still a chick), except that the recipe monkey + banana = heart eyes is removed: 
   save(obj) -> plain JSON | undefined, restore(obj, data) }  // kept under obj's saved state by module id
 ```
 
+Added while building it (the full, current contract is the comment at the top of `Playthings.js`):
+`dropFree(obj, x, y)` (a slow drop no target took), `targetable(obj)` (an owned thing your own `fits` may
+still be offered), `resize(previous, current)` and `restored()` (after a load or resize rebuild).
+
 Track F also provides, for every module:
 - **Attachments** (`playthings/Attachments.js`): small display objects that ride on an object (offset, scale,
   angle, own bounce), following it through moves, drags, idle/tap motion, depth changes, pop-out, removal and

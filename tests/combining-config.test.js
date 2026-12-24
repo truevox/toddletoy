@@ -5,7 +5,7 @@ jest.mock('../src/config/DocumentationStyles.css', () => ({}));
 import { ConfigManager } from '../src/config/ConfigManager.js';
 import { ConfigScreen } from '../src/config/ConfigScreen.js';
 
-describe('the "Let things combine" switch', () => {
+describe('the "Things react to each other" switch', () => {
     beforeEach(() => { localStorage.clear(); localStorage.setItem('toddletoy-seen-onboarding', 'true'); document.body.innerHTML = ''; });
     const open = () => {
         const manager = new ConfigManager();
@@ -36,5 +36,16 @@ describe('the "Let things combine" switch', () => {
         manager.getConfig().advanced.combining.enabled = false;
         manager.resetToDefaults();
         expect(manager.getConfig().advanced.combining.enabled).toBe(true);
+    });
+});
+
+describe('what the switch says', () => {
+    test('is "Things react to each other", with the same id and saved key', () => {
+        localStorage.clear();
+        localStorage.setItem('toddletoy-seen-onboarding', 'true');
+        document.body.innerHTML = '';
+        new ConfigScreen(new ConfigManager(), { allowToyAccess() {}, navigate() {} }).show();
+        const label = document.querySelector('#combining-enabled').closest('label');
+        expect(label.textContent).toContain('Things react to each other');
     });
 });

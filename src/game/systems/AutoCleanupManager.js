@@ -60,6 +60,7 @@ export class AutoCleanupManager {
             if (isDragged(this.scene, obj)) return false;
             // ...or one glowing as the partner for it
             if (combine && combine.holds(obj)) return false;
+            if (this.scene.playthings?.keeps(obj)) return false;
 
             // Only cleanup objects that have a lastTouchedTime (were actually interacted with)
             if (!obj.lastTouchedTime) return false;

@@ -3,6 +3,7 @@ import { AudioEngine } from '../audio/AudioEngine.js'
 import { EventGate } from '../audio/EventGate.js'
 import { EventLog } from '../audio/EventLog.js'
 import { makeSound } from '../audio/SoundRecipes.js'
+import { CUES, makeCue, cueNoteIndex } from '../audio/CueRecipes.js'
 import { noteIndexForY } from '../audio/Scale.js'
 import { kindOfType } from '../audio/Timbres.js'
 
@@ -49,14 +50,15 @@ export class AudioManager {
         };
     }
 
-    fire(event, obj, x, y, strength) {
+    fire(event, obj, x, y, strength, make = makeSound, noteIndex = null) {
         try {
             const cfg = this.audioConfig();
             if (cfg.mute) return null;
-            const { idx, pan } = this.position(obj, x, y);
+            const at = this.position(obj, x, y);
+            const idx = noteIndex ?? at.idx, pan = at.pan;
             const kind = kindOfType(obj && obj.type);
             if (!this.gate.allow(event, obj && obj.id, kind + idx)) return null;
-            const spec = makeSound(event, { kind, noteIndex: idx, strength, pan });
+            const spec = make(event, { kind, noteIndex: idx, strength, pan });
             const voice = this.engine.play(spec, obj ? obj.id : null);
             this.log.add({ event, kind, note: spec.note, freq: spec.freq, level: spec.level, t: this.gate.now(), played: !!voice });
             return voice;
@@ -64,6 +66,18 @@ export class AudioManager {
             console.warn('Error playing sound:', error);
             return null;
         }
+    }
+
+    /**
+     * A plaything's sound, under the same mute, rate and voice limits as everything else.
+     * @param {string} name one of CUES
+     * @param {Object} [obj] whose sound it is (removing it cuts the sound); also gives place
+     * @param {{x?:number, y?:number, step?:number, size?:number}} [opts]
+     *   step: 'tick' rises with it (0..12); size: 'bubblePop' 0 (tiny, high) .. 1 (big, low)
+     */
+    playCue(name, obj, opts = {}) {
+        if (!CUES.includes(name)) return null;
+        return this.fire(name, obj, opts.x, opts.y, 1, makeCue, cueNoteIndex(name, opts));
     }
 
     playSpawn(obj, x, y) { return this.fire('spawn', obj, x, y); }
