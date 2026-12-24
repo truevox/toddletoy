@@ -62,6 +62,13 @@ describe('parcels', () => {
         expect(isParcel(parcel)).toBe(true);
     });
 
+    test('a place in a line or a flight stays behind', () => {
+        const play = { serialize: () => ({ parade: { line: 'p1', at: 0 }, rocket: { x: 0.5, y: 0.5, n: 3 }, feed: { n: 1 } }) };
+        expect(pack(play, { type: 'emoji', itemData: { emoji: '🐶' } }).play).toEqual({ feed: { n: 1 } });
+        const moving = { serialize: () => ({ parade: { line: 'p1', at: 1 } }) };
+        expect(pack(moving, { type: 'emoji', itemData: { emoji: '🐶' } }).play).toBeUndefined();
+    });
+
     test('corrupt saved parcels are refused', () => {
         for (const bad of [null, 1, {}, { type: 'emoji' }, { type: 'emoji', item: {} }, { type: 'x', item: { value: 1 } }]) {
             expect(isParcel(bad)).toBe(false);
