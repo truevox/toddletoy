@@ -50,7 +50,8 @@ export class PointerRegistry {
         if (!rec || !rec.obj) return null;
         const obj = rec.obj;
         rec.obj = null;
-        this.released.set(obj, { t, cancelled });
+        const travel = rec.pickedUp ? Math.hypot(rec.x - rec.downX, rec.y - rec.downY) : 0;
+        this.released.set(obj, { t, cancelled, travel });
         return obj;
     }
 
@@ -83,6 +84,8 @@ export class PointerRegistry {
 
     clear() { this.records.clear(); }
 
+    /** How far the finger travelled in the drag that last released obj (0 for a press that never became one). */
+    releaseTravel(obj) { const r = this.released.get(obj); return r ? r.travel : 0; }
     wasCancelled(obj) { const r = this.released.get(obj); return !!(r && r.cancelled); }
     releaseTime(obj) { const r = this.released.get(obj); return r ? r.t : 0; }
 }

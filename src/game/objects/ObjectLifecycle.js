@@ -21,8 +21,9 @@ export class ObjectLifecycle {
     /** @param {Object|null} [item] - a specific item (a chosen letter or number) instead of a random one of `type` */
     async spawnObjectAt(x, y, type = 'random', item = null) {
         try {
-            // Get spawn type based on configuration
-            const spawnType = type === 'random' ? this.scene.selectSpawnType() : type;
+            // Get spawn type based on configuration; while a letter chunk waits, taps favour what extends it
+            const combine = type === 'random' && !item ? this.scene.combine : null;
+            const spawnType = type === 'random' ? (combine?.luckySpawnType() || this.scene.selectSpawnType()) : type;
             let selectedItem;
             let actualType = spawnType;
 
@@ -33,7 +34,7 @@ export class ObjectLifecycle {
                     break;
                 case 'uppercaseLetters':
                 case 'lowercaseLetters':
-                    selectedItem = item ? { ...item } : await this.scene.getRandomLetter(spawnType);
+                    selectedItem = item ? { ...item } : (combine?.luckyLetter(spawnType) || await this.scene.getRandomLetter(spawnType));
                     actualType = 'letter';
                     break;
                 case 'smallNumbers':
@@ -66,38 +67,8 @@ export class ObjectLifecycle {
 
             selectedItem.type = actualType;
 
-            const displayText = this.scene.renderManager.getDisplayText(selectedItem, actualType);
-            const obj = this.scene.createPrimaryDisplayObject(actualType, selectedItem, displayText, x, y);
-
-            if (!obj) {
-                console.warn('Failed to create object for type:', actualType);
-                return null;
-            }
-
-            // Store object data and metadata
-            obj.itemData = selectedItem;
-            obj.type = actualType;
-            obj.id = `object_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-            obj.lastTouchedTime = Date.now();
-
-            // Add to objects array
-            this.scene.objects.push(obj);
-
-            // Render number modes FIRST if this is a number (to calculate layout offset)
-            if (actualType === 'number') {
-                this.scene.renderAllNumberModes(obj, selectedItem.value, x, y);
-            }
-
-            // Display text labels with dynamic vertical offset (for object counting layout)
-            const verticalOffset = obj.componentLayout?.labelVerticalOffset || 0;
-            this.scene.renderManager.displayTextLabels(obj, verticalOffset);
-
-            // Shrink an oversized composite to the screen, then keep it inside the visible area
-            fitCompositeToView(this.scene, obj);
-            this.scene.keepObjectInBounds(obj);
-
-            // Pop in (first applied on the next tick, after any cell fitting)
-            if (this.scene.objectMotion) this.scene.objectMotion.popIn(obj);
+            const obj = this.materialise(actualType, selectedItem, x, y);
+            if (!obj) return null;
 
             // Track spawn time to prevent accidental immediate interaction
             this.scene.lastSpawnTime = Date.now();
@@ -110,6 +81,56 @@ export class ObjectLifecycle {
 
         } catch (error) {
             console.error('Error spawning object:', error);
+            return null;
+        }
+    }
+
+    /** Build the scene object for a ready item: glyph, number rows, captions, in bounds, popping in. */
+    materialise(actualType, item, x, y) {
+        const displayText = this.scene.renderManager.getDisplayText(item, actualType);
+        const obj = this.scene.createPrimaryDisplayObject(actualType, item, displayText, x, y);
+        if (!obj) {
+            console.warn('Failed to create object for type:', actualType);
+            return null;
+        }
+
+        // Store object data and metadata
+        obj.itemData = item;
+        obj.type = actualType;
+        obj.id = `object_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        obj.lastTouchedTime = Date.now();
+
+        // Add to objects array
+        this.scene.objects.push(obj);
+
+        // Render number modes FIRST if this is a number (to calculate layout offset)
+        if (actualType === 'number') {
+            this.scene.renderAllNumberModes(obj, item.value, x, y);
+        }
+
+        // Display text labels with dynamic vertical offset (for object counting layout)
+        const verticalOffset = obj.componentLayout?.labelVerticalOffset || 0;
+        this.scene.renderManager.displayTextLabels(obj, verticalOffset);
+
+        // Shrink an oversized composite to the screen, then keep it inside the visible area
+        fitCompositeToView(this.scene, obj);
+        this.scene.keepObjectInBounds(obj);
+
+        // Pop in (first applied on the next tick, after any cell fitting)
+        if (this.scene.objectMotion) this.scene.objectMotion.popIn(obj);
+        return obj;
+    }
+
+    /**
+     * Place exactly this item (the result of combining): nothing is picked or
+     * re-coloured, and there is no pressed input to wait for.
+     * @returns {Object|null}
+     */
+    spawnReady(type, item, x, y) {
+        try {
+            return this.materialise(type, { ...item, type }, x, y);
+        } catch (error) {
+            console.error('Error placing object:', error);
             return null;
         }
     }
@@ -160,6 +181,7 @@ export class ObjectLifecycle {
             // Stop drag trails, and let go of it if a finger was holding it
             this.scene.particleManager.stopDragTrail(obj);
             if (this.scene.pointerRegistry) this.scene.pointerRegistry.dropObject(obj);
+            if (this.scene.combine) this.scene.combine.objectRemoved(obj);
 
             // Clean up word sparkles
             this.scene.particleManager.cleanupWordSparkles(obj);

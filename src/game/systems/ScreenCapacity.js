@@ -39,12 +39,17 @@ export function enforceCapacity(scene, width, height, maxObjects, crowdCap = Inf
         // an explicit advanced.maxObjects is the parent's choice: the crowd cap does not second-guess it
         const cap = Math.min(maxObjects > 0 ? Infinity : crowdCap, computeCapacity(width, height, meanFromObjects(objs), maxObjects));
         if (n <= cap) break;
-        let victim = null;
+        let victim = null, rank = Infinity;
+        const combine = scene.combine;
+        const wanted = combine ? combine.wantedSet() : null;
         for (let i = 0; i < n - 1; i++) {
             const o = objs[i];
             if (!o || !o.active || isDragged(scene, o)) continue;
             if (scene.speechManager && scene.speechManager.isObjectSpeaking && scene.speechManager.isObjectSpeaking(o)) continue;
-            victim = o; break;
+            if (combine && combine.holds(o)) continue;
+            const r = combine ? combine.evictionRank(o, wanted) : 0;
+            if (r < rank) { victim = o; rank = r; }
+            if (rank === 0) break;
         }
         if (!victim) break;
         scene.removeObject(victim);

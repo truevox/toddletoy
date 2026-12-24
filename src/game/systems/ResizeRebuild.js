@@ -13,6 +13,7 @@ export function rebuildObjectsForResize(scene, previous, current) {
             id: obj.id,
             type: obj.type,
             itemData: obj.itemData,
+            made: obj.made,
             lastTouchedTime: obj.lastTouchedTime,
             ...remapPosition(obj.x, obj.y, previous, current)
         }));

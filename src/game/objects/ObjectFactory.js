@@ -38,6 +38,8 @@ export class ObjectFactory {
         // then keep a multi-digit numeral within its share of the screen width
         calibrateTextHeight(obj, sz.glyph);
         if (actualType === 'number') fitTextWidth(obj, sz.numberMaxWidth, 14);
+        // a letter chunk may be wider than a numeral: it is the thing being read
+        if (itemData?.chunk) fitTextWidth(obj, sz.numberMaxWidth * 1.5, 14);
 
         obj.text = displayText;
         return obj;

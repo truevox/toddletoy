@@ -43,7 +43,12 @@ export class SoftPhysics {
         this.upT = 0;
         this.onMove = () => {
             const t = now();
-            for (const d of draggedObjects(scene)) if (d && d.active) this.samplesOf(d).push(t, d.x, d.y);
+            for (const d of draggedObjects(scene)) {
+                if (!d || !d.active) continue;
+                this.samplesOf(d).push(t, d.x, d.y);
+                // a whole drag can fit between two frames: remember it so its release is still handled
+                if (scene.combine && scene.combine.isPickedUp(d)) this.prevDragged.add(d);
+            }
         };
         // stamp the real release time: a slow frame must not make a throw look like a stop
         this.onUp = () => { this.upT = now(); };
@@ -218,6 +223,9 @@ export class SoftPhysics {
         const s = prev.__soft;
         s.lowMobUntil = t + NEWBORN_MS; s.lowMob = DROP_MOB;
         sm.velocity(rt, this.vel);
+        // a slow, deliberate drop onto a fitting thing combines them (a throw or a cancel never does)
+        const still = !(this.vel.vx || this.vel.vy);
+        if (still && !cancelled && this.scene.combine && this.scene.combine.tryCombine(prev)) { this.wake(); return; }
         if (cancelled) { this.vel.vx = 0; this.vel.vy = 0; }
         const thrown = !this.reduced && (this.vel.vx || this.vel.vy);
         const am = this.scene.audioManager;
@@ -239,7 +247,8 @@ export class SoftPhysics {
             if (!s || !o.active) continue;
             s.moved = false; s.glide = false;
             s.x = o.x; s.y = o.y;
-            s.fixed = isDragged(this.scene, o) || (mm.hasMovingObject && mm.hasMovingObject(o.id));
+            // a thing offered to a dragged one holds still (see combine/CombineController.js)
+            s.fixed = isDragged(this.scene, o) || !!(this.scene.combine && this.scene.combine.holds(o)) || (mm.hasMovingObject && mm.hasMovingObject(o.id));
             s.mob = t < s.lowMobUntil ? s.lowMob : 1;
             if (s.fixed) { s.vx = 0; s.vy = 0; }
             else if (s.vx !== 0 || s.vy !== 0) {
