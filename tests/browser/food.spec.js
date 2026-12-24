@@ -159,7 +159,7 @@ test.describe('Pizza', () => {
         const [pizza] = await place(page, [emoji('pizza', 0.5, 0.5)]);
         await top(page, items.letter('P', 0.2, 0.15), pizza, -30, 0);
         await top(page, items.number(5, 0.2, 0.15), pizza, 30, 0);
-        expect((await one(page, pizza)).toppings).toEqual(['P', '5']);
+        expect((await one(page, pizza)).toppings).toEqual(['P', 'Five']);
         await tap(page, pizza);
         await expect.poll(async () => (await said(page)).at(-1)).toBe('one P, five');
         const [basket] = await place(page, [emoji('basket', 0.2, 0.75)]);

@@ -42,7 +42,17 @@ describe('the pizza disc texture', () => {
                 getTextureKeys: () => [...textures.keys()],
                 remove: (k) => textures.delete(k)
             },
-            add: { image: (x, y, key) => { const go = { texture: { key } }; children.push(go); return go; } },
+            add: {
+                image: (x, y, key) => {
+                    const gone = [];
+                    const go = {
+                        texture: { key }, once: (name, fn) => gone.push(fn),
+                        destroy: () => { gone.forEach((fn) => fn()); children.splice(children.indexOf(go), 1); }
+                    };
+                    children.push(go);
+                    return go;
+                }
+            },
             children: { list: children }
         };
         const context = new Proxy({}, { get: () => () => ({ addColorStop: () => {} }), set: () => true });
@@ -61,5 +71,14 @@ describe('the pizza disc texture', () => {
         pizzaParts(play, []);
         expect(textures.has(small)).toBe(false);
         expect(textures.size).toBe(2); // the current disc, and what is not ours
+    });
+
+    test('an old picture still fading out takes its size with it when it goes', () => {
+        const { play, textures, children, scene } = fakePlay();
+        pizzaParts(play, []);
+        scene.scale = { width: 500, height: 400 };
+        pizzaParts(play, []); // rebuilt while the first is still leaving
+        children[0].destroy();
+        expect(textures.size).toBe(1);
     });
 });

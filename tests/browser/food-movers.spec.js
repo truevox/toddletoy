@@ -95,7 +95,14 @@ test('a marching animal and a counting rocket go in a basket and come out as new
     await chase(page, basket, dog);
     await expect.poll(async () => (await one(page, basket)).basket).toEqual(['Dog']);
 
-    const [rocket, nine] = await place(page, [emoji('rocket', 0.2, 0.75), items.number(9, 0.8, 0.8)]);
+    // well away from the cat and the basket, or the number may land on one of them
+    const [rx, ry] = await page.evaluate(() => {
+        const s = window.appRoutes.getGameScene(), { width, height } = s.debugSnapshot();
+        const room = ([fx, fy]) => Math.min(...s.objects.map((o) => Math.hypot(o.x - fx * width, o.y - fy * height)));
+        return [[0.2, 0.3], [0.2, 0.75], [0.5, 0.3], [0.5, 0.75], [0.8, 0.3], [0.8, 0.75]].sort((a, b) => room(b) - room(a))[0];
+    });
+    const [rocket] = await place(page, [emoji('rocket', rx, ry)]);
+    const [nine] = await place(page, [items.number(9, rx, ry > 0.5 ? 0.15 : 0.85)]);
     await dragOnto(page, nine, rocket);
     await expect.poll(async () => (await state(page, rocket)).owned).toBe(true);
     await dragOnto(page, basket, rocket);

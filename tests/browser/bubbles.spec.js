@@ -312,6 +312,12 @@ test.describe('Bubbles', () => {
         }, cap);
         const plain = [];
         for (let i = 0; i < 6; i++) plain.push((await place(page, [items.number(i, 0.1 + 0.15 * i, 0.9)]))[0]);
+        // only a real new thing makes the screen let go of one: press on a bare spot
+        const [fx, fy] = await clearSpot(page);
+        const { width, height } = await info(page);
+        await mouseAt(page, fx * width, fy * height);
+        await page.mouse.down();
+        await page.mouse.up();
         await expect.poll(async () => (await info(page)).objects.length).toBe(cap);
         const ids = (await info(page)).objects.map((o) => o.id);
         for (const id of held) expect(ids).toContain(id);
@@ -348,6 +354,11 @@ test.describe('Bubbles', () => {
             await page.waitForTimeout(rand() * 120);
             if (i % 40 === 39) expect((await info(page)).bubbles.length).toBeLessThanOrEqual(14);
         }
+        // animals dropped on each other march for a while: wait for any parade to stand
+        await expect.poll(() => page.evaluate(() => {
+            const s = window.appRoutes.getGameScene(), parade = s.playthings.modules.find((m) => m.id === 'parade');
+            return s.objects.filter((o) => parade.owns(o)).length;
+        }), { timeout: 30000 }).toBe(0);
         await settle(page, 1500);
         const state = await info(page);
         for (const o of state.objects) {

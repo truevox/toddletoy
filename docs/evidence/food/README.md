@@ -1,13 +1,13 @@
-STATUS: feed, pizza and basket built and merged with r-integration (bubbles, globe, solar system, atoms) at 2.22.x.
+STATUS: sandbox review fixes done on r-food with r-integration 2.23.0 (rocket, parade) merged; 2.23.x.
 NEXT STEP: lead review and integration; then play on a real tablet and phone.
 
 ## Verified (headless Chromium, 1024x768 and Pixel-sized "Mobile Chrome")
-- Jest, whole suite on the final tree (r-integration 2.20.2 merged): 1918 passed, 225 skipped.
-- The last merge brought only globe, solar system and atoms changes; browser runs below are from just before it.
-- `food`, `bubbles`, `playthings`, `combining`, `scrapbook`, `sandbox` specs: 154 passed (soak run apart).
-- Soak, both sizes: 150 random actions with food, pizzas, baskets and bubbles; nothing lost or doubled
-  beyond eating and floating away, no page errors. It seldom drops a thing into a bubble (once a run);
-  the "In a bubble" tests cover that.
+- Jest, whole suite: 1951 passed, 225 skipped. Lint clean, production build succeeds.
+- Browser: `food`, `food-feed`, `food-mix`, `food-movers`, `food-soak`, `movers`, `bubbles`, `playthings`,
+  `combining`, `speech`: 164 tests over the two sizes. One full run had 8 failures (test faults, and one
+  old pizza texture kept); the files concerned were fixed and passed again, 50 of 50.
+- Soak, both sizes: 72 random steps (about 1.3 minutes each) with food, pizzas, baskets, bubbles, rockets
+  and parades; nothing lost or doubled beyond eating, counting down and floating away, no page errors.
 
 ## Screenshots
 `basket-full`, `basket-tipping`, `basket-poured`, `pizza-three`, `pizza-eight`, `feed-bite`, `feed-pizza`,
