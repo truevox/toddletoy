@@ -77,8 +77,8 @@ before merging. Order is by impact per unit of risk.
 - Speech: a short queue instead of cutting off (latest wins after two waiting), best-available voice per language, correct adjective order per language, caption highlighting driven by real word-boundary events where the browser gives them.
 
 ### Stage 4 — Many fingers, many keys (v2.4.0)
-- True multi-touch: each finger spawns or drags independently (up to 10); a palm is treated as one soft touch, not ten spawns.
-- Baby keyboard mode: every key gives a big response; holding a key does not machine-gun.
+- True multi-touch: each finger spawns or drags independently (up to 10); a palm is treated as one soft touch, not ten spawns. (Since v2.25.0 only one new thing is made at a time, until it has finished saying its name.)
+- Baby keyboard mode: every key gives a big response; holding a key does not machine-gun. (Since v2.25.0 a key makes nothing while the last new thing is still saying its name.)
 - Gamepad: all connected pads, with a visible friendly cursor.
 - Object cap with graceful recycling (oldest pops) so a mashing session never slows down.
 

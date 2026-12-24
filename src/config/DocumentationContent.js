@@ -387,7 +387,7 @@ export const documentationSections = [
       <h3>Normal Mode vs Grid Mode</h3>
       <p><strong>Normal mode</strong> (Grid disabled):</p>
       <ul>
-        <li>Objects appear wherever you click/tap</li>
+        <li>Objects appear wherever you click/tap, one at a time: until the new one has finished saying its name, a tap on empty space moves it there instead of making another</li>
         <li>Objects can be dragged anywhere</li>
         <li>Free exploration and movement</li>
         <li>Organic, unstructured play</li>
@@ -397,6 +397,7 @@ export const documentationSections = [
       <ul>
         <li>Screen divided into cells (like a checkerboard)</li>
         <li>Objects snap to grid cells</li>
+        <li>One new thing at a time: until it has finished saying its name, taps and keys make nothing else</li>
         <li>Each cell can hold one object</li>
         <li>Structured, organized layout</li>
         <li>Can navigate between cells with keyboard/controller</li>

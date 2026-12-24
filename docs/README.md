@@ -73,7 +73,7 @@ Modules and what each owns (from their file headers):
 ### Spawn flow
 
 1. **Input.** `InputManager` emits `input:pointerDown` with the canvas coordinates.
-2. **Decision.** `SceneInputHandler` checks grid mode first (map the point to a cell, spawn there). In free-form mode, a tap on empty space spawns only if nothing is being spoken and at least 200 ms have passed since the last move. A tap on an object starts a drag, subject to a post-spawn lock (the triggering input must be released and 200 ms must pass).
+2. **Decision.** `SceneInputHandler` checks grid mode first (map the point to a cell, spawn there). One new thing is made at a time (`game/input/SpawnTurn.js`): until it has finished saying its own name, no finger, key or pad can make another, and in free-form mode a press on empty space makes it jump there instead. A tap on an object starts a drag, subject to a post-spawn lock (the triggering input must be released and 200 ms must pass).
 3. **Type.** `ObjectLifecycle.spawnObjectAt` calls `selectSpawnType()`, a weighted pick over the enabled content types in `config.content`.
 4. **Content.** `ContentSelector` returns the item. Letters and shapes get a colour from the enabled colour categories.
 5. **Object.** `ObjectFactory` builds the display object; the object gets an `id` and `lastTouchedTime` and is pushed onto `scene.objects`.

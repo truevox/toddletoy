@@ -666,7 +666,7 @@ The switch does not affect the World Globe, the Solar System or Atoms, which alw
 📐 **What it is**: Changes ToddleToy from free-form placement to a structured grid layout.
 
 **Normal mode** (Grid disabled):
-- Objects appear wherever you click/tap
+- Objects appear wherever you click/tap, one at a time: until the new one has finished saying its name, a tap on empty space moves it there instead of making another
 - Objects can be dragged anywhere
 - Free exploration and movement
 - Organic, unstructured play
@@ -674,6 +674,7 @@ The switch does not affect the World Globe, the Solar System or Atoms, which alw
 **Grid mode** (Grid enabled):
 - Screen divided into cells (like a checkerboard)
 - Objects snap to grid cells
+- One new thing at a time: until it has finished saying its name, taps and keys make nothing else
 - Each cell can hold one object
 - Structured, organized layout
 - Can navigate between cells with keyboard/controller

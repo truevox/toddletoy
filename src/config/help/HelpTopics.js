@@ -172,7 +172,7 @@ export function initializeHelpTopics() {
                 <p><strong>Switch from free-form to structured grid layout!</strong></p>
                 <h4>Normal Mode (Grid Off):</h4>
                 <ul>
-                    <li>Objects appear anywhere you click/tap</li>
+                    <li>Objects appear anywhere you click/tap, one at a time: until the new one has said its name, a tap on empty space moves it there</li>
                     <li>Free exploration and movement</li>
                     <li>Best for touch-screen play</li>
                 </ul>
@@ -180,6 +180,7 @@ export function initializeHelpTopics() {
                 <ul>
                     <li>Screen divided into cells (like checkerboard)</li>
                     <li>Objects snap to grid positions</li>
+                    <li>One new thing at a time: nothing else appears until it has said its name</li>
                     <li>Great for keyboard/controller navigation</li>
                     <li>More structured and organized</li>
                 </ul>

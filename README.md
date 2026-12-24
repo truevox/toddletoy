@@ -8,7 +8,7 @@ ToddleToy is a small collection of touch-first learning toys for young children 
 
 ### 🧸 Toddler Sandbox
 
-Tap, click, press any key or use a gamepad and something appears where you touched: a shape, a letter, a number or an emoji. It is named out loud in each language you have enabled, with a tone whose pitch follows its position and a burst of particles. Things can be dragged around; they tidy themselves away after a while.
+Tap, click, press any key or use a gamepad and something appears where you touched: a shape, a letter, a number or an emoji. It is named out loud in each language you have enabled, with a tone whose pitch follows its position and a burst of particles. Things can be dragged around; they tidy themselves away after a while. One new thing comes at a time: until it has finished saying its name, another tap, key or button makes nothing, and a tap on empty space brings that thing over instead.
 
 **Things combine.** Drag one thing onto another and let go: colours mix (red + blue = purple), numbers add up (2 + 3 = 5, counted aloud), letters spell (C + A + T becomes a cat, or G + A + T + O when Spanish is on), a letter finds an animal that starts with it, and a few pairs make a surprise. Things that fit glow as you drag near them. A small **scrapbook** in the corner shows what a child made this time and how they made it, so they can show someone. It has no totals and nothing left to complete, and it starts empty on every visit. Parents can switch this off under Advanced settings ("Things react to each other").
 
