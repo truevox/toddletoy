@@ -124,10 +124,10 @@ export class ThrowTray {
   }
 
   launch(x, y, vx, vy) {
-    let flying = 0;
-    for (const c of this.comets) if (!c.fading) flying++;
-    if (flying >= MAX_COMETS) this.comets.find(c => !c.fading).fading = true;
-    if (this.comets.length >= MAX_COMETS + 2) this.comets.shift();
+    if (this.comets.length >= MAX_COMETS) { // one already fading goes first, else the oldest
+      const gone = this.comets.findIndex(c => c.fading);
+      this.comets.splice(Math.max(0, gone), 1);
+    }
     this.comets.push(makeComet(x, y, vx, vy));
     this._publish();
   }

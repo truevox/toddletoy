@@ -24,13 +24,15 @@ export const pull = (body, height) => (GRAVITY[body] * 2 * height) / (EARTH_G * 
 
 /**
  * Which body a ball let go at (x, y) is meant for: within the bigger of 44 px
- * and 1.6 radii of its centre, nearest first. Returns 0..8 or -1.
+ * and 1.6 radii of its centre. Nearest is measured from each drawn edge, so
+ * whatever the finger is visibly on beats a neighbour's generous catch.
+ * Returns 0..8 or -1.
  */
 export function dropTarget(px, py, pr, x, y) {
   let best = -1, bd = Infinity;
   for (let i = 0; i < px.length; i++) {
     const d = Math.hypot(x - px[i], y - py[i]);
-    if (d <= Math.max(44, pr[i] * 1.6) && d < bd) { bd = d; best = i; }
+    if (d <= Math.max(44, pr[i] * 1.6) && d - pr[i] < bd) { bd = d - pr[i]; best = i; }
   }
   return best;
 }

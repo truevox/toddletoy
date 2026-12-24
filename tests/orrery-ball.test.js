@@ -77,6 +77,13 @@ describe('where a ball is let go', () => {
     expect(dropTarget(px, py, pr, 30, 100)).toBe(-1);
   });
 
+  test('on the Sun\'s disc is the Sun, even inside a small neighbour\'s catch', () => {
+    // Mercury 32 px out, as on a zoomed-out phone; finger 15 px towards it.
+    const x = [200, 232], y = [200, 200], r = [16, 4.5];
+    expect(dropTarget(x, y, r, 215, 200)).toBe(0);
+    expect(dropTarget(x, y, r, 229, 200)).toBe(1);
+  });
+
   test('the nearest wins', () => {
     expect(dropTarget(px, py, pr, 175, 100)).toBe(1);
     expect(dropTarget(px, py, pr, 185, 100)).toBe(2);

@@ -1,7 +1,7 @@
 /** Scoped styles for the orrery toy (all selectors start with #orrery-toy). */
 export const ORRERY_CSS = `
 #orrery-toy{position:fixed;inset:0;background:#02030f;z-index:500;overflow:hidden;color:#fff;
-  font-family:'Trebuchet MS','Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  font-family:'Trebuchet MS','Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:pan-y;
   --side:300px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 #orrery-toy canvas.orr-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #orrery-toy button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}

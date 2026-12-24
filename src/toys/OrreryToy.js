@@ -155,6 +155,7 @@ export class OrreryToy {
     this._mode = mode;
     this.viewTarget.cx = f.x + f.w / 2;
     this.viewTarget.cy = f.y + f.h / 2 + (mode === 'portrait' ? 0 : 6);
+    this.viewTarget.cy += this.tray.drops.shift(this.viewTarget.cy);
     this.viewTarget.base = fitScale(f.w, f.h);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (S.w !== w || S.h !== h || S.dpr !== dpr) {
@@ -300,7 +301,11 @@ export class OrreryToy {
     this.time.scrub(d, dt);
   }
 
-  _dragEnd() { if (this.time.dragging) this.time.endScrub(); }
+  _dragEnd() {
+    if (!this.time.dragging) return;
+    this.time.endScrub();
+    this.ui.root.dataset.years = this.time.t.toFixed(3); // for tests
+  }
 
   _pinch(p) {
     if (this.mode === 'compare') { this._compareZoom(p.scale, p.cx); this._compareScroll(p.dx); return; }

@@ -12,6 +12,7 @@ import { select } from './orrery-actions.js';
 import { burst } from './orrery-sky.js';
 
 const MAX_BALLS = 4, HOLD_S = 0.45, HOLD_MAX_S = 1.5, DRIFT_S = 4, PUFF_S = 0.8, LEAVE_S = 0.35;
+const MIN_DROP = 110, EDGE = 4;
 const _w = { x: 0, y: 0 }, _v = { x: 0, y: 0 };
 
 export class BallDrops {
@@ -19,16 +20,32 @@ export class BallDrops {
     this.t = toy;
     this.balls = [];
     this.puff = { body: -1, age: -1 };
+    this.visit = -1; // the world the camera is visiting for a ball
     this._phase = null; this._body = -1; this._fall = -1;
   }
 
   /** Radius of the ball on this screen, px. */
   radius() { return clamp(Math.min(this.t.free.w, this.t.free.h) * 0.04, 13, 20); }
 
+  /** Screen radius of a followed world. */
+  _world() { return clamp(0.17 * Math.min(this.t.free.w, this.t.free.h), 34, 72); }
+
   /** How high above the surface a fall starts: the same for every world. */
   height() {
-    const f = this.t.free, planet = clamp(0.17 * Math.min(f.w, f.h), 34, 72);
-    return clamp(f.h / 2 - planet - this.radius() * 2 - 10, 80, 190);
+    const room = this.t.viewTarget.cy - this.t.free.y - this._world() - this.radius() * 2 - EDGE;
+    return clamp(room, 80, 190);
+  }
+
+  /**
+   * How far down to move the followed world (centred at cy) so that a ball
+   * has a drop worth watching above it, as far as there is room below.
+   */
+  shift(cy) {
+    const t = this.t, f = t.free;
+    if (this.visit < 0 || t.sel !== this.visit) return 0;
+    const above = cy - f.y, planet = this._world();
+    const want = MIN_DROP + planet + this.radius() * 2 + EDGE - above;
+    return clamp(want, 0, Math.max(0, f.h - above - planet - EDGE * 2));
   }
 
   /** Let go at screen (x, y) with screen velocity v. */
@@ -44,6 +61,7 @@ export class BallDrops {
       const b = makeBall(body, x < S.px[body] ? -1 : 1);
       b.fromX = x; b.fromY = y; b.x = x; b.y = y;
       this.balls.push(b);
+      this.visit = body;
       select(t, body);
     }
     this._publish();
@@ -60,6 +78,7 @@ export class BallDrops {
 
   step(dt) {
     const t = this.t, list = this.balls;
+    if (this.visit >= 0 && t.sel !== this.visit) this.visit = -1;
     let kept = 0;
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
@@ -162,6 +181,7 @@ export class BallDrops {
   clear() {
     this.balls.length = 0;
     this.puff.age = -1;
+    this.visit = -1;
     this._publish();
   }
 }

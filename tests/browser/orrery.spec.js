@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { skipOnboarding, collectErrors } from './helpers/app.js';
+import { skipOnboarding, collectErrors, ORRERY_CARD } from './helpers/app.js';
 
 /**
  * Throwing comets and dropping balls in the Solar System, with real pointer
@@ -111,7 +111,7 @@ test.describe('Solar System comets', () => {
         for (let i = 0; i < 9; i++) {
             await throwIt(page, 'Comet', { x: s.x + 80, y: s.y }, { x: s.x + 80, y: s.y - 70 });
         }
-        await expect.poll(async () => Number(await attr(page, 'data-comets')), { timeout: 8000 }).toBeLessThanOrEqual(6);
+        expect(Number(await attr(page, 'data-comets'))).toBeLessThanOrEqual(6);
     });
 
     test('the tray is put away while comparing sizes', async ({ page }) => {
@@ -202,4 +202,124 @@ test('with reduced motion a comet still flies and a ball still falls', async ({ 
     await throwIt(page, 'Ball', { x: s.x, y: s.y - 4 });
     await expect.poll(() => attr(page, 'data-ball-fall'), { timeout: 12000 }).not.toBe('');
     expect(errors.all()).toEqual([]);
+});
+
+/** Fingers injected through CDP (page.mouse is only one pointer). */
+async function fingers(page) {
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, points = []) => cdp.send('Input.dispatchTouchEvent', {
+        type, touchPoints: points.map((p, id) => ({ id: id + 1, x: p.x, y: p.y })),
+    });
+    /** Put all the fingers down, move them from a to b together, then lift. */
+    const gesture = async (from, to, steps = 4) => {
+        await send('touchStart', from);
+        for (let k = 1; k <= steps; k++) {
+            await send('touchMove', from.map((a, i) => ({
+                x: a.x + ((to[i].x - a.x) * k) / steps, y: a.y + ((to[i].y - a.y) * k) / steps,
+            })));
+        }
+        await send('touchEnd');
+    };
+    return { send, gesture };
+}
+
+test.describe('Solar System, several fingers', () => {
+    test.use({ hasTouch: true });
+    let errors;
+    test.beforeEach(async ({ page, context }) => {
+        errors = collectErrors(page);
+        await open(page, context);
+        await page.locator(`${ROOT} button[aria-label="Pause"]`).click();
+    });
+    test.afterEach(() => expect(errors.all()).toEqual([]));
+
+    test('one finger holds a comet while another spins time', async ({ page }) => {
+        const touch = await fingers(page);
+        const s = await sun(page), r = await reach(page);
+        const tray = await centre(page, 'Comet');
+        const held = { x: s.x - r * 0.6, y: s.y };
+        await touch.send('touchStart', [tray]);
+        await touch.send('touchMove', [held]);
+        // Taking it out of the tray does not spin time
+        expect(await attr(page, 'data-years')).toBeNull();
+        await touch.send('touchStart', [held, { x: s.x + r * 0.8, y: s.y }]);
+        for (let k = 1; k <= 6; k++) {
+            await touch.send('touchMove', [held, { x: s.x + r * 0.8 * Math.cos(k / 5), y: s.y - r * 0.8 * Math.sin(k / 5) }]);
+        }
+        expect(await attr(page, 'data-comets')).toBe('0'); // still in the hand
+        await touch.send('touchEnd');
+        await expect.poll(() => attr(page, 'data-comets')).toBe('1');
+        expect(Math.abs(Number(await attr(page, 'data-years')))).toBeGreaterThan(0.1);
+    });
+
+    test('two fingers throw a comet and a ball at once', async ({ page }) => {
+        const touch = await fingers(page);
+        const s = await sun(page), r = await reach(page);
+        const from = [await centre(page, 'Comet'), await centre(page, 'Ball')];
+        await touch.gesture(from, [{ x: s.x + r * 0.7, y: s.y }, { x: s.x, y: s.y - 4 }]);
+        await expect.poll(() => attr(page, 'data-comets')).toBe('1');
+        expect(await attr(page, 'data-ball-body')).toBe('sun');
+        expect(await attr(page, 'data-years')).toBeNull();
+    });
+});
+
+test.describe('Solar System soak', () => {
+    test.use({ hasTouch: true });
+
+    test('200 assorted gestures, then nothing left running', async ({ page, context }) => {
+        test.setTimeout(240000);
+        await context.addInitScript(() => {
+            window.__frames = 0;
+            const raf = window.requestAnimationFrame.bind(window);
+            window.requestAnimationFrame = (f) => { window.__frames++; return raf(f); };
+        });
+        const errors = collectErrors(page);
+        await open(page, context);
+        const touch = await fingers(page);
+        const vp = page.viewportSize();
+        let seed = 20260;
+        const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+        const anywhere = () => ({ x: 8 + rnd() * (vp.width - 16), y: 70 + rnd() * (vp.height - 90) });
+        const sky = async () => {
+            const s = await sun(page), r = await reach(page);
+            return { x: s.x + (rnd() - 0.5) * r * 1.8, y: s.y + (rnd() - 0.5) * r * 1.8 };
+        };
+        const comparing = () => page.locator(`${ROOT} button[aria-label="Compare planet sizes"]`).getAttribute('aria-pressed');
+        const press = (label) => page.locator(`${ROOT} button[aria-label="${label}"]`).click();
+        const throwOne = async (label) => {
+            if (await comparing() === 'true') await press('Compare planet sizes');
+            await touch.gesture([await centre(page, label)], [await sky()], 2 + Math.floor(rnd() * 3));
+        };
+        let most = 0;
+        for (let i = 0; i < 200; i++) {
+            const roll = rnd();
+            if (roll < 0.3) await throwOne('Comet');
+            else if (roll < 0.45) await throwOne('Ball');
+            else if (roll < 0.6) { const p = anywhere(); await touch.gesture([p], [p], 1); }
+            else if (roll < 0.72) await touch.gesture([anywhere()], [anywhere()]);
+            else if (roll < 0.82) await touch.gesture([anywhere(), anywhere()], [anywhere(), anywhere()]);
+            else if (roll < 0.9) await press('Compare planet sizes');
+            else if (roll < 0.95) await press('Show the whole Solar System');
+            else {
+                await press('Back to the toy menu');
+                await expect(page.locator(ROOT)).toBeHidden();
+                await page.locator(ORRERY_CARD).click();
+                await expect(page.locator(ROOT)).toBeVisible();
+            }
+            // A tap may have gone through to Back: come straight in again.
+            if (!/\/orrery$/.test(page.url())) await page.locator(ORRERY_CARD).click();
+            most = Math.max(most, Number(await attr(page, 'data-comets')));
+        }
+        expect(most).toBeGreaterThan(1);
+        expect(most).toBeLessThanOrEqual(6);
+
+        await press('Back to the toy menu');
+        await expect(page.locator(ROOT)).toBeHidden();
+        expect(await attr(page, 'data-comets')).toBe('0');
+        expect(await attr(page, 'data-ball')).toBe('');
+        const before = await page.evaluate(() => window.__frames);
+        await page.waitForTimeout(600);
+        expect(await page.evaluate(() => window.__frames)).toBe(before);
+        expect(errors.all().filter((e) => !/touchcancel event with cancelable=false/.test(e))).toEqual([]);
+    });
 });
