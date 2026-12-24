@@ -1,4 +1,4 @@
-STATUS: all three stages built, plus review fixes in 2.17.3; tested in headless Chromium only.
+STATUS: built and review fixes in (2.20.1, on top of the integration branch); tested in headless Chromium only.
 NEXT STEP: integrate; try on a real phone and tablet; native-speaker check of the new animal names.
 
 ## Screenshots

@@ -40,7 +40,7 @@ const ROWS = [
   ['bison', '🦬', -104, 38, 'United States', 170],
   ['wolf', '🐺', -112, 61, 'Canada', 310],
   ['polarbear', '🐻‍❄️', -140, 75, null, 210],
-  ['penguin', '🐧', -12, -74, 'Antarctica', 600],
+  ['penguin', '🐧', -9, -71.5, 'Antarctica', 600],
   ['whale', '🐳', -132, -34, null, 110],
   ['dolphin', '🐬', -24, -14, null, 880],
   ['octopus', '🐙', 165, 26, null, 480],
