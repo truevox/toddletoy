@@ -1,7 +1,15 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
-## 🟢 CURRENT STATUS (v2.0.1, branch `claude/optimistic-brown-xmf2t5`)
+## 🟢 CURRENT STATUS (v2.11.1, branch `cc-friday/inspiring-johnson-j8qncw`, 2026-12-24)
+
+- **Goal (Marvin):** ToddleToy should be fun for longer than toddling. Sandbox plan Stages 0-4 are done; Stage 5a (combining and the discovery book, [docs/COMBINING.md](docs/COMBINING.md)) is built on this branch, not merged to `main`.
+- **Checks at v2.11.1:** 1,774 unit tests pass, lint and build clean, Playwright on desktop Chromium and emulated Pixel 5 passes. Not run: real devices, Firefox, WebKit, audible speech.
+- **Waiting on Marvin:** play test, ideally with a 5-8 year old; whether large numbers should be off by default for new users; merge to `main`.
+- **Next:** Stage 5b (tap a number to see it other ways), 5c attract mode, 5d more emoji. Numeral Lab and shareable puzzles only if the play test goes well.
+- **Known:** the 42 new emoji names need native-speaker checks (Klingon and Lojban most). `npm test` runs its own `vite build`, so do not build at the same time.
+
+## 🕰️ STATUS AT v2.0.1 (branch `claude/optimistic-brown-xmf2t5`)
 
 The November 2026 rehabilitation pass is complete and pushed. Nothing is in flight.
 

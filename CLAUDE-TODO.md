@@ -512,4 +512,4 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 
 ---
 
-**🎯 Current Focus**: Phase 26 (Sandbox 10x), Stage 5 next. See PICK-UP-HERE.md for the 2.0 baseline and known gaps.
+**🎯 Current Focus**: Phase 26 (Sandbox 10x), Stage 5a awaiting play test, 5b next. See PICK-UP-HERE.md.

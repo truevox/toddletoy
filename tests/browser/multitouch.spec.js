@@ -172,7 +172,8 @@ test.describe('Multi-touch sandbox', () => {
         const s = await state(page);
         expect(s.isDragging).toBe(false);
         expect(s.open).toBe(0);
-        // the toy still works afterwards
+        // the toy still works afterwards (past the 200 ms in which a finger that just dragged cannot spawn)
+        await settle(page, 300);
         await send('touchStart', { 1: { x: W * 0.5, y: H * 0.9 } });
         await waitForObjectCount(page, 3);
         await send('touchEnd', {});
