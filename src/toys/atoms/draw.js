@@ -3,7 +3,7 @@ import { COLOURS } from './sprites.js';
 import { VALENCE } from './rules.js';
 
 const TAU = Math.PI * 2;
-const REACH_RANGE = 4.8;      // radii
+const REACH_RANGE = 5.2;      // radii
 const taken = new Float64Array(8);
 
 function stamp(ctx, img, x, y, dpr, angle = 0, scale = 1) {
@@ -63,8 +63,8 @@ export function drawTray(ctx, layout, sprites, wall, reduced) {
     const n = VALENCE[t.el];
     for (let i = 0; i < n; i++) {
       const a = n === 1 ? -Math.PI / 2 : -Math.PI / 2 + (i - (n - 1) / 2) * (n === 4 ? 0.95 : 1.15);
-      arm(ctx, t.el, t.x, t.y + bob, a, r * 1.3, r);
-      stamp(ctx, sprites.open[t.el], t.x + Math.cos(a) * r * 1.3, t.y + bob + Math.sin(a) * r * 1.3, dpr, a, 0.85);
+      arm(ctx, t.el, t.x, t.y + bob, a, r * 1.42, r);
+      stamp(ctx, sprites.open[t.el], t.x + Math.cos(a) * r * 1.42, t.y + bob + Math.sin(a) * r * 1.42, dpr, a, 0.85);
     }
     stamp(ctx, sprites.ball[t.el], t.x, t.y + bob, dpr);
   }
@@ -111,7 +111,7 @@ export function drawAtoms(ctx, world, sprites, wall, reduced) {
     const { a, b, order } = h;
     const angle = Math.atan2(b.y - a.y, b.x - a.x), half = Math.hypot(b.x - a.x, b.y - a.y) / 2;
     for (let i = 0; i < order; i++) {
-      const side = (i - (order - 1) / 2) * r * 0.55;
+      const side = (i - (order - 1) / 2) * r * 0.6;
       arm(ctx, a.el, a.x, a.y, angle, half, r, side);
       arm(ctx, b.el, b.x, b.y, angle + Math.PI, half, r, -side);
     }
@@ -136,8 +136,8 @@ export function drawAtoms(ctx, world, sprites, wall, reduced) {
       taken[n++] = want;
       const angle = turn(b.hands[i] ?? want, want, reduced ? 1 : 0.22) ;
       b.hands[i] = angle;
-      let length = r * 1.42;
-      if (i === 0 && b.near) length = Math.max(length, Math.min(r * 2, b.nearD / 2));
+      let length = r * 1.5;
+      if (i === 0 && b.near) length = Math.max(length, Math.min(r * 2.2, b.nearD / 2));
       const a = angle + wiggle;
       arm(ctx, b.el, b.x, b.y, a, length, r);
       stamp(ctx, sprites.open[b.el], b.x + Math.cos(a) * length, b.y + Math.sin(a) * length, dpr, a);
@@ -154,9 +154,10 @@ export function drawAtoms(ctx, world, sprites, wall, reduced) {
     const angle = Math.atan2(b.y - a.y, b.x - a.x), c = Math.cos(angle), s = Math.sin(angle);
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     for (let i = 0; i < order; i++) {
-      const side = (i - (order - 1) / 2) * r * 0.55, off = r * 0.12;
-      stamp(ctx, sprites.held[b.el], mx - s * side + c * off, my + c * side + s * off, dpr, angle + Math.PI, 0.78);
-      stamp(ctx, sprites.held[a.el], mx - s * side - c * off, my + c * side - s * off, dpr, angle, 0.78);
+      const side = (i - (order - 1) / 2) * r * 0.6, off = r * 0.12;
+      const size = order === 1 ? 0.95 : 0.74;
+      stamp(ctx, sprites.held[b.el], mx - s * side + c * off, my + c * side + s * off, dpr, angle + Math.PI, size);
+      stamp(ctx, sprites.held[a.el], mx - s * side - c * off, my + c * side - s * off, dpr, angle, size);
     }
   }
   for (const g of world.leaving) {
@@ -174,6 +175,7 @@ export function drawName(ctx, layout, box, text) {
   const x = Math.max(4, Math.min(layout.w - w - 4, (box.left + box.right) / 2 - w / 2));
   let y = box.bottom + layout.r * 1.15;
   if (y + h > layout.trayTop) y = box.top - layout.r * 1.15 - h;
+  if (x < layout.back.w && y < layout.back.h) y = layout.back.h;
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.beginPath();
   const c = h / 2;

@@ -48,7 +48,7 @@ export class ToyModeSelector {
         const inner = document.createElement('div');
         inner.className = 'toy-selector-inner';
         inner.style.cssText = `
-            margin: auto; width: 100%; max-width: 860px;
+            margin: auto; width: 100%; max-width: 760px;
             display: flex; flex-direction: column; align-items: center;
         `;
 
@@ -68,9 +68,10 @@ export class ToyModeSelector {
         inner.appendChild(header);
 
         const grid = document.createElement('div');
+        // Four cards: two by two where there is room, else one column.
         grid.style.cssText = `
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(max(260px, 40%), 100%), 1fr));
             gap: 20px; width: 100%;
         `;
 
@@ -84,6 +85,9 @@ export class ToyModeSelector {
             { mode: 'globe',   emoji: '🌍', title: 'World Globe',
               desc: 'Spin and zoom the Earth, and tap any country to hear its name!',
               borderColor: '#2196F3', bgColor: '#0a2444' },
+            { mode: 'atoms',   emoji: '⚛️', title: 'Atoms',
+              desc: 'Balls that hold hands. Join them up and see what they turn into!',
+              borderColor: '#B46CE0', bgColor: '#35154a' },
         ];
 
         cards.forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -187,6 +191,9 @@ export class ToyModeSelector {
                 break;
             case 'globe':
                 this.router.navigate('/globe');
+                break;
+            case 'atoms':
+                this.router.navigate('/atoms');
                 break;
         }
     }

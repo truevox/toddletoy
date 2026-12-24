@@ -10,7 +10,8 @@ import { drawBackground, drawTray, drawAtoms, drawName, boundsOf } from './draw.
 import { Effects, drawGlow } from './fx.js';
 import { AtomAudio } from './audio.js';
 import { buildUI } from './ui.js';
-import { labelFor, spokenNames } from './names.js';
+import { labelFor, nameOf, spokenNames } from './names.js';
+import { enabledLanguages } from '../globe-intl.js';
 import { speakText, cancelSpeech } from '../toy-speech.js';
 
 const TAP_MS = 450, SLOP = 10;
@@ -57,6 +58,7 @@ export class AtomsToy {
       window.addEventListener('resize', this._resize);
       window.addEventListener('orientationchange', this._resize);
     }
+    this._lang = enabledLanguages(this.configManager)[0];
     this._relayout();
     this._lastNow = 0;
     if (!this.rafId) this.rafId = requestAnimationFrame(this._loop);
@@ -121,7 +123,7 @@ export class AtomsToy {
     drawAtoms(ctx, world, this.sprites, this._wall, reduced);
     this.effects.draw(ctx, world, boundsOf, reduced);
     for (const m of world.done.values()) {
-      if (m.key && m.wait <= 0 && boundsOf(world, m.ids, this._box)) drawName(ctx, L, this._box, labelFor(m.key, this.configManager));
+      if (m.key && m.wait <= 0 && boundsOf(world, m.ids, this._box)) drawName(ctx, L, this._box, nameOf(m.key, this._lang));
     }
     drawTray(ctx, L, this.sprites, this._wall, reduced);
   }
@@ -142,7 +144,7 @@ export class AtomsToy {
     if (!key) { this.audio.hum(); return; }
     this.effects.add(key, ids);
     this.audio.became(key);
-    if (key === 'h2' && !this.reduced) this.world.float(ids, 16);
+    if (key === 'h2' && !this.reduced) this.world.float(ids, 9);
     this._say(key);
   }
 
@@ -213,7 +215,7 @@ export class AtomsToy {
     if (p.tray && (!p.moved || p.sy + (b.hy - p.sy) >= this.layout.bounds.bottom - 1)) {
       // A tap on the tray, or a ball put straight back: it hops out to play.
       const r = this.layout.r;
-      b.vy = -r * (13 + (p.id % 3) * 3); b.vx = r * ((p.id % 5) - 2) * 2.2;
+      b.vy = -r * (18 + (p.id % 3) * 5); b.vx = r * ((p.id % 5) - 2) * 2.2;
     } else if (!p.tray && tapped && !cancelled) {
       this._tapAtom(p.id);
     }

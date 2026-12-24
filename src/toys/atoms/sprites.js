@@ -36,7 +36,7 @@ function ball(el, r, dpr) {
 
 /** A round mitten pointing along +x, with a thumb and (when free) a face. */
 function hand(el, r, dpr, smiling) {
-  const R = r * 0.34 * dpr, c = canvas(R * 3.2), g = c.getContext('2d');
+  const R = r * 0.38 * dpr, c = canvas(R * 3.2), g = c.getContext('2d');
   if (!g) return c;
   const col = COLOURS[el], mid = c.width / 2;
   g.fillStyle = el === 'H' ? '#ffffff' : col.mid;

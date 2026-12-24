@@ -152,10 +152,61 @@ describe('moving atoms', () => {
     }
   });
 
+  test('a press without moving joins nothing', () => {
+    const L = computeLayout(1024, 768), w = new World(L);
+    const a = w.add('H', 400, 300); w.add('H', 400 + L.r * 3, 300);
+    w.grab(1, a);
+    run(w, 1);
+    expect(holds(w)).toBe(0);
+  });
+
   test('nothing clasps unless a finger is holding one of them', () => {
     const L = computeLayout(1024, 768), w = new World(L);
     w.add('H', 400, 300); w.add('H', 410, 300);
     run(w, 1);
     expect(holds(w)).toBe(0);
+  });
+});
+
+describe('balloons and the soft limit', () => {
+  test('a floated molecule rises for a few seconds, then stops rising', () => {
+    const L = computeLayout(1024, 768), w = new World(L);
+    const id = w.add('H', 500, L.bounds.bottom);
+    w.float([id], 9, 1);
+    run(w, 1.2);
+    const up = w.bodies.get(id).y;
+    expect(up).toBeLessThan(L.bounds.bottom - L.r);
+    run(w, 2);
+    expect(Math.abs(w.bodies.get(id).y - up)).toBeLessThan(L.r);
+  });
+
+  test('a molecule drifting off takes its celebration with it', () => {
+    const L = computeLayout(1024, 768), w = new World(L);
+    const ids = [];
+    for (let i = 0; i < SOFT_LIMIT; i++) ids.push(w.add('H', 80 + (i % 8) * 110, 100 + Math.floor(i / 8) * 150));
+    for (let i = 0; i < SOFT_LIMIT; i += 2) {
+      w.graph.atoms.get(ids[i]).bonds.set(ids[i + 1], 1);
+      w.graph.atoms.get(ids[i + 1]).bonds.set(ids[i], 1);
+    }
+    w.graph.version++;
+    w._refresh();
+    expect(w.done.size).toBe(12);
+    w.add('O', 500, 400);
+    expect(w.done.size).toBe(11);
+  });
+});
+
+describe('shapes spread out', () => {
+  test.each([[393, 851], [1024, 768]])('%sx%s: no ball of a crowded molecule rests on another', (W, H) => {
+    const L = computeLayout(W, H), w = new World(L);
+    // Ethanol, dropped in a heap.
+    const ids = [...'CCOHHHHHH'].map((el, i) => w.add(el, L.w / 2 + (i % 3) * 5, 200 + (i % 4) * 5));
+    for (const [i, j] of [[0, 1], [1, 2], [0, 3], [0, 4], [0, 5], [1, 6], [1, 7], [2, 8]]) {
+      w.graph.atoms.get(ids[i]).bonds.set(ids[j], 1);
+      w.graph.atoms.get(ids[j]).bonds.set(ids[i], 1);
+    }
+    w.graph.version++;
+    run(w, 5);
+    for (const a of ids) for (const b of ids) if (a < b) expect(dist(w, a, b)).toBeGreaterThan(L.r * 2.1);
   });
 });

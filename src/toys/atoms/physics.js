@@ -6,14 +6,16 @@
 import { freeHands } from './rules.js';
 
 export const STEP = 1 / 120;
-export const REST = 2.7;          // centre distance of a single hold, in radii
+export const REST = 3.05;         // centre distance of a single hold, in radii
 export const BREAK_EXTRA = 1.8;   // stretch (radii) that pulls a hold apart
+const BACKBONE = 1.25;
 const SPRING = 190, DAMP = 16, FRICTION = 4.5, BUMP = 260, ANGLE = 45;
 const MAX_SPEED = 18;             // radii per second for anything not held
 const CARRY_SPEED = 20;           // radii per second a molecule can follow a finger
 const CARRY = 0.92;
 
-export const restLength = (r, order) => r * (REST - (order - 1) * 0.08);
+/** `long`: a hold between two atoms that each hold others, given more room. */
+export const restLength = (r, order, long = false) => r * (REST - (order - 1) * 0.08) * (long ? BACKBONE : 1);
 
 /** The angle (radians) an atom likes between two of its neighbours. */
 export function idealAngle(el, count, doubles) {
@@ -25,7 +27,7 @@ export function idealAngle(el, count, doubles) {
 }
 
 export function makeBody(id, x, y) {
-  return { id, x, y, vx: 0, vy: 0, held: false, hx: 0, hy: 0, ox: 0, oy: 0, lift: 0, mol: 0, born: 0 };
+  return { id, x, y, vx: 0, vy: 0, held: false, hx: 0, hy: 0, ox: 0, oy: 0, moved: false, lift: 0, liftEnd: 0, mol: 0, born: 0 };
 }
 
 export class Sim {
@@ -46,23 +48,28 @@ export class Sim {
     this.holds.length = 0; this.pairs.length = 0; this.linked.clear();
     this.mols = molecules.map((ids, i) => {
       for (const id of ids) bodies.get(id).mol = i;
-      return { bodies: ids.map(id => bodies.get(id)), carryX: 0, carryY: 0, held: 0 };
+      return { bodies: ids.map(id => bodies.get(id)), carryX: 0, carryY: 0, held: 0, moved: false };
     });
     for (const atom of graph.atoms.values()) {
       const body = bodies.get(atom.id);
       body.el = atom.el; body.free = freeHands(graph, atom.id);
       for (const [other, order] of atom.bonds) {
-        if (atom.id < other) this.holds.push({ a: bodies.get(atom.id), b: bodies.get(other), order });
+        const long = atom.bonds.size > 1 && graph.atoms.get(other).bonds.size > 1;
+        if (atom.id < other) this.holds.push({ a: bodies.get(atom.id), b: bodies.get(other), order, long });
       }
       const near = [...atom.bonds.keys()];
       const doubles = [...atom.bonds.values()].some(o => o > 1);
       for (let i = 0; i < near.length; i++) {
         for (let j = i + 1; j < near.length; j++) {
+          const lengths = [near[i], near[j]].map(n =>
+            restLength(1, atom.bonds.get(n), near.length > 1 && graph.atoms.get(n).bonds.size > 1));
+          const angle = idealAngle(atom.el, near.length, doubles);
           this.pairs.push({
             a: bodies.get(near[i]), b: bodies.get(near[j]), centre: bodies.get(atom.id),
-            angle: idealAngle(atom.el, near.length, doubles), both: near.length === 2,
+            angle, both: near.length === 2,
+            // Law of cosines, in radii.
+            apart: Math.sqrt(lengths[0] ** 2 + lengths[1] ** 2 - 2 * lengths[0] * lengths[1] * Math.cos(angle)),
           });
-          this.linked.add(key(near[i], near[j]));
         }
       }
       for (const other of near) this.linked.add(key(atom.id, other));
@@ -79,7 +86,7 @@ export class Sim {
       let dx = b.x - a.x, dy = b.y - a.y;
       let d = Math.hypot(dx, dy);
       if (d < 0.01) { dx = 1; dy = 0; d = 1; }
-      const stretch = d - restLength(r, h.order);
+      const stretch = d - restLength(r, h.order, h.long);
       if (this.mols[a.mol].held && stretch > r * BREAK_EXTRA && stretch > tornBy) { torn = h; tornBy = stretch; }
       const ux = dx / d, uy = dy / d;
       const acc = SPRING * stretch + DAMP * ((b.vx - a.vx) * ux + (b.vy - a.vy) * uy);
@@ -87,7 +94,7 @@ export class Sim {
       b.vx -= ux * acc * dt; b.vy -= uy * acc * dt;
     }
     for (const p of this.pairs) this._spread(p, r, dt);
-    const near = r * 2.3;
+    const near = r * 2.7;
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
         const a = list[i], b = list[j];
@@ -118,11 +125,12 @@ export class Sim {
 
   /** Move a held molecule's other atoms with the finger, up to a top speed. */
   _carry(r, dt) {
-    for (const m of this.mols) { m.held = 0; m.carryX = 0; m.carryY = 0; }
+    for (const m of this.mols) { m.held = 0; m.moved = false; m.carryX = 0; m.carryY = 0; }
     for (const b of this.list) {
       if (!b.held) continue;
       const m = this.mols[b.mol];
       m.held++;
+      if (b.moved) m.moved = true;
       // Unspent finger travel; only a little is banked, so a yank leaves it behind.
       b.ox += b.hx - b.x; b.oy += b.hy - b.y;
       const owed = Math.hypot(b.ox, b.oy), use = Math.min(owed, r * CARRY_SPEED * dt);
@@ -138,11 +146,11 @@ export class Sim {
     }
   }
 
-  _spread({ a, b, centre, angle, both }, r, dt) {
+  _spread({ a, b, centre, angle, both, apart }, r, dt) {
     let dx = b.x - a.x, dy = b.y - a.y;
     let d = Math.hypot(dx, dy);
     if (d < 0.01) { dx = 1; dy = 0; d = 1; }
-    const want = 2 * r * REST * Math.sin(angle / 2);
+    const want = r * apart;
     const err = d - want;
     if (!both && err >= 0) return;
     const ux = dx / d, uy = dy / d, f = ANGLE * err * dt;

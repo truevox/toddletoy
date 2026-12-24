@@ -22,7 +22,8 @@ export function computeLayout(w, h, safeBottom = 0) {
   }));
   return {
     w, h, r, trayTop, tray,
-    bounds: { left: r * 1.15, top: r * 1.15, right: w - r * 1.15, bottom: trayTop - r * 1.3 },
+    // Room for a ball and its outstretched hand.
+    bounds: { left: r * 1.85, top: r * 1.85, right: w - r * 1.85, bottom: trayTop - r * 1.5 },
     back: { w: 120, h: 68 },
   };
 }

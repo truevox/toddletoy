@@ -104,7 +104,7 @@ const DRAW = {
   h2o2(ctx, e, p, r, n) { bubbles(ctx, e, p, r, n, 0.11, 3, 'rgba(255,255,255,0.85)'); },
   h2(ctx, e, p, r, n, t, box) {
     // A balloon string, and a few sparkles left behind.
-    ctx.strokeStyle = '#8a86b5'; ctx.lineWidth = 2;
+    ctx.strokeStyle = '#6d67a8'; ctx.lineWidth = 3;
     ctx.beginPath();
     const top = box.bottom + r * 0.9;
     ctx.moveTo(e.x, top);
@@ -183,7 +183,7 @@ const DRAW = {
     for (let i = 0; i < n; i++) {
       const q = (p + spread(i, 0.618) * 0.6) % 1;
       const x = e.x + (spread(i, 0.377) - 0.5) * r * 7, y = e.y + r * 1.5 - q * r * 5;
-      drop(ctx, x, y, r * 0.2 * (1 - q * 0.8), 0, 'rgba(180,140,235,0.75)', 'rgba(110,80,180,0.8)');
+      drop(ctx, x, y, r * 0.32 * (1 - q * 0.8), 0, 'rgba(180,140,235,0.75)', 'rgba(110,80,180,0.8)');
     }
   },
 };

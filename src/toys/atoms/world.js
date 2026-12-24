@@ -8,9 +8,9 @@ import { identify } from './molecules.js';
 import { Sim, makeBody, STEP, REST, key } from './physics.js';
 import { SOFT_LIMIT } from './layout.js';
 
-export const REACH = 3.1;       // centre distance (radii) at which hands clasp
-const LOOSEN_REACH = 2.75;      // a full hold only opens when really brought close
-const COOL_REACH = 4.3;         // a torn pair must part this far before clasping again
+export const REACH = 3.45;      // centre distance (radii) at which hands clasp
+const LOOSEN_REACH = 3.0;       // a full hold only opens when really brought close
+const COOL_REACH = 4.7;         // a torn pair must part this far before clasping again
 const CONTENT_AFTER = 0.35;     // seconds a finished molecule waits before it celebrates
 
 export class World {
@@ -61,6 +61,7 @@ export class World {
       this.bodies.delete(id);
       removeAtom(this.graph, id);
     }
+    this._refresh();
   }
 
   /** Topmost atom under (x, y), or 0. */
@@ -76,7 +77,7 @@ export class World {
   grab(pointer, id) {
     const b = this.bodies.get(id);
     if (!b) return false;
-    b.held = true; b.hx = b.x; b.hy = b.y; b.ox = 0; b.oy = 0; b.lift = 0;
+    b.held = true; b.moved = false; b.hx = b.x; b.hy = b.y; b.ox = 0; b.oy = 0; b.lift = 0;
     this.hands.set(pointer, id);
     return true;
   }
@@ -84,6 +85,7 @@ export class World {
   drag(pointer, x, y) {
     const b = this.bodies.get(this.hands.get(pointer));
     if (!b) return;
+    b.moved = true;
     const k = this.layout.bounds;
     b.hx = Math.max(k.left, Math.min(k.right, x));
     b.hy = Math.max(k.top, Math.min(k.bottom, y));
@@ -134,6 +136,7 @@ export class World {
     if (torn) this._tear(torn.a, torn.b);
     if (this.hands.size) this._clasp();
     if (this.cooling.size) this._cool();
+    for (const b of this.sim.list) if (b.lift && this.time > b.liftEnd) b.lift = 0;
     for (const m of this.done.values()) {
       if (m.wait > 0 && (m.wait -= STEP) <= 0) this.events.push({ type: 'complete', key: m.key, ids: m.ids });
     }
@@ -158,12 +161,12 @@ export class World {
 
   _release(id) { for (const i of component(this.graph, id)) this.bodies.get(i).lift = 0; }
 
-  /** A held molecule's atoms reach for the nearest stranger that can take a hand. */
+  /** A dragged molecule's atoms reach for the nearest stranger that can take a hand. */
   _clasp() {
     const r = this.layout.r, mols = this.sim.mols;
     let bestA = 0, bestB = 0, bestD = r * REACH;
     for (const a of this.sim.list) {
-      if (!mols[a.mol] || !mols[a.mol].held) continue;
+      if (!mols[a.mol] || !mols[a.mol].moved) continue;
       for (const b of this.sim.list) {
         if (a.mol === b.mol) continue;
         const dx = b.x - a.x, dy = b.y - a.y;
@@ -214,7 +217,12 @@ export class World {
   }
 
   /** Lift a molecule like a balloon for a few seconds. */
-  float(ids, strength) { for (const i of ids) { const b = this.bodies.get(i); if (b && !b.held) b.lift = strength; } }
+  float(ids, strength, seconds = 3) {
+    for (const i of ids) {
+      const b = this.bodies.get(i);
+      if (b && !b.held) { b.lift = strength; b.liftEnd = this.time + seconds; }
+    }
+  }
 
   canReach(a, b) {
     return !this.cooling.has(key(a, b)) && !!meeting(this.graph, a, b);
