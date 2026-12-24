@@ -5,5 +5,6 @@
  * Add your module with one import and one entry.
  */
 import { createBasket } from './basket.js';
+import { createPizza } from './pizza.js';
 
-export const REGISTRY = [createBasket];
+export const REGISTRY = [createBasket, createPizza];

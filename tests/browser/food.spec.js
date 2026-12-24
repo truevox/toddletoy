@@ -134,3 +134,76 @@ test.describe('Basket', () => {
         expect(await page.evaluate(() => window.appRoutes.getGameScene().children.list.filter((c) => /🧺|🍎|🦆/u.test(c.text || '')).length)).toBe(0);
     });
 });
+
+test.describe('Pizza', () => {
+    /** Drop a thing on the pizza at an offset from its centre. */
+    async function top(page, item, pizza, dx = 0, dy = 0) {
+        const [id] = await place(page, [item]);
+        const p = await at(page, pizza);
+        await dragTo(page, id, { x: p.x + dx, y: p.y + dy });
+        await settle(page, 500);
+    }
+
+    test('a slice becomes a round pizza with things where they were dropped, and tells them', async ({ page }, testInfo) => {
+        const [pizza] = await place(page, [emoji('pizza', 0.5, 0.5)]);
+        await top(page, emoji('apple', 0.2, 0.15), pizza, -30, -30);
+        await top(page, emoji('duck', 0.2, 0.15), pizza, 35, 0);
+        await top(page, emoji('apple', 0.2, 0.15), pizza, -10, 35);
+        expect(await things(page)).toHaveLength(1);
+        const spots = await page.evaluate(() => window.appRoutes.getGameScene().objects[0].pizzaToppings.map((t) => [t.dx, t.dy]));
+        expect(spots[0][0]).toBeLessThan(0);
+        expect(spots[1][0]).toBeGreaterThan(0);
+        expect(await page.evaluate(() => window.appRoutes.getGameScene().objects[0].alpha)).toBe(0);
+        expect((await one(page, pizza)).made).toBe(true);
+        // the names sit under the drawn pizza, not across it
+        expect(await page.evaluate(() => {
+            const o = window.appRoutes.getGameScene().objects[0];
+            const disc = o.attachments[0].getBounds();
+            return Math.min(...o.allLanguageWords.flatMap((g) => g.words.map((w) => w.getBounds().y))) - (disc.y + disc.height);
+        })).toBeGreaterThan(-4);
+        await shot(page, testInfo, 'pizza-three');
+        await tap(page, pizza);
+        await page.waitForTimeout(300);
+        expect(await said(page)).toEqual(['two apples, one duck']);
+        expect(await things(page)).toHaveLength(1);
+    });
+
+    test('anything sticks; the ninth thing sends the oldest sliding off as a real one', async ({ page }, testInfo) => {
+        test.setTimeout(120000);
+        const [pizza] = await place(page, [emoji('pizza', 0.5, 0.5)]);
+        const list = [emoji('apple', 0.2, 0.15), emoji('duck', 0.2, 0.15), emoji('star', 0.2, 0.15),
+            items.letter('B', 0.2, 0.15), items.number(3, 0.2, 0.15), items.shape('Heart', 'Red', 0.2, 0.15),
+            emoji('cat', 0.2, 0.15), emoji('banana', 0.2, 0.15)];
+        for (const item of list) await top(page, item, pizza);
+        expect(await things(page)).toHaveLength(1);
+        expect((await one(page, pizza)).toppings).toHaveLength(8);
+        await shot(page, testInfo, 'pizza-eight');
+        await top(page, emoji('dog', 0.2, 0.15), pizza, 20, 20);
+        await settle(page);
+        const all = await things(page);
+        expect(all.map((o) => o.name).sort()).toEqual(['Apple', 'Pizza']);
+        expect((await one(page, pizza)).toppings).toHaveLength(8);
+        const a = all.find((o) => o.name === 'Apple'), p = all.find((o) => o.name === 'Pizza');
+        expect(Math.hypot(a.x - p.x, a.y - p.y)).toBeGreaterThan(100);
+    });
+
+    test('a plain slice taps like anything else; toppings survive a reload and a rotation', async ({ page }) => {
+        const [pizza] = await place(page, [emoji('pizza', 0.5, 0.5)]);
+        await tap(page, pizza);
+        await settle(page);
+        expect(await said(page)).toEqual([]);
+        await top(page, emoji('duck', 0.2, 0.15), pizza);
+        await page.reload();
+        await waitForScene(page);
+        await page.waitForFunction(() => window.appRoutes.getGameScene().objects.length === 1);
+        const size = page.viewportSize();
+        await page.setViewportSize({ width: size.height, height: size.width });
+        await settle(page, 1500);
+        expect((await one(page, pizza)).toppings).toEqual(['Duck']);
+        const look = await page.evaluate(() => {
+            const o = window.appRoutes.getGameScene().objects[0];
+            return { alpha: o.alpha, parts: o.attachments.length, pizzas: window.appRoutes.getGameScene().children.list.filter((c) => c.texture?.key?.startsWith('tt-pizza')).length };
+        });
+        expect(look).toEqual({ alpha: 0, parts: 2, pizzas: 1 });
+    });
+});

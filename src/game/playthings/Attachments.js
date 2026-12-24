@@ -99,11 +99,13 @@ export class Attachments {
 
     /** Push the captions down by a share of G (0 puts them back), for a drawing bigger than the glyph. */
     padCaptions(obj, fraction) {
-        const groups = obj && obj.componentLayout && obj.componentLayout.allLanguageWords;
-        if (!groups) return;
+        const layout = obj && obj.componentLayout;
+        if (!layout || !layout.allLanguageWords) return;
         const pad = fraction * glyphSize(obj);
-        for (const group of groups) {
-            for (const w of group.words) {
+        // MovementManager re-applies the English and Spanish lists after the full one: pad those too
+        const lists = [...layout.allLanguageWords.map(g => g.words), layout.englishWords, layout.spanishWords];
+        for (const words of lists) {
+            for (const w of words || []) {
                 if (w.baseY === undefined) w.baseY = w.offsetY;
                 w.offsetY = w.baseY + pad;
             }
