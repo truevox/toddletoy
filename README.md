@@ -33,6 +33,33 @@ A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or s
 
 ![World Globe](./docs/screenshots/globe.png)
 
+## What is new
+
+### Things that react (Sandbox)
+
+Some things in the sandbox respond to what a child does with them. Nothing is scored, and nothing asks for a particular result.
+
+- **Bubbles.** Press on empty space to make a thing. Keep it held still for about half a second and a bubble grows round it. Let go and the bubble floats up and away, and whatever is inside goes with it. Some bubbles are empty. Touch a bubble to pop it: the thing inside drops out and says its name. Drag a thing into a large empty bubble to put it inside.
+- **Feeding.** Drop food on an animal, or an animal on food. The animal takes three bites and says the count: "one banana", then "two bananas". It never gets full.
+- **Pizza.** Drop anything on a slice of pizza and it becomes a whole pizza with that thing on top. Up to eight toppings. Tap the pizza to hear what is on it.
+- **Basket.** Drop things in the basket and it counts them aloud: "one", "two", "three". Tap the basket and everything tips out again.
+- **Rocket.** Drop a number on the rocket and it counts down aloud. Then it takes off, and a little later it floats gently back down. Flick it, and it launches without a count.
+- **Parade.** Drop an animal on another animal and they line up and march, calling their names from the front. Drop another animal on the line to add it. Tap one of them to start the march again.
+
+Parents can turn these off under Advanced settings, with "Things react to each other". In Grid Mode they are always off.
+
+### World Globe: day, night and animals
+
+Drag the Sun around the globe to make day and night. City lights show on the dark side. Tap an animal to see where it lives: it hops, makes a small sound and says its name. Drag the little boat across the water. It sails along coasts and does not go onto land.
+
+### Solar System: comets and balls
+
+Throw a comet: drag one out of its tray and flick it. The Sun's pull bends its path, so it may loop round, fall in, or fly off. Drop a ball near a planet and the camera goes to that planet. The ball falls at that planet's real gravity: slowly on Mars and Mercury, quickly on Jupiter. On the giant planets it drops into the clouds. In empty space it drifts away.
+
+### Atoms
+
+A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit along the bottom: hydrogen, with one hand; oxygen, with two; nitrogen, with three; and carbon, with four. Drag balls out and bring two together. Free hands reach out and clasp with a click. When every hand is holding and the group is a known molecule, such as water, carbon dioxide or methane, it turns into that molecule and its name is said. Pull an atom away firmly and its hands let go.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
@@ -52,7 +79,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` sandbox settings · `/toy` sandbox · `/orrery` Solar System · `/globe` World Globe · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` sandbox settings · `/toy` sandbox · `/orrery` Solar System · `/globe` World Globe · `/atoms` Atoms · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
@@ -83,6 +110,8 @@ Current Chrome, Edge, Safari and Firefox on desktop, Android and iOS/iPadOS. Aut
 - Flag emoji are drawn by the device; desktop Windows shows two-letter codes instead of flags.
 - Country outlines are the 1:110m Natural Earth set: very small countries and islands are simplified or missing.
 - Card text in the Solar System and continent/ocean labels on the globe are English only.
+- Some newer names (the extra animals on the globe, and the element and molecule names in Atoms) have not yet been checked by native speakers. Where a name is missing, English is used.
+- The new toys have been tested in a headless browser only, not yet on a tablet or phone with a child.
 - Remaining `npm audit` advisories are all in development tooling and need major upgrades of Vite and Jest.
 
 ## 🎯 Recommended Settings by Age
