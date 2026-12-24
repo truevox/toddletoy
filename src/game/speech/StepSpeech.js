@@ -49,6 +49,11 @@ export class SilentRuns {
         run.step(i);
     }
 
+    /** Carry on at step `i`, `delay` ms from now (when the voice would have got there). */
+    resume(run, rate, i, delay) {
+        this.timers.set(run, setTimeout(() => this.start(run, rate, i), delay));
+    }
+
     /** Stop the runs of `obj` (all of them without one); each still gets its onDone(false). */
     stop(obj) {
         for (const [run, timer] of [...this.timers]) {
@@ -81,6 +86,7 @@ export function queueSteps(manager, obj, steps, { onStep, onDone, queue = true }
         }
     }
     if (!run.texts.length) { run.finish(true); return; }
+    yieldLists(manager, obj);
     const scene = manager.scene;
     if (scene.updateObjectTouchTime && obj) scene.updateObjectTouchTime(obj);
     const config = scene.configManager ? scene.configManager.getConfig() : null;
@@ -99,6 +105,31 @@ export function dropWaiting(manager, obj, { plainOnly = false } = {}) {
     if (!gone.length) return;
     manager.queue.waiting = manager.queue.waiting.filter(r => !gone.includes(r));
     for (const r of gone) if (r.run) r.run.finish(false);
+}
+
+/**
+ * Something else wants to be heard, so no list of another thing holds it up: waiting lists
+ * run silently at once; the one being voiced finishes its word, then does the same.
+ */
+export function yieldLists(manager, obj) {
+    const lists = manager.queue.waiting.filter(r => r.run && r.obj !== obj);
+    manager.queue.waiting = manager.queue.waiting.filter(r => !lists.includes(r));
+    runSilently(manager, lists);
+    const session = manager.session;
+    if (!session || !session.request.run || session.request.obj === obj || session.skipRest) return;
+    session.handOff = true;
+    if (session.wordEnded) handOff(manager);
+}
+
+/** The voiced list carries on silently, keeping its own time, and the queue moves on. */
+export function handOff(manager) {
+    const session = manager.session;
+    const { run } = session.request;
+    const config = manager.scene.configManager ? manager.scene.configManager.getSpeechConfig() : null;
+    const { rate } = readSpeechSettings(config);
+    manager.silentRuns.resume(run, rate, session.index + 1, Math.max(0, session.stepDue - Date.now()));
+    session.request.run = null; // no longer the queue's to finish
+    manager.finishRequest();
 }
 
 export function runSilently(manager, requests) {
