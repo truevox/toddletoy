@@ -279,7 +279,10 @@ test('two hundred random gestures: no errors, the boat stays wet, the Sun stays 
             await touch('touchEnd', []);
         } else if (kind === 'zoom') {
             const button = page.locator(`#globe-toy button[aria-label="${['Zoom in', 'Zoom out', 'Zoom out all the way'][Math.floor(rnd() * 3)]}"]`);
-            if (await button.isVisible() && await button.isEnabled()) await button.click();
+            // the home button can go between the check and the click
+            if (await button.isVisible() && await button.isEnabled()) {
+                await button.click({ timeout: 1000 }).catch(e => { if (e.name !== 'TimeoutError') throw e; });
+            }
         } else await drag(page, await somewhere(), anywhere(), steps);
 
         await expect(root(page), `gesture ${i} (${kind})`).toHaveAttribute('data-boat-land', '0');
@@ -306,3 +309,38 @@ test('two hundred random gestures: no errors, the boat stays wet, the Sun stays 
     expect(c.all()).toEqual([]);
 });
 
+test.describe('holding still, with the globe free to move', () => {
+    // no reduced motion: the idle spin and the first-visit hint are both live
+    test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.goto('/globe'); // a fresh opening, so the clock starts now
+        await expect(root(page)).toHaveAttribute('data-boat', /.+/);
+    });
+
+    for (const thing of ['boat', 'sun']) {
+        test(`the ${thing} held still for five seconds stays put and no hint comes`, async ({ page }) => {
+            const start = await boatPos(page);
+            const at = await point(page, `data-${thing}`);
+            await page.mouse.move(at.x, at.y);
+            await page.mouse.down();
+            for (let i = 0; i < 10; i++) {
+                await page.waitForTimeout(500);
+                await expect(page.locator('#globe-toy .gt-ghost.gt-go')).toHaveCount(0);
+            }
+            await page.mouse.up();
+            const end = await boatPos(page);
+            expect(Math.hypot(end[0] - start[0], end[1] - start[1])).toBeLessThan(1.5);
+            await expect(root(page)).toHaveAttribute('data-pulse', '');
+            await expect(page.locator('#globe-toy .gt-ghost.gt-go')).toHaveCount(0);
+        });
+    }
+});
+
+test('an animal card puts itself away, like a country card', async ({ page }) => {
+    const list = await animals(page);
+    const a = list.monkey || Object.values(list)[0];
+    await page.mouse.click(a.x, a.y);
+    const card = page.locator('#globe-toy .gt-card.gt-show');
+    await expect(card).toHaveCount(1);
+    await expect(card).toHaveCount(0, { timeout: 16000 });
+});

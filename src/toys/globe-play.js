@@ -47,7 +47,8 @@ export class GlobePlay {
 
   canSpin() { return !this.toy._sel && !this.toy.ui.passportOpen && !this._ghost; }
 
-  onUserInput() { this._stopGhost(); }
+  /** A finger came down: no hint under it (lifting it arms the next one). */
+  onUserInput() { this._stopGhost(); this.toy.cancel(this._t.hint); this._t.hint = 0; }
   onFirstTap() { this._stopGhost(); }
   onSpaceTap() { if (this.toy.ui.passportOpen) this.toy.ui.closePassport(); }
 
@@ -62,6 +63,7 @@ export class GlobePlay {
   playHint() {
     const t = this.toy;
     if (t.ui.passportOpen || this.passport.isLearned() || !t.renderer) return;
+    if (t.busy()) { this.armHint(); return; }
     const { cx, cy, R } = t.renderer;
     const pick = t._countries.filter(c => c.alpha2 && WELL_KNOWN.has(c.alpha2) && c.capRadiusDeg >= 14)
       .sort((a, b) => t.distanceTo(a) - t.distanceTo(b))[0];
