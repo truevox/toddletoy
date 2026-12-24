@@ -50,6 +50,14 @@ export function drawPizza(ctx, px) {
     }
 }
 
+/** Discs of sizes the screen no longer is, once no picture shows them. */
+function dropOldDiscs(scene, keep) {
+    const stale = scene.textures.getTextureKeys().filter(k => k.startsWith('tt-pizza-') && k !== keep);
+    if (!stale.length) return;
+    const shown = new Set(scene.children.list.map(c => c.texture && c.texture.key));
+    for (const key of stale) if (!shown.has(key)) scene.textures.remove(key);
+}
+
 function discImage(scene) {
     const px = Math.ceil(sizes(scene).glyph * PIZZA_SIZE * dpr(scene));
     const key = `tt-pizza-${px}`;
@@ -58,6 +66,7 @@ function discImage(scene) {
         drawPizza(texture.getContext(), px);
         texture.refresh();
     }
+    dropOldDiscs(scene, key);
     return { go: scene.add.image(0, 0, key), px };
 }
 
