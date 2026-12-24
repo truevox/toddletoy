@@ -18,7 +18,9 @@ export const BOOK_KEEP_OUT_HEIGHT = 112;
 
 export function installDiscoveryBook(scene, deps = {}) {
     injectBookStyles();
-    const discoveries = scene.discoveries ??= new Discoveries(safeStorage);
+    scene.discoveries ??= new Discoveries(safeStorage);
+    // Always read through the scene: whoever owns the store may set it after this runs
+    const discoveries = { has: (page, key) => scene.discoveries.has(page, key) };
     const catalogue = deps.buildCatalogue || buildCatalogue;
     const newest = new Set();
     // Only /toy shows the button: the scene may finish booting after the parent has left
@@ -82,7 +84,7 @@ export function installDiscoveryBook(scene, deps = {}) {
     };
 
     const refresh = () => {
-        const show = active && discoveries.count > 0 && !scene.gridMode?.enabled;
+        const show = active && scene.discoveries.count > 0 && !scene.gridMode?.enabled;
         const changed = show !== button.visible;
         if (show) button.show(); else button.hide();
         if (!changed) return;

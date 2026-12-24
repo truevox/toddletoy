@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
-    collectErrors, skipOnboarding, enterSandbox, startPlaying, tapSpawn, objectCount, sceneSize,
+    collectErrors, skipOnboarding, enterSandbox, startPlaying, tapSpawn, objectCount, sceneSize, spawnForced,
     SANDBOX_CARD,
 } from './helpers/app.js';
 
@@ -71,7 +71,9 @@ test.describe('Discovery book', () => {
             }).length;
         });
         await expect.poll(under).toBe(0);
-        await tapSpawn(page, (width - 30) / width, 0.14);
+        // a later thing aimed right at the button is kept clear too
+        await spawnForced(page, width - 30, 82, 'shape');
+        expect(await objectCount(page)).toBe(2);
         await expect.poll(under).toBe(0);
     });
 

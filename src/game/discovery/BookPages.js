@@ -116,7 +116,9 @@ export function makeCard(page, entry, { found, newest, codes }) {
         names.slice(example ? 1 : 0, example ? 3 : 2).forEach((n, i) => card.appendChild(span(i ? 'book-name2' : 'book-name', n.text)));
         card.setAttribute('aria-label', names.map(n => n.text).join(', '));
     } else {
-        glyph.appendChild(span('book-q', '?'));
+        // Beside a digit or letter (on top it muddles the shape), over a picture
+        const text = item.type === 'number' || item.type === 'letter';
+        glyph.appendChild(span(text ? 'book-q aside' : 'book-q', '?'));
         card.setAttribute('aria-label', 'Not found yet');
         if (page === 'words') {
             // The catalogue's ingredients are the spelling that works (maybe not the first language's)

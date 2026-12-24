@@ -63,12 +63,14 @@ const CSS = `
 .book-card.found { background: #fff; box-shadow: 0 3px 8px rgba(43, 33, 80, 0.16); }
 .book-glyph { position: relative; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 46px; line-height: 1; font-weight: 800; }
 .book-glyph svg { width: 54px; height: 54px; }
-.book-card:not(.found) .book-art { filter: brightness(0); opacity: 0.16; }
+.book-card:not(.found) .book-glyph .book-art { filter: brightness(0); opacity: 0.16; }
 .book-q { position: absolute; font-size: 30px; font-weight: 800; color: #5b3fd1; opacity: 0.75; }
+.book-q.aside { position: static; margin-left: 2px; font-size: 24px; }
 .book-badge {
-    position: absolute; right: -16px; bottom: -2px; min-width: 24px; padding: 1px 5px; border-radius: 12px;
-    background: #5b3fd1; color: #fff; font-size: 18px;
+    position: absolute; left: 100%; top: -2px; margin-left: -4px; padding: 2px 4px; border-radius: 12px;
+    background: #fff; border: 2px solid #5b3fd1; font-size: 18px; font-weight: 400;
 }
+.book-card.newest .book-badge { top: 14px; }
 .book-name { font-size: 17px; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .book-name2 { font-size: 13px; opacity: 0.7; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .book-slots { font-size: 17px; font-weight: 700; opacity: 0.55; white-space: nowrap; }
