@@ -107,6 +107,8 @@ toys (no Phaser), its own card on the selector, same Back control, same speech h
   free, up to 3 (so O=O, N≡N, O=C=O just happen).
 - An atom brought to one whose hands are all taken in a double or triple hold: that hold loosens to make room.
   An atom with two free hands meeting H-H: they let go of each other and both take it (so hydrogen plus oxygen makes water).
+  The same goes for any closed pair holding only each other, if the newcomer has hands enough to hold both as
+  tightly as they held each other: carbon (four free) meeting O=O takes both, making carbon dioxide. Nothing can take N≡N apart.
 - Pull one away firmly and the hands let go. Drag a molecule by any atom gently and it all follows, springy.
 - When every hand is held and it is something with a name, it becomes it, every time the same: water splashes,
   carbon dioxide fizzes, hydrogen floats up, oxygen breezes, methane is a small blue flame, and so on (about 10:
