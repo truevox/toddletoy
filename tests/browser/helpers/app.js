@@ -161,7 +161,7 @@ export async function waitForSpawnReady(page, timeout = 10000) {
         await page.waitForFunction(
             () => {
                 const s = window.appRoutes?.getGameScene?.();
-                if (!s || s.speechManager.getIsSpeaking()) return false;
+                if (!s || s.speechManager.getIsSpeaking() || s.spawnTurn.busy) return false;
                 if (s.awaitingSpawnInputRelease) return false;
                 return s.canSpawnAfterMovement ? s.canSpawnAfterMovement() : true;
             },

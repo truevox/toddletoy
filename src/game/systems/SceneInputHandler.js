@@ -3,7 +3,8 @@ import { trackMove, isTapRelease } from '../input/PointerRegistry.js';
 /**
  * SceneInputHandler - Reacts to InputManager events (pointer, keyboard, gamepad) and drives dragging.
  * Pointer state is per finger (scene.pointerRegistry, scene.spawnGuard); calls go back through the
- * scene so spies intercept. Several fingers can spawn, tap and drag at once.
+ * scene so spies intercept. Several fingers can tap and drag at once; only one thing is made at a
+ * time, whichever finger, key or pad asks (scene.spawnTurn).
  */
 import { KeyActions } from '../input/KeyActions.js';
 
@@ -52,8 +53,11 @@ export class SceneInputHandler {
                 if (held && scene.playthings?.tap(held)) return; // a loaded basket tips out, not replaced
                 const { row, col } = gridCell;
                 if (!scene.canSpawnAfterMovement()) return;
-                const obj = await scene.spawnObjectInGridCell(row, col, 'random');
-                scene.announceObject(obj, x, y);
+                await scene.spawnTurn.run(async () => {
+                    const obj = await scene.spawnObjectInGridCell(row, col, 'random');
+                    if (obj) scene.announceObject(obj, x, y);
+                    return obj;
+                });
             }
             return; // Skip free-form mode handling
         }
@@ -67,13 +71,13 @@ export class SceneInputHandler {
         const hitObject = scene.getObjectUnderPointer(x, y);
         const isSpeaking = scene.speechManager.getIsSpeaking();
 
-        // 1. Empty space: always a new thing. Speech queues (SpeechQueue), so a child
-        //    tapping quickly gets something new every time. The anti-bounce check is
-        //    this finger's own: other fingers never block it.
+        // 1. Empty space: a new thing, or, while the last one is still saying its name, that one jumps here.
         if (!hitObject) {
-            if (scene.spawnGuard.canSpawn(id, now())) {
+            if (!scene.spawnGuard.canSpawn(id, now())) return;
+            if (scene.spawnTurn.busy) this.jumpHere(rec, x, y);
+            else {
                 scene.spawnGuard.noteSpawn(id, now());
-                const made = await scene.spawnAndAnnounce(x, y, 'random');
+                const made = await scene.spawnTurn.run(() => scene.spawnAndAnnounce(x, y, 'random'));
                 if (made && this.registry.get(id) === rec) scene.playthings?.spawned(made, id);
             }
             return;
@@ -90,6 +94,20 @@ export class SceneInputHandler {
             scene.speechManager.speakText(hitObject, 'both');
         }
         rec.revoiced = isSpeaking;
+    }
+
+    /**
+     * The thing still saying its name jumps to a press on empty space; if the finger then
+     * wanders it is dragged on from there (onInputPointerMove). Not while something else has it.
+     */
+    jumpHere(rec, x, y) {
+        const scene = this.scene;
+        const obj = scene.spawnTurn.obj;
+        if (!obj || !obj.active || scene.isObjectDragged(obj) || scene.playthings?.owns(obj)) return;
+        scene.moveObjectTo(obj, x, y, !scene.playthings?.reduced);
+        scene.audioManager.playTap(obj);
+        scene.autoCleanupManager.updateObjectTouchTime(obj);
+        if (rec) rec.jumped = obj;
     }
 
     /** Is (x, y) on a dragged object, with room for its lift and tilt? */
@@ -111,9 +129,11 @@ export class SceneInputHandler {
         if (hit) {
             if (scene.objectMotion) scene.objectMotion.react(hit);
             scene.audioManager.playTap(hit);
+        } else if (scene.spawnTurn.busy) {
+            this.jumpHere(null, x, y);
         } else if (scene.spawnGuard.canSpawn(id, now())) {
             scene.spawnGuard.noteSpawn(id, now());
-            await scene.spawnAndAnnounce(x, y, 'random');
+            await scene.spawnTurn.run(() => scene.spawnAndAnnounce(x, y, 'random'));
         }
     }
 
@@ -124,7 +144,9 @@ export class SceneInputHandler {
         this.scene.playthings?.pointerMove(x, y, rec.id);
 
         // A press that has not wandered yet is still a possible tap: do not shove the object
-        if (trackMove(rec, x, y, now()) || !rec.obj) return; // still a possible tap, or nothing held
+        if (trackMove(rec, x, y, now())) return; // still a possible tap
+        if (!rec.obj && rec.jumped) this.takeJumped(rec, x, y);
+        if (!rec.obj) return;
 
         const obj = rec.obj;
         if (!obj.active) { this.registry.dropObject(obj); return; }
@@ -135,6 +157,15 @@ export class SceneInputHandler {
         if (!rec.pickedUp) { rec.pickedUp = true; this.scene.audioManager.playPickup(obj); }
         this.scene.audioManager.playDragStep(obj, x, y);
         this.scene.particleManager.updateDragTrail(obj, x, y);
+    }
+
+    /** The finger that called the new thing over now carries it. */
+    takeJumped(rec, x, y) {
+        const obj = rec.jumped;
+        rec.jumped = null;
+        if (!obj.active || this.scene.playthings?.owns(obj)) return;
+        this.scene.movementManager.clearMovement(obj.id);
+        this.startDragging(obj, x, y, rec.id);
     }
 
     onInputPointerUp(data) {
@@ -166,6 +197,7 @@ export class SceneInputHandler {
         const rec = this.registry.get(id);
         if (!rec) return;
         if (rec.obj) this.stopDragging(id, { cancelled });
+        else if (rec.jumped && this.scene.saveGameState) this.scene.saveGameState();
         this.registry.end(id);
         this.releaseSpawnLock();
         this.scene.playthings?.pointerUp(id, { cancelled });
@@ -180,6 +212,7 @@ export class SceneInputHandler {
     cancelAllPointers() {
         for (const id of this.registry.ids()) this.endPointer(id, { cancelled: true });
         this.registry.clearDrags();
+        this.scene.spawnTurn.reset();
         this.releaseSpawnLock();
     }
 

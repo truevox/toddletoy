@@ -13,14 +13,20 @@ function makeScene(objs) {
     let handler;
     const scene = {
         objects: objs, isFullyInitialized: true, gridMode: { enabled: false },
-        speechManager: { getIsSpeaking: () => false, speakText: jest.fn() },
+        speechManager: { getIsSpeaking: () => false, speakText: jest.fn(), queue: { current: null, waiting: [] } },
         autoCleanupManager: { updateObjectTouchTime: jest.fn() },
         particleManager: { startDragTrail: jest.fn(), stopDragTrail: jest.fn(), updateDragTrail: jest.fn() },
         audioManager: { playPickup: jest.fn(), playDragStep: jest.fn(), playTap: jest.fn() },
         objectMotion: { react: jest.fn() },
         canSpawnAfterMovement: () => true,
         getObjectUnderPointer: (x, y) => handler.getObjectUnderPointer(x, y),
-        spawnAndAnnounce: jest.fn(async (x, y) => { scene.objects.push(glyph('n' + scene.objects.length, x, y)); }),
+        movementManager: { clearMovement: jest.fn() },
+        spawnAndAnnounce: jest.fn(async (x, y) => {
+            const obj = glyph('n' + scene.objects.length, x, y);
+            scene.objects.push(obj);
+            scene.speechManager.queue.current = { obj }; // saying its name until the test ends it
+            return obj;
+        }),
         saveGameState: jest.fn(),
         moveObjectTo: jest.fn((o, x, y) => { o.x = x; o.y = y; }),
         startDragging: (o, x, y, id) => handler.startDragging(o, x, y, id),
@@ -36,10 +42,61 @@ describe('SceneInputHandler with several fingers', () => {
     beforeEach(() => { now = 1000; jest.spyOn(Date, 'now').mockImplementation(() => now); });
     afterEach(() => jest.restoreAllMocks());
 
-    test('fingers on empty space each spawn, even at the same moment', async () => {
+    test('several fingers on empty space at the same moment make one thing', async () => {
         const { scene, handler } = makeScene([]);
         await Promise.all([1, 2, 3].map(id => handler.onInputPointerDown({ id, x: id * 100, y: 50, touch: true })));
-        expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(3);
+        expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
+    });
+
+    describe('while the new thing is still saying its name', () => {
+        async function speaking() {
+            const s = makeScene([glyph('old', 100, 400)]);
+            await s.handler.onInputPointerDown({ id: 1, x: 100, y: 100, touch: true });
+            s.handler.onInputPointerUp({ id: 1, x: 100, y: 100 });
+            s.made = s.scene.objects[1];
+            now += 1000;
+            return s;
+        }
+
+        test('a tap on empty space makes it jump there instead of making another', async () => {
+            const { scene, handler, made } = await speaking();
+            await handler.onInputPointerDown({ id: 1, x: 500, y: 300, touch: true });
+            handler.onInputPointerUp({ id: 1, x: 500, y: 300 });
+            expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
+            expect([made.x, made.y]).toEqual([500, 300]);
+            expect(scene.isDragging).toBe(false);
+        });
+
+        test('the finger that called it over can carry it on', async () => {
+            const { scene, handler, made } = await speaking();
+            await handler.onInputPointerDown({ id: 1, x: 500, y: 300, touch: true });
+            handler.onInputPointerMove({ id: 1, x: 540, y: 340 });
+            expect(scene.isObjectDragged(made)).toBe(true);
+            expect([made.x, made.y]).toEqual([540, 340]);
+            handler.onInputPointerUp({ id: 1, x: 540, y: 340 });
+            expect(scene.isDragging).toBe(false);
+        });
+
+        test('other things can still be dragged', async () => {
+            const { scene, handler } = await speaking();
+            await handler.onInputPointerDown({ id: 1, x: 100, y: 400, touch: true });
+            handler.onInputPointerMove({ id: 1, x: 200, y: 420 });
+            expect([scene.objects[0].x, scene.objects[0].y]).toEqual([200, 420]);
+        });
+
+        test('it does not jump out of another finger', async () => {
+            const { handler, made } = await speaking();
+            await handler.onInputPointerDown({ id: 1, x: 100, y: 100, touch: true });
+            await handler.onInputPointerDown({ id: 2, x: 500, y: 300, touch: true });
+            expect([made.x, made.y]).toEqual([100, 100]);
+        });
+
+        test('once it has finished, a tap makes a new thing', async () => {
+            const { scene, handler } = await speaking();
+            scene.speechManager.queue.current = null;
+            await handler.onInputPointerDown({ id: 1, x: 500, y: 300, touch: true });
+            expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(2);
+        });
     });
 
     test('two fingers drag two objects at once, each to its own end point', async () => {

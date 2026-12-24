@@ -1,8 +1,9 @@
-// KeyActions: a key press always spawns - the key's letter/number when allowed, random otherwise, in the grid cell in grid mode.
-import { KeyActions, MAX_KEY_SPAWNS_IN_FLIGHT } from '../src/game/input/KeyActions.js';
+// KeyActions: a key press spawns, one new thing at a time - the key's letter/number when allowed, random otherwise, in the grid cell in grid mode.
+import { installPointerState } from '../src/game/input/pointerState.js';
+import { KeyActions } from '../src/game/input/KeyActions.js';
 
 function makeScene(extra = {}) {
-    return {
+    return installPointerState({
         gridMode: { enabled: false, gridManager: null },
         awaitingSpawnInputRelease: true,
         speechManager: { getIsSpeaking: () => true, getCurrentSpeakingObject: () => ({}) },
@@ -12,12 +13,12 @@ function makeScene(extra = {}) {
         announceObject: jest.fn(),
         moveObjectTo: jest.fn(),
         ...extra
-    };
+    });
 }
 const press = (extra = {}) => ({ code: 'KeyB', key: 'b', kind: 'letter', value: 'B', position: { x: 300, y: 200 }, ...extra });
 
 describe('KeyActions.play', () => {
-    test('a letter key spawns that letter at the key position, even while something is speaking', async () => {
+    test('a letter key spawns that letter at the key position, even while something older is speaking', async () => {
         const scene = makeScene({ resolveKeyContent: jest.fn(async () => ({ type: 'uppercaseLetters', item: { value: 'B' } })) });
         await new KeyActions(scene).play(press());
         expect(scene.resolveKeyContent).toHaveBeenCalledWith('letter', 'B');
@@ -53,17 +54,19 @@ describe('KeyActions.play', () => {
         await expect(new KeyActions(scene).play(press())).resolves.toBeNull();
         warn.mockRestore();
     });
-    test('a forearm: presses beyond the in-flight limit are dropped, then it recovers', async () => {
-        let release;
-        const gate = new Promise(r => { release = r; });
-        const scene = makeScene({ spawnAndAnnounce: jest.fn(async () => { await gate; return {}; }) });
+    test('a forearm on the keyboard makes one thing, and a later key works again', async () => {
+        const queue = { current: null, waiting: [] };
+        const scene = makeScene({
+            speechManager: { queue },
+            spawnAndAnnounce: jest.fn(async () => { const obj = {}; queue.current = { obj }; return obj; })
+        });
         const ka = new KeyActions(scene);
-        const all = Array.from({ length: MAX_KEY_SPAWNS_IN_FLIGHT + 5 }, () => ka.play(press({ kind: 'other', value: null })));
-        await Promise.resolve();
-        expect(scene.spawnAndAnnounce.mock.calls.length).toBe(MAX_KEY_SPAWNS_IN_FLIGHT);
-        release();
-        await Promise.all(all);
-        await ka.play(press({ kind: 'other', value: null }));
-        expect(scene.spawnAndAnnounce.mock.calls.length).toBe(MAX_KEY_SPAWNS_IN_FLIGHT + 1);
+        await Promise.all(Array.from({ length: 12 }, () => ka.play(press())));
+        expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
+        await ka.play(press());
+        expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(1);
+        queue.current = null; // it has said its name
+        await ka.play(press());
+        expect(scene.spawnAndAnnounce).toHaveBeenCalledTimes(2);
     });
 });
