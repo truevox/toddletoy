@@ -128,6 +128,7 @@ export const documentationSections = [
       <h2>Emoji Categories</h2>
       <p>These settings let you choose which types of emojis appear. You can mix and match to create the perfect learning experience!</p>
       <p><strong>Note:</strong> These categories only work when "😊 Emojis" is enabled in the Content Types section.</p>
+      <p>Each category's weight says how often it is picked from, and the last few emoji do not come straight back.</p>
 
       <h3>🐶 Animals</h3>
       <p>Dogs, cats, lions, tigers, fish, birds, elephants, monkeys, and more.</p>
@@ -356,6 +357,8 @@ export const documentationSections = [
         <li><strong>Rocket:</strong> Drop a number on the rocket to count it down aloud. It takes off, and a little later floats back down. A quick flick launches it without a count.</li>
         <li><strong>Parade:</strong> Drop an animal on another animal and they march in a line, calling their names from the front. Tap one to start the march again.</li>
       </ul>
+
+      <p>So that your child meets them, the pizza, rocket and basket turn up more often than other emoji, partners (an animal and food, a rocket and a number) tend to follow each other, and they stay on screen a little longer. A category you have switched off never appears.</p>
 
       <p>Parents can turn these off with the "Things react to each other" switch under Advanced settings. It is on by default. In Grid Mode they are always off.</p>
     `

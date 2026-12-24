@@ -19,6 +19,8 @@ Animal, Pizza Kitchen, Orchard), keeping their lessons and dropping their orders
 All of these sit behind the existing parent switch `advanced.combining.enabled` (relabelled "Things react
 to each other") and are off in grid mode. Existing combining rules win when both apply (chicken + egg is
 still a chick), except that the recipe monkey + banana = heart eyes is removed: the monkey eats it.
+So that they are met at all, taps bring these things and their partners more often, and they wait longer before
+tidying (COMBINING.md, "Helpful luck").
 
 - **Animal** = emoji with category `animals`. **Food** = category `food` and not `animals`.
 - **The thing underneath decides**: duck dropped on pizza is a topping; pizza dropped on duck is eaten.
