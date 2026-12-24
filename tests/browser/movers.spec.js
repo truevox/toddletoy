@@ -366,10 +366,9 @@ test.describe('Parade', () => {
 /** A bubble may carry a thing off the top: note it, so that nothing else can go missing unnoticed. */
 const noteFloated = (page) => page.evaluate(() => {
     const s = window.appRoutes.getGameScene();
-    const bubbles = s.playthings.modules.find((m) => m.id === 'bubbles');
     const original = s.removeObject.bind(s);
     s.removeObject = (o) => {
-        if (!o.rebuilding && bubbles.list.some((b) => b.thing === o)) {
+        if (!o.rebuilding && o.y < 0) { // only a bubble takes a thing away up there
             sessionStorage.setItem('floated', (sessionStorage.getItem('floated') || '') + o.itemData.en + ',');
         }
         return original(o);
@@ -396,6 +395,7 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
         return o && { x: o.x, y: o.y };
     }, rand(1000));
 
+    let bubbled = 0;
     for (let i = 0; i < 150; i++) {
         const what = rand(24);
         const o = await box(), v = await view(page);
@@ -416,7 +416,10 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
         else if (what < 17) {                                  // a number turns up (on something, or not)
             if ((await all(page)).filter((x) => x.type === 'number').length < 4) await place(page, [items.number(rand(4), spot.x / v.width, spot.y / v.height)]);
         } else if (what < 19) await page.waitForTimeout(1200);
-        else if (what < 22) await go(spot, spot, 1, 900);     // hold: perhaps a bubble (or a tap on what is there)
+        else if (what < 22) {                                  // hold: perhaps a bubble (or a tap on what is there)
+            await go(spot, spot, 1, 900);
+            bubbled += await page.evaluate(() => window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles').list.length);
+        }
         else if (rand(2)) {
             const size = page.viewportSize();
             await page.setViewportSize({ width: size.height, height: size.width });
@@ -436,6 +439,7 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
         return s.objects.filter((o) => s.playthings.owns(o)).length;
     }), { timeout: 40000 }).toBe(0);
     await settle(page, 2000);
+    expect(bubbled).toBeGreaterThan(0);
     const end = await page.evaluate(() => {
         const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
         return s.objects.map((o) => ({ en: o.itemData.en, type: o.type, visible: o.visible && o.alpha > 0.9,

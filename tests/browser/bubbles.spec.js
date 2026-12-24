@@ -34,14 +34,14 @@ async function blow(page, fx = 0.5, fy = 0.6, more = 900) {
     const x = width * fx, y = height * fy;
     await mouseAt(page, x, y);
     await page.mouse.down();
-    await page.waitForFunction(() => window.appRoutes.getGameScene().playthings.modules[0].list.some((b) => b.growing), null, { timeout: 6000 });
+    await page.waitForFunction(() => window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles').list.some((b) => b.growing), null, { timeout: 6000 });
     await page.waitForTimeout(more);
     return { x, y };
 }
 
 /** The lowest spot (as screen fractions) with no bubble and nothing else under it. */
 const clearSpot = (page) => page.evaluate(() => {
-    const s = window.appRoutes.getGameScene(), { list } = s.playthings.modules[0];
+    const s = window.appRoutes.getGameScene(), { list } = s.playthings.modules.find((m) => m.id === 'bubbles');
     const { width, height } = s.debugSnapshot();
     for (let fy = 0.85; fy > 0.15; fy -= 0.05) {
         for (let fx = 0.15; fx < 0.9; fx += 0.1) {
@@ -56,7 +56,7 @@ const big = (state) => state.bubbles.find((b) => b.thing);
 
 /** Stop the bubbles rising, so a test can aim at them. */
 const freeze = (page) => page.evaluate(() => {
-    const m = window.appRoutes.getGameScene().playthings.modules[0];
+    const m = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles');
     const at = m.list.map((b) => [b, b.x, b.y]);
     const update = m.update;
     m.update = (t, d) => { for (const [b, x, y] of at) Object.assign(b, { x, y, vx: 0, vy: 0, age: 0 }); update.call(m, t, d); };
@@ -67,7 +67,7 @@ async function emptiesInARow(page, n) {
     await blow(page, 0.5, 0.8, 2400);
     await page.mouse.up();
     await page.evaluate((n) => {
-        const m = window.appRoutes.getGameScene().playthings.modules[0];
+        const m = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles');
         const s = window.appRoutes.getGameScene().debugSnapshot();
         for (const b of m.list.filter((x) => x.thing)) b.y = -500; // floats away with its thing
         const empties = m.list.filter((b) => !b.thing);
@@ -135,7 +135,7 @@ test.describe('Bubbles', () => {
         expect(later.y).toBeLessThan(b.y - 15);
         await page.waitForFunction(() => {
             const s = window.appRoutes.getGameScene();
-            return s.objects.length === 0 && s.playthings.modules[0].list.length === 0;
+            return s.objects.length === 0 && s.playthings.modules.find((m) => m.id === 'bubbles').list.length === 0;
         }, null, { timeout: 29000 });
         expect(await page.evaluate(() => localStorage.getItem('toddleToyGameState'))).toBeNull();
     });
@@ -184,7 +184,7 @@ test.describe('Bubbles', () => {
     test('a thing let go slowly over a big empty bubble goes in; a small one bobs aside; a dragging finger pops none', async ({ page }) => {
         await emptiesInARow(page, 2);
         await page.evaluate(() => {
-            const m = window.appRoutes.getGameScene().playthings.modules[0];
+            const m = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles');
             const empties = m.list.filter((b) => !b.thing);
             Object.assign(empties[0], { r: 14, full: 14 });
             const s = window.appRoutes.getGameScene().debugSnapshot();
@@ -363,7 +363,7 @@ test.describe('Bubbles with reduced motion', () => {
         await blow(page, 0.5, 0.7, 300);
         await page.mouse.up();
         const shape = () => page.evaluate(() => {
-            const b = window.appRoutes.getGameScene().playthings.modules[0].list.find((x) => x.thing);
+            const b = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles').list.find((x) => x.thing);
             return { x: b.x, y: b.y, squash: b.image.scaleX - b.image.scaleY };
         });
         const before = await shape();

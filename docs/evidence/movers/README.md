@@ -1,10 +1,10 @@
-STATUS: rocket and animal parade built on `r-movers` (2.15.x); unit and browser tests green (see below).
-NEXT STEP: integrate with the other sandbox tracks; try both on a real phone and tablet.
+STATUS: rocket and animal parade built on `r-movers`, merged with `r-integration` (2.21.x); unit and browser tests green (see below).
+NEXT STEP: integrate with the food track; try both on a real phone and tablet.
 
 ## What was run
-- Jest: whole suite, 1,764 passed, 225 skipped, lint and build clean.
-- Playwright (chromium and Mobile Chrome, headless): `movers`, `combining`, `playthings`, `physics`, `multitouch`.
-- A seeded 150-action muddle of rockets, numbers and animals (in `tests/browser/movers.spec.js`).
+- Jest after the merge: whole suite, 1,905 passed, 225 skipped, lint and build clean.
+- Playwright (chromium and Mobile Chrome, headless): `movers`, `combining`, `playthings`, `physics`, `multitouch`, `bubbles`.
+- A seeded 150-action muddle of rockets, numbers, animals and bubbles (in `tests/browser/movers.spec.js`).
 - Not run: real devices, real voices, Firefox, WebKit, human play.
 
 ## Screenshots (headless Chromium, tablet 1024x768 and phone 393x851)
