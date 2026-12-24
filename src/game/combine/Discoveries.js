@@ -3,6 +3,8 @@
  * A throwing or corrupt storage never stops the toy (it then remembers in memory).
  */
 export const PAGES = ['colours', 'numbers', 'words', 'letters', 'surprises'];
+
+export { buildCatalogue } from './Catalogue.js';
 const KEY = 'toddletoy_discoveries_v1';
 
 export class Discoveries {
