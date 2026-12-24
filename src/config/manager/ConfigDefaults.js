@@ -17,7 +17,7 @@ export function getDefaults() {
             largeNumbers: { enabled: true, min: 21, max: 9999, weight: 10 },
             uppercaseLetters: { enabled: true, weight: 25 },
             lowercaseLetters: { enabled: false, weight: 15 },
-            emojis: { enabled: true, weight: 20 }
+            emojis: { enabled: true, weight: 40 }
         },
         emojiCategories: {
             animals: { enabled: true, weight: 40 },

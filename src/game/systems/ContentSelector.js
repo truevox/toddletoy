@@ -1,5 +1,6 @@
 import emojiDataBundled from '../../../public/emojis.json'
 import thingsDataBundled from '../../../public/things.json'
+import { pickEmoji, rocketNumber, RECENT } from '../playthings/SpawnLuck.js'
 import { normaliseBound, applyRangeFilter, generateRangeFallback } from '../utils/numberRangeGenerator.js'
 
 /**
@@ -9,10 +10,24 @@ import { normaliseBound, applyRangeFilter, generateRangeFallback } from '../util
 export class ContentSelector {
     constructor(scene) {
         this.scene = scene;
+        this.recentEmoji = [];
+    }
+
+    playthingsOn() {
+        return !!this.scene.playthings?.enabled();
     }
 
     // Configuration and content selection methods
+    /** The spawn type of a tap on empty space: by the parent's weights, helped along for a waiting rocket. */
     selectSpawnType() {
+        return rocketNumber(this.weightedSpawnType(), {
+            onScreen: this.scene.objects || [],
+            playthings: this.playthingsOn(),
+            numbers: this.isTypeEnabled('smallNumbers')
+        });
+    }
+
+    weightedSpawnType() {
         const config = this.scene.configManager ? this.scene.configManager.getConfig() : null;
         if (!config) return 'emoji';
 
@@ -89,35 +104,17 @@ export class ContentSelector {
             this.scene.emojiData = emojiDataBundled;
         }
 
-        // Get filtered emojis based on enabled emoji categories
         const config = this.scene.configManager ? this.scene.configManager.getConfig() : null;
-        let availableEmojis = this.scene.emojiData;
-
-        // Filter by enabled emoji categories (animals, food, vehicles, etc.)
-        if (config && config.emojiCategories) {
-            const enabledCategories = Object.entries(config.emojiCategories)
-                .filter(([, val]) => val.enabled)
-                .map(([key]) => key);
-
-            if (enabledCategories.length > 0) {
-                availableEmojis = availableEmojis.filter(emoji =>
-                    emoji.categories && emoji.categories.some(cat =>
-                        enabledCategories.includes(cat)
-                    )
-                );
-
-            }
-        }
-
-        // Fallback to all emojis if no valid ones after filtering
-        if (availableEmojis.length === 0) {
-            console.warn('⚠️ No emojis matched enabled categories, using all emojis as fallback');
-            availableEmojis = this.scene.emojiData;
-        }
-
-        // Select random emoji
-        const randomIndex = Math.floor(Math.random() * availableEmojis.length);
-        return availableEmojis[randomIndex];
+        const picked = pickEmoji({
+            emojis: this.scene.emojiData,
+            categories: config?.emojiCategories,
+            onScreen: this.scene.objects || [],
+            recent: this.recentEmoji,
+            playthings: this.playthingsOn()
+        });
+        this.recentEmoji.push(picked.emoji);
+        if (this.recentEmoji.length > RECENT) this.recentEmoji.shift();
+        return picked;
     }
 
     async getRandomShape() {

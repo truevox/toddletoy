@@ -181,7 +181,7 @@ This guide explains every setting in ToddleToy's Admin Configuration screen in p
 
 **Examples**: 🐶 Dog, 🍎 Apple, 🚗 Car, 😊 Happy Face
 
-**Weight slider**: Higher = emojis appear more often. Most children love emojis!
+**Weight slider**: Higher = emojis appear more often (default: 40 for new set-ups; a setting you have saved is not changed). Most children love emojis!
 
 **Recommended for**: All ages - emojis are universally engaging and educational
 
@@ -192,6 +192,8 @@ This guide explains every setting in ToddleToy's Admin Configuration screen in p
 😊 These settings let you choose which types of emojis appear. You can mix and match to create the perfect learning experience!
 
 **Important**: These categories only work when "😊 Emojis" is enabled in the Content Types section above.
+
+Each category's weight says how often it is picked from, and the last few emoji do not come straight back.
 
 ### 🐶 Animals
 **What's included**: Dogs, cats, lions, tigers, fish, birds, elephants, monkeys, and more.
@@ -650,6 +652,8 @@ Once something has been made, a small book appears in the top-right corner. It s
 
 - drag-to-combine (the colour, sum, spelling, letter and surprise pairs above), and
 - the things that react in the sandbox: bubbles, feeding, pizza, the basket, the rocket and the parade.
+
+So that your child meets them, while the switch is on the pizza, rocket and basket turn up more often than other emoji (about one tap in thirteen brings one of them with the default settings), an animal or food on screen tends to be followed by its partner, a waiting rocket by a number, and these stay on screen a little longer (20 to 30 seconds) before being tidied away. A category or number type you have switched off never appears this way.
 
 With the switch off, the things already on screen stay where they are. A bubble on screen goes, but anything inside it stays on screen. A rocket that is counting down or flying stops, and a parade stops marching. A tap on a full basket still tips everything out, so nothing is trapped in it. A pizza keeps its toppings, and works again when the switch is back on. The change takes effect the next time the sandbox is used.
 

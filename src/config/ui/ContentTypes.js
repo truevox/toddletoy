@@ -104,8 +104,8 @@ export class ContentTypes {
                         </label>
                         <div class="weight-control">
                             <label class="weight-label">How often?</label>
-                            <input type="range" id="emojis-weight" class="weight-slider" min="1" max="100" value="20">
-                            <span class="weight-value" id="emojis-weight-value">20</span>
+                            <input type="range" id="emojis-weight" class="weight-slider" min="1" max="100" value="40">
+                            <span class="weight-value" id="emojis-weight-value">40</span>
                         </div>
                         <p class="content-examples">Examples: animals, foods, faces... fun and engaging</p>
                     </div>
@@ -247,7 +247,7 @@ export class ContentTypes {
             'large-numbersWeight': parseInt(this.container.querySelector('#large-numbers-weight')?.value ?? 10),
             uppercaseWeight: parseInt(this.container.querySelector('#uppercase-weight')?.value ?? 25),
             lowercaseWeight: parseInt(this.container.querySelector('#lowercase-weight')?.value ?? 15),
-            emojisWeight: parseInt(this.container.querySelector('#emojis-weight')?.value ?? 20),
+            emojisWeight: parseInt(this.container.querySelector('#emojis-weight')?.value ?? 40),
             smallNumberMin: parseInt(this.container.querySelector('#small-min')?.value ?? 0),
             smallNumberMax: parseInt(this.container.querySelector('#small-max')?.value ?? 20),
             largeNumberMin: parseInt(this.container.querySelector('#large-min')?.value ?? 21),

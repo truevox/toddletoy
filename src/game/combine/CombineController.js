@@ -289,7 +289,7 @@ export class CombineController {
     luckySpawnType() { return luck.luckySpawnType(this); }
     luckyLetter(spawnType) { return luck.luckyLetter(this, spawnType); }
     wantedSet() { return new Set(luck.wantedFor(this).map(v => String(v).toUpperCase())); }
-    keepFor(obj, baseMs, chunkOnScreen) { return this.enabled() ? luck.keepFor(obj, baseMs, chunkOnScreen) : baseMs; }
+    keepFor(obj, baseMs, chunkOnScreen) { return this.enabled() ? luck.keepFor(obj, baseMs, chunkOnScreen, this.scene.objects) : baseMs; }
     evictionRank(obj, wanted) { return this.enabled() || luck.holdsThings(obj) ? luck.evictionRank(obj, wanted) : 0; }
     hasChunk() { return luck.chunksOf(this.scene).length > 0; }
 }

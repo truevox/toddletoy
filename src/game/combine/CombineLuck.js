@@ -1,8 +1,11 @@
 /**
  * CombineLuck - the two gentle nudges that make combining last longer: while a
  * letter chunk is on screen new taps favour letters that extend it, and things a
- * child made (or still needs) are kept longer than things a tap made.
+ * child made (or still needs) are kept longer than things a tap made. Things that react,
+ * and partners waiting for each other, get a while too (playthings/SpawnLuck.js).
  */
+import { toyKeepMs } from '../playthings/SpawnLuck.js';
+
 export const LETTER_SHARE = 0.45;     // random spawns that become a letter while a chunk waits
 export const WANTED_SHARE = 0.65;     // random letters that extend a chunk
 export const MADE_KEEP_MS = 60000;
@@ -49,10 +52,10 @@ export function luckyLetter(controller, spawnType) {
 }
 
 /** Auto-cleanup age limit for one object (never shorter than the parent's setting). */
-export function keepFor(obj, baseMs, chunkOnScreen) {
+export function keepFor(obj, baseMs, chunkOnScreen, onScreen) {
     if (obj.made) return Math.max(baseMs, MADE_KEEP_MS);
     if (chunkOnScreen && isSingleLetter(obj)) return Math.max(baseMs, LETTER_KEEP_MS);
-    return baseMs;
+    return Math.max(baseMs, toyKeepMs(obj, onScreen));
 }
 
 /** A loaded basket or a topped pizza: other things are inside it. */
