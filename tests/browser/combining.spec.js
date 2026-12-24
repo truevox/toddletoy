@@ -21,7 +21,8 @@ test.describe('Combining', () => {
         await page.evaluate(() => {
             const s = window.appRoutes.getGameScene();
             window.__found = [];
-            s.events.on('discovery', (d) => window.__found.push([d.page, d.key, d.isNew]));
+            const name = (i) => i.emoji || (i.type === 'shape' ? `${i.color.value} ${i.value}` : String(i.value));
+            s.events.on('combined', ({ from, item }) => window.__found.push(`${from.map(name).join(' + ')} = ${name(item)}`));
         });
     });
 
@@ -38,7 +39,7 @@ test.describe('Combining', () => {
         expect(s.objects).toHaveLength(1);
         expect(s.objects[0]).toMatchObject({ type: 'shape', value: 'Star', colour: 'Purple', made: true });
         expect(Math.hypot(s.objects[0].x - target.x, s.objects[0].y - target.y)).toBeLessThan(30);
-        expect(await found(page)).toEqual([['colours', 'Purple', true]]);
+        expect(await found(page)).toEqual(['Blue Star + Red Circle = Purple Star']);
         expect(s.halos).toBe(0);
     });
 
@@ -51,7 +52,7 @@ test.describe('Combining', () => {
         const sounds = await page.evaluate(() => window.appRoutes.getGameScene().audioManager.debugLog().map((e) => e.event));
         expect(sounds).toContain('combine');
         expect(sounds).not.toContain('pop');
-        expect(await found(page)).toEqual([['numbers', '5', true]]);
+        expect(await found(page)).toEqual(['3 + 2 = 5']);
     });
 
     test('C onto A then T spells CAT; the chunk survives a reload', async ({ page }) => {
@@ -77,6 +78,9 @@ test.describe('Combining', () => {
         expect(s.objects).toHaveLength(1);
         expect(s.objects[0]).toMatchObject({ type: 'emoji', emoji: '🐱', made: true });
         expect(t).toBeTruthy();
+        await page.locator('.book-btn').click();
+        await expect(page.locator('.book-card')).toHaveCount(1); // half-spelled CA is not a thing made
+        await expect(page.locator('.book-recipe')).toHaveText('C+A+T→');
     });
 
     test('a letter onto its emoji: the emoji stays and keeps it', async ({ page }) => {
@@ -85,7 +89,7 @@ test.describe('Combining', () => {
         await settle(page);
         const s = await state(page);
         expect(s.objects.map((o) => o.id)).toEqual([bear]);
-        expect(await found(page)).toEqual([['letters', 'B', true]]);
+        expect(await found(page)).toEqual(['B = 🐻']);
     });
 
     test('things that do not fit are pushed apart and stay two things', async ({ page }) => {

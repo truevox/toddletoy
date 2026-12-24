@@ -1,7 +1,7 @@
 /**
  * OrreryToy - a playable solar system for small children.
- * Orbit view (drag to spin time, tap planets, zoom), Compare-sizes view and a
- * gentle "Find it!" game. Heavy lifting lives in orrery-* modules; this class
+ * Orbit view (drag to spin time, tap planets, zoom) and a Compare-sizes view.
+ * Heavy lifting lives in orrery-* modules; this class
  * owns the lifecycle, the frame loop, layout and input wiring.
  */
 import { BODIES, PLANET_COUNT } from './orrery-data.js';
@@ -19,7 +19,6 @@ import { getSprites } from './orrery-sprites.js';
 import { buildUI, layoutStrip, setSpeedUi } from './orrery-ui.js';
 import { GestureTracker } from './orrery-gesture.js';
 import { Chimes } from './orrery-audio.js';
-import { createGame } from './orrery-game.js';
 import { cancelSpeech } from './toy-speech.js';
 import { actions } from './orrery-actions.js';
 
@@ -46,13 +45,11 @@ export class OrreryToy {
     this.mode = 'orbit';       // 'orbit' | 'compare'
     this.sel = -1;             // body index (0 = Sun) or -1
     this.expanded = false;
-    this.game = createGame();
     this.chimes = new Chimes(configManager);
-    this.timers = new Set();
     this.hinted = { dragged: false, tapped: false };
     this.cmp = { layout: null, scrollX: 0, zoom: 1, e: 12 };
     this.S = {
-      w: 0, h: 0, dpr: 1, view: this.view, cam: this.cam, t: 0, wall: 0, sel: -1, hintOrbit: -1, pulse: -1,
+      w: 0, h: 0, dpr: 1, view: this.view, cam: this.cam, t: 0, wall: 0, sel: -1, pulse: -1,
       reduced: false, sky: null, belt: makeBelt(), shooter: makeShooter(), particles: makeParticles(),
       px: new Float64Array(9), py: new Float64Array(9), pr: new Float64Array(9),
       ghost: { on: false, x: 0, y: 0, rad: 0, a0: 0, a: 0 }, free: this.free,
@@ -115,8 +112,6 @@ export class OrreryToy {
   hide() {
     this._visible = false;
     this._stopLoop();
-    this.timers.forEach(t => clearTimeout(t));
-    this.timers.clear();
     window.removeEventListener('resize', this._resizeHandler);
     window.removeEventListener('orientationchange', this._resizeHandler);
     window.removeEventListener('keydown', this._keyHandler);
@@ -147,7 +142,7 @@ export class OrreryToy {
     let m;
     if (mode === 'portrait') {
       const measured = ui.dock.getBoundingClientRect().height;
-      m = { topH: TOP_H + this._safeTop(), bottomH: measured > 20 ? measured : estimateBottomH(w, !ui.card.hidden || !ui.game.hidden, this.expanded) };
+      m = { topH: TOP_H + this._safeTop(), bottomH: measured > 20 ? measured : estimateBottomH(w, !ui.card.hidden, this.expanded) };
     } else {
       const sh = ui.strip.getBoundingClientRect().height;
       m = { sideW: side, stripH: (sh > 20 ? sh : stripHeight(rows)) + 8 };

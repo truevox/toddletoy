@@ -1,28 +1,19 @@
 /**
- * The only link between the sandbox and the discovery book: listens for
- * 'discovery' events, keeps objects clear of the button, and pauses the game
+ * The only link between the sandbox and the scrapbook: listens for
+ * 'combined' events, keeps objects clear of the button, and pauses the game
  * while the book is open.
  */
-import emojisBundled from '../../../public/emojis.json';
-import thingsBundled from '../../../public/things.json';
-import { Discoveries, buildCatalogue } from '../combine/Discoveries.js';
-import { safeStorage } from '../../utils/safeStorage.js';
+import { Scrapbook } from './Scrapbook.js';
 import { BookButton } from './BookButton.js';
-import { DiscoveryBook } from './DiscoveryBook.js';
-import { artFor } from './BookPages.js';
+import { ScrapbookView } from './ScrapbookView.js';
 import { injectBookStyles } from './bookStyles.js';
 
-const NEWEST_KEPT = 3;
 /** Canvas px kept clear for both corner buttons when the DOM cannot be measured. */
 export const BOOK_KEEP_OUT_HEIGHT = 112;
 
-export function installDiscoveryBook(scene, deps = {}) {
+export function installScrapbook(scene) {
     injectBookStyles();
-    scene.discoveries ??= new Discoveries(safeStorage);
-    // Always read through the scene: whoever owns the store may set it after this runs
-    const discoveries = { has: (page, key) => scene.discoveries.has(page, key) };
-    const catalogue = deps.buildCatalogue || buildCatalogue;
-    const newest = new Set();
+    const made = new Scrapbook();
     // Only /toy shows the button: the scene may finish booting after the parent has left
     let active = window.location.pathname === '/toy';
     let pausedByBook = false;
@@ -54,16 +45,10 @@ export function installDiscoveryBook(scene, deps = {}) {
         if (pausedByBook) scene.scene.resume();
     };
 
-    const book = new DiscoveryBook({
+    const book = new ScrapbookView({
         configManager: scene.configManager,
-        discoveries,
-        newest,
+        getMade: () => made.list(),
         getCodes: codes,
-        getPages: () => catalogue({
-            languages: codes(),
-            emojis: scene.emojiData || emojisBundled,
-            things: scene.thingsData || thingsBundled,
-        }),
         onOpen,
         onClose,
     });
@@ -84,7 +69,7 @@ export function installDiscoveryBook(scene, deps = {}) {
     };
 
     const refresh = () => {
-        const show = active && scene.discoveries.count > 0 && !scene.gridMode?.enabled;
+        const show = active && !made.isEmpty && !scene.gridMode?.enabled;
         const changed = show !== button.visible;
         if (show) button.show(); else button.hide();
         if (!changed) return;
@@ -93,12 +78,10 @@ export function installDiscoveryBook(scene, deps = {}) {
         if (show) (scene.objects || []).forEach(o => scene.keepObjectInBounds?.(o));
     };
 
-    const onDiscovery = ({ page, key, isNew, item } = {}) => {
-        if (!isNew) return;
-        newest.add(`${page}:${key}`);
-        if (newest.size > NEWEST_KEPT) newest.delete(newest.values().next().value);
+    // Quiet on purpose: the combination is the event, not its entry in a book
+    const onCombined = (entry) => {
+        made.add(entry);
         refresh();
-        button.celebrate(item ? artFor(item) : null);
     };
 
     // Coming back from the background resumes the scene; keep it asleep under the book
@@ -110,9 +93,11 @@ export function installDiscoveryBook(scene, deps = {}) {
     };
 
     const controller = {
+        made,
         book,
         button,
-        enter() { active = true; refresh(); },
+        /** The sandbox was opened: a new visit starts with an empty scrapbook. */
+        enter() { active = true; made.clear(); refresh(); },
         leave() {
             active = false;
             book.close({ resume: false });
@@ -120,18 +105,18 @@ export function installDiscoveryBook(scene, deps = {}) {
         },
         destroy() {
             book.close({ resume: false });
-            scene.events.off('discovery', onDiscovery);
+            scene.events.off('combined', onCombined);
             document.removeEventListener('visibilitychange', onVisibility);
             button.destroy();
             if (ownMethod) scene.updateKeepOutRects = original;
             else delete scene.updateKeepOutRects;
-            if (scene.discoveryBook === controller) delete scene.discoveryBook;
+            if (scene.scrapbook === controller) delete scene.scrapbook;
         },
     };
 
-    scene.events.on('discovery', onDiscovery);
+    scene.events.on('combined', onCombined);
     document.addEventListener('visibilitychange', onVisibility);
-    scene.discoveryBook = controller;
+    scene.scrapbook = controller;
     refresh();
     return controller;
 }

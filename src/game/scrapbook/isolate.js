@@ -7,8 +7,6 @@ export function isolate(el) {
     el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
 }
 
-export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
 /** Restart a one-shot CSS animation class. */
 export function replay(el, cls) {
     el.classList.remove(cls);

@@ -84,6 +84,10 @@ Modules and what each owns (from their file headers):
 
 Other paths: `handleScaleResize` (orientation or window change) remaps positions proportionally, clamps every object, and saves. `AutoCleanupManager.checkAutoCleanup` runs from the scene's `update()` once a second.
 
+### Combining and the scrapbook
+
+`game/combine/` holds the pure rules and `CombineController`, which joins two things on a gentle drop. It emits `combined` with `{ from, item }`; `game/scrapbook/` listens and shows what was made this visit, in memory only. See [COMBINING.md](COMBINING.md).
+
 ### Saved sandbox state
 
 `GameStateStore` writes `toddleToyGameState` as `{ objects: [{ id, x, y, text, itemData, type, lastTouchedTime }], timestamp }`. It removes the key when there are no objects. `create()` restores it through `restoreObject`.
@@ -101,13 +105,13 @@ Other paths: `handleScaleResize` (orientation or window change) remaps positions
 
 ### Solar System (`/orrery`)
 
-`src/toys/OrreryToy.js` is the class (`show`, `hide`, `destroy`). Behaviour lives in `orrery-actions.js` (selection, camera follow, speed, compare view, Find it, keyboard); DOM in `orrery-ui.js` and `orrery-css.js`. Pure modules: `orrery-data.js` (bodies, real orbital periods, facts), `orrery-time.js` (time model and scrub gesture), `orrery-camera.js`, `orrery-layout.js`, `orrery-math.js`, `orrery-compare.js`, `orrery-game.js` (Find it state machine), `orrery-gesture.js` (tap, drag and pinch classifier). Drawing: `orrery-render.js` and `orrery-render-compare.js` on top of cached sprites from `orrery-sprites.js` and `orrery-paint.js`, with background life from `orrery-sky.js`. Sound: `orrery-audio.js`. Speech goes through `toy-speech.js`.
+`src/toys/OrreryToy.js` is the class (`show`, `hide`, `destroy`). Behaviour lives in `orrery-actions.js` (selection, camera follow, speed, compare view, keyboard); DOM in `orrery-ui.js` and `orrery-css.js`. Pure modules: `orrery-data.js` (bodies, real orbital periods, facts), `orrery-time.js` (time model and scrub gesture), `orrery-camera.js`, `orrery-layout.js`, `orrery-math.js`, `orrery-compare.js`, `orrery-gesture.js` (tap, drag and pinch classifier). Drawing: `orrery-render.js` and `orrery-render-compare.js` on top of cached sprites from `orrery-sprites.js` and `orrery-paint.js`, with background life from `orrery-sky.js`. Sound: `orrery-audio.js`. Speech goes through `toy-speech.js`.
 
 ### World Globe (`/globe`)
 
-`src/toys/GlobeToy.js` is the class. `globe-play.js` is the play layer (Surprise me, Find it, passport, hints, keyboard), `globe-ui.js` the DOM and `globe-style.js` the scoped CSS. `globe-data.js` decodes the Natural Earth 1:110m outlines lazily and memoises them. Pure maths and logic: `globe-math.js` (spherical projection), `globe-anim.js` (easing, fly-to, zoom clamps), `globe-input.js` (drag, pinch, tap, double-tap), `globe-pick.js` (tap to country, with snapping for small islands), `globe-game.js` (Find it state and weighted country pick), `globe-labels.js` (non-overlapping labels), `globe-layout.js` (portrait and landscape). Presentation: `globe-render.js` (canvas), `globe-fx.js` (particle pool), `globe-audio.js`, `globe-names.js` (flags and ISO codes), `globe-intl.js` (localised names through `Intl.DisplayNames` with English fallback), `globe-meta.js` (continent and capital), `globe-passport.js`.
+`src/toys/GlobeToy.js` is the class. `globe-play.js` is the play layer (Surprise me, passport, hints, keyboard), `globe-ui.js` the DOM and `globe-style.js` the scoped CSS. `globe-data.js` decodes the Natural Earth 1:110m outlines lazily and memoises them. Pure maths and logic: `globe-math.js` (spherical projection), `globe-anim.js` (easing, fly-to, zoom clamps), `globe-input.js` (drag, pinch, tap, double-tap), `globe-pick.js` (tap to country, with snapping for small islands), `globe-surprise.js` (weighted country pick), `globe-labels.js` (non-overlapping labels), `globe-layout.js` (portrait and landscape). Presentation: `globe-render.js` (canvas), `globe-fx.js` (particle pool), `globe-audio.js`, `globe-names.js` (flags and ISO codes), `globe-intl.js` (localised names through `Intl.DisplayNames` with English fallback), `globe-meta.js` (continent and capital), `globe-passport.js`.
 
-Globe storage: `toddletoy_globe_passport_v1` (visited countries) and `toddletoy_globe_learned_v1`, both through `safeStorage`.
+Globe storage: only `toddletoy_globe_learned_v1` (the gesture hint was understood), through `safeStorage`. The passport is kept in memory and starts blank on every visit. (Versions before 2.12.0 saved it as `toddletoy_globe_passport_v1`; that key is no longer read.)
 
 ## PWA and service worker
 

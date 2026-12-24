@@ -73,8 +73,8 @@ export function makeSound(event, opts = {}) {
         case 'pop': // cute descending pop
             return build(event, ctx, 0.45, [sweep('sine', [[0, f * 1.6], [1, f * 0.55]], 1, 0.003, 0.14),
                 noise('highpass', [[0, 2000], [1, 2000]], 0.7, 0.25, 0.002, 0.02)]);
-        case 'combine': { // a little rising pentatonic run; a new discovery (strength 1) climbs higher
-            const steps = ctx.strength >= 1 ? [0, 2, 4, 5, 7] : [0, 2, 4];
+        case 'combine': { // a little rising pentatonic run
+            const steps = [0, 2, 4];
             return build(event, ctx, 0.5, steps.flatMap((step, i) =>
                 noteParts(ctx.kind, noteFreq(ctx.noteIndex + step), { decayScale: 0.7 })
                     .map(p => ({ ...p, delay: i * 0.075 }))));

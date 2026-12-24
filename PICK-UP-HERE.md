@@ -1,13 +1,14 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
-## 🟢 CURRENT STATUS (v2.11.1, branch `cc-friday/inspiring-johnson-j8qncw`, 2026-12-24)
+## 🟢 CURRENT STATUS (v2.12.0, branch `cc-friday/inspiring-johnson-j8qncw`, 2026-12-24)
 
-- **Goal (Marvin):** ToddleToy should be fun for longer than toddling. Sandbox plan Stages 0-4 are done; Stage 5a (combining and the discovery book, [docs/COMBINING.md](docs/COMBINING.md)) is built on this branch, not merged to `main`.
-- **Checks at v2.11.1:** 1,774 unit tests pass, lint and build clean, Playwright on desktop Chromium and emulated Pixel 5 passes. Not run: real devices, Firefox, WebKit, audible speech.
-- **Waiting on Marvin:** play test, ideally with a 5-8 year old; whether large numbers should be off by default for new users; merge to `main`.
-- **Next:** Stage 5b (tap a number to see it other ways), 5c attract mode, 5d more emoji. Numeral Lab and shareable puzzles only if the play test goes well.
-- **Known:** the 42 new emoji names need native-speaker checks (Klingon and Lojban most). `npm test` runs its own `vite build`, so do not build at the same time.
+- **What ToddleToy is (Marvin, 2026-12-24):** a toy, not a game. It should not pull children back to a screen; getting bored after ten minutes is fine. One toy for all ages, no tiers. It may be fun past toddling because of what the things *do*, not because of goals.
+- **Done on this branch, not merged to `main`:** combining (Stage 5a, [docs/COMBINING.md](docs/COMBINING.md)). v2.12.0 turned the discovery book into a scrapbook with no totals or blanks, gave the Globe passport the same treatment (no count, not saved), and removed "Find it" from the Globe and Solar System.
+- **Checks at v2.12.0:** 1,719 unit tests, lint and build pass; Playwright on desktop Chromium and emulated Pixel 5 passes (456, plus the 24 speed and cleanup tests run alone). Not run: real devices, Firefox, WebKit, audible speech.
+- **Waiting on Marvin:** play test, ideally with a 5-8 year old; large numbers off by default for new users?; drop the game-mode plans (CLAUDE-TODO Phases 21-24) and attract mode (Stage 5c), which clash with the point above?; merge to `main`.
+- **Next:** Stage 5b (tap a number to see it other ways), 5d more emoji. Do not build Phases 21-24 or 5c before Marvin answers.
+- **Known:** the 42 new emoji names need native-speaker checks (Klingon and Lojban most). On a tablet in landscape the Globe card is narrow enough to split a name like "Canada" (older than this branch). `npm test` runs its own `vite build`, so do not build at the same time.
 
 ## 🕰️ STATUS AT v2.0.1 (branch `claude/optimistic-brown-xmf2t5`)
 
@@ -16,8 +17,8 @@ The November 2026 rehabilitation pass is complete and pushed. Nothing is in flig
 **What the app is now**
 - **Toy selector** (`/`) → **Toddler Sandbox** (`/config` → `/toy`), **Solar System** (`/orrery`), **World Globe** (`/globe`).
 - **Sandbox**: reliable spawning (tap, any key, gamepad), objects kept on screen, measured numeral stacking, procedural Cistercian numerals, grid mode that fits the real canvas, silent fallback without speech, hold-for-2-seconds parent exit, browser Back locked without disturbing play, state restored on reload.
-- **Solar System** (`src/toys/OrreryToy.js` + `orrery-*.js`): procedural planets, time scrub and speed steps, planet strip, info cards, true-size comparison, Find it game.
-- **World Globe** (`src/toys/GlobeToy.js` + `globe-*.js`): Natural Earth globe, tap-to-fly, info card in the enabled languages, zoom, Surprise me, Find it game, passport.
+- **Solar System** (`src/toys/OrreryToy.js` + `orrery-*.js`): procedural planets, time scrub and speed steps, planet strip, info cards, true-size comparison.
+- **World Globe** (`src/toys/GlobeToy.js` + `globe-*.js`): Natural Earth globe, tap-to-fly, info card in the enabled languages, zoom, Surprise me, passport.
 - **Repo**: MIT `LICENSE`, `THIRD-PARTY-NOTICES.md`, PWA icons/manifest, CI (`.github/workflows/ci.yml`), README with real screenshots, `CONTRIBUTING.md`, `docs/README.md` (architecture).
 
 **Verification at v2.0.1**

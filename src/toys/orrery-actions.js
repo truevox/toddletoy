@@ -1,23 +1,15 @@
 /**
  * Behaviour of the orrery toy: selection, camera follow, speed controls,
- * compare view, Find-it game, hints and keyboard. Functions take the toy `t`.
+ * compare view, hints and keyboard. Functions take the toy `t`.
  */
-import { BODIES, FRIENDLY, SCALE_NOTE, COMPARE_NOTE, EARTH_INDEX, sentenceName, spokenName, FIND_PROMPT, FOUND_PROMPT, THATS_PROMPT, factsFor } from './orrery-data.js';
+import { BODIES, FRIENDLY, SCALE_NOTE, COMPARE_NOTE, EARTH_INDEX, spokenName, factsFor } from './orrery-data.js';
 import { followZoom, goHome, zoomAbout, scaleOf, MAX_ZOOM } from './orrery-camera.js';
-import { fillCard, setExpanded, setSelected, setSpeedUi, announce, drawPortraitInto } from './orrery-ui.js';
+import { fillCard, setExpanded, setSelected, setSpeedUi, announce } from './orrery-ui.js';
 import { speakLocal, pickLanguage } from './orrery-audio.js';
 import { burst } from './orrery-sky.js';
-import { createGame, startGame, stopGame, tapBody, nextRound, hintLevel } from './orrery-game.js';
 import { compareLayout, fitCompareScale, pickCompare, clampScroll } from './orrery-compare.js';
 
 const SPEED_NAMES = ['Very slow', 'Normal speed', 'Fast', 'Very fast'];
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-
-function later(t, ms, fn) {
-  const id = setTimeout(() => { t.timers.delete(id); if (t._visible) fn(); }, ms);
-  t.timers.add(id);
-}
-
 function say(t, text, lang, pitch) { speakLocal(t.configManager, text, { lang, pitch }); }
 
 function sayBody(t, i) {
@@ -34,7 +26,6 @@ function bodyPlace(i) {
 function refreshLayout(t) { t._relayout(false); }
 
 export function select(t, i) {
-  if (t.game.active) return gameTap(t, i);
   t.sel = i; t.S.sel = i; t.hinted.tapped = true;
   if (t.mode === 'orbit') {
     const c = t.cam;
@@ -97,7 +88,7 @@ function toggleMore(t) {
 
 // ── Compare view ────────────────────────────────────────────────────────────
 function setDisabled(t, on) {
-  [t.ui.slow, t.ui.play, t.ui.fast, t.ui.find].forEach(b => { b.disabled = on; });
+  [t.ui.slow, t.ui.play, t.ui.fast].forEach(b => { b.disabled = on; });
 }
 
 export function compareSetup(t, reset) {
@@ -131,7 +122,6 @@ function scrollIntoView(t, i) {
 
 function toggleCompare(t) {
   const entering = t.mode !== 'compare';
-  if (t.game.active) stopFind(t);
   t.sel = -1; t.S.sel = -1; t.ui.card.hidden = true; setSelected(t.ui, -1);
   goHome(t.cam);
   t.mode = entering ? 'compare' : 'orbit';
@@ -147,69 +137,10 @@ function toggleCompare(t) {
   } else announce(t.ui, 'Back to the orbits');
 }
 
-// ── Find it! ────────────────────────────────────────────────────────────────
-function ask(t) {
-  const g = t.game, lang = pickLanguage(t.configManager);
-  const n = spokenName(g.target, lang);
-  t.ui.gameName.textContent = `Find ${sentenceName(g.target)}!`;
-  t.ui.game.classList.remove('orr-cheer');
-  drawPortraitInto(t.ui.gamePortrait, g.target, 56);
-  t.ui.gameStars.textContent = '⭐'.repeat(Math.min(g.found, 9));
-  say(t, FIND_PROMPT[lang](n), lang);
-  announce(t.ui, `Find ${sentenceName(g.target)}`);
-}
-
-function toggleFind(t) {
-  if (t.game.active) return stopFind(t);
-  if (t.mode === 'compare') toggleCompare(t);
-  t.sel = -1; t.S.sel = -1; t.ui.card.hidden = true; setSelected(t.ui, -1);
-  goHome(t.cam);
-  t.expanded = false;
-  startGame(t.game, now());
-  t.ui.game.hidden = false;
-  t.ui.find.setAttribute('aria-pressed', 'true');
-  refreshLayout(t);
-  ask(t);
-}
-
-export function stopFind(t) {
-  stopGame(t.game);
-  t.ui.game.hidden = true;
-  t.ui.find.setAttribute('aria-pressed', 'false');
-  t.S.hintOrbit = -1; t.S.pulse = -1;
-  refreshLayout(t);
-}
-
-export function gameTap(t, body) {
-  const g = t.game, r = tapBody(g, body), lang = pickLanguage(t.configManager);
-  if (r.type === 'wrong') {
-    t.chimes.chime(body);
-    say(t, THATS_PROMPT[lang](spokenName(body, lang)), lang);
-  } else if (r.type === 'correct') {
-    t.S.hintOrbit = -1; t.S.pulse = -1;
-    t.chimes.arpeggio();
-    t._computePositions();
-    if (!t.reduced) burst(t.S.particles, t.S.px[body], t.S.py[body], 30);
-    t.ui.game.classList.add('orr-cheer');
-    t.ui.gameName.textContent = `You found ${sentenceName(body)}!`;
-    t.ui.gameStars.textContent = '⭐'.repeat(Math.min(g.found, 9));
-    say(t, FOUND_PROMPT[lang](spokenName(body, lang)), lang);
-    announce(t.ui, `You found ${sentenceName(body)}!`);
-    later(t, 2600, () => { if (g.active) { nextRound(g, now()); ask(t); } });
-  }
-}
-
-// ── Hints (ghost finger, pulses, game hints) ────────────────────────────────
+// ── Hints (ghost finger, pulse) ────────────────────────────────
 export function hintsFrame(t) {
-  const S = t.S, g = t.game, w = t._wall;
+  const S = t.S, w = t._wall;
   S.ghost.on = false;
-  if (g.active) {
-    const lvl = hintLevel(g, now());
-    S.hintOrbit = lvl >= 1 ? g.target : -1;
-    S.pulse = lvl >= (g.target === 0 ? 1 : 2) ? g.target : -1;
-    return;
-  }
-  S.hintOrbit = -1;
   S.pulse = !t.hinted.tapped && t.mode === 'orbit' ? EARTH_INDEX : -1;
   if (t.hinted.dragged || t.mode !== 'orbit' || t.sel >= 0 || t.reduced || w < 1.2 || t.time.dragging) return;
   const cyc = (w - 1.2) % 7.5, DUR = 2.4;
@@ -225,12 +156,11 @@ export function resetState(t) {
   const c = t.cam;
   goHome(c); c.fx = 0; c.fy = 0; c.z = 1;
   t.sel = -1; t.S.sel = -1; t.mode = 'orbit'; t.expanded = false;
-  stopGame(t.game); t.game = t.game || createGame();
   const u = t.ui;
-  u.card.hidden = true; u.game.hidden = true; hideNote(t);
-  u.find.setAttribute('aria-pressed', 'false'); u.compare.setAttribute('aria-pressed', 'false');
+  u.card.hidden = true; hideNote(t);
+  u.compare.setAttribute('aria-pressed', 'false');
   setDisabled(t, false); setSelected(u, -1);
-  t.S.hintOrbit = -1; t.S.pulse = -1; t.S.ghost.on = false;
+  t.S.pulse = -1; t.S.ghost.on = false;
 }
 
 export function tapAt(t, x, y) {
@@ -243,11 +173,11 @@ export function tapAt(t, x, y) {
   }
   const hit = t._pickAt(x, y);
   if (hit >= 0) { select(t, hit); return; }
-  if (!t.game.active && (t.sel >= 0 || t.cam.follow >= 0)) deselect(t, true);
+  if (t.sel >= 0 || t.cam.follow >= 0) deselect(t, true);
 }
 
 export function doubleTap(t, x, y) {
-  if (t.mode !== 'orbit' || t.game.active || t._pickAt(x, y) >= 0) return;
+  if (t.mode !== 'orbit' || t._pickAt(x, y) >= 0) return;
   if (t.cam.tz >= 3.2) { goHome(t.cam); return; }
   t.cam.follow = -1;
   zoomAbout(t.view, t.cam, x, y, 2.2, MAX_ZOOM);
@@ -261,15 +191,13 @@ export function onKey(t, e) {
   const f = t.free, cx = f.x + f.w / 2, cy = f.y + f.h / 2;
   if (k === 'ArrowRight' || k === 'ArrowLeft') {
     const dir = k === 'ArrowRight' ? 1 : -1;
-    const cur = t.game.active ? Number(document.activeElement?.dataset?.i ?? -1) : t.sel;
-    const i = cur < 0 ? (dir > 0 ? 0 : 8) : Math.min(8, Math.max(0, cur + dir));
-    if (t.game.active) t.ui.stripBtns[i].focus(); else { select(t, i); t.ui.stripBtns[i].focus(); }
+    const i = t.sel < 0 ? (dir > 0 ? 0 : 8) : Math.min(8, Math.max(0, t.sel + dir));
+    select(t, i); t.ui.stripBtns[i].focus();
   } else if (k === ' ') togglePause(t);
   else if (k === '+' || k === '=') t._zoomBy(1.25, cx, cy);
   else if (k === '-' || k === '_') t._zoomBy(0.8, cx, cy);
   else if (k === 'Escape') {
-    if (t.game.active) stopFind(t);
-    else if (t.mode === 'compare') toggleCompare(t);
+    if (t.mode === 'compare') toggleCompare(t);
     else if (t.sel >= 0 || t.cam.tz > 1.05) home(t);
     else return;
   } else return;
@@ -284,11 +212,9 @@ export function handlers(t) {
     onSlower: () => speed(t, -1),
     onPlay: () => togglePause(t),
     onFaster: () => speed(t, +1),
-    onFind: () => toggleFind(t),
     onCompare: () => toggleCompare(t),
     onSelect: i => select(t, i),
     onMore: () => toggleMore(t),
-    onRepeat: () => { if (t.game.active) ask(t); },
   };
 }
 

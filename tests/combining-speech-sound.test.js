@@ -42,15 +42,15 @@ describe('combining speech', () => {
 describe('the combine sound', () => {
     const pitches = (spec) => spec.parts.map(p => p.freq).filter(Boolean);
 
-    test('rises through the scale, and climbs higher for a new discovery', () => {
+    test('rises through the scale, the same way every time', () => {
         expect(EVENTS).toContain('combine');
         const usual = makeSound('combine', { noteIndex: 3, strength: 0.5 });
-        const fresh = makeSound('combine', { noteIndex: 3, strength: 1 });
+        const strong = makeSound('combine', { noteIndex: 3, strength: 1 });
         const later = usual.parts.filter(p => p.delay > 0);
         expect(later.length).toBeGreaterThan(0);
         expect(Math.min(...later.map(p => p.freq))).toBeGreaterThan(Math.min(...pitches(usual)));
-        expect(Math.max(...pitches(fresh))).toBeGreaterThan(Math.max(...pitches(usual)));
-        expect(fresh.dur).toBeLessThan(1.5);
+        expect(pitches(strong)).toEqual(pitches(usual));
+        expect(usual.dur).toBeLessThan(1.5);
     });
 });
 

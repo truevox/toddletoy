@@ -103,8 +103,8 @@ export class AudioManager {
         return true;
     }
 
-    /** Two things became one; a first-time discovery gets the longer flourish. */
-    playCombine(obj, isNew = false) { return this.fire('combine', obj, undefined, undefined, isNew ? 1 : 0.5); }
+    /** Two things became one. */
+    playCombine(obj) { return this.fire('combine', obj); }
 
     playBounce(obj, strength = 1) { return this.fire('bounce', obj, undefined, undefined, strength); }
 

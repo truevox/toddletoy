@@ -17,7 +17,7 @@ function orbitLines(ctx, S) {
   ctx.strokeStyle = 'rgba(170,190,255,.16)';
   ctx.beginPath();
   for (let i = 1; i <= PLANET_COUNT; i++) {
-    if (i === S.sel || i === S.hintOrbit) continue;
+    if (i === S.sel) continue;
     ctx.moveTo(cx + BODIES[i].orbitR * s, cy);
     ctx.arc(cx, cy, BODIES[i].orbitR * s, 0, TAU);
   }
@@ -27,10 +27,6 @@ function orbitLines(ctx, S) {
     ctx.beginPath(); ctx.arc(cx, cy, BODIES[i].orbitR * s, 0, TAU); ctx.stroke();
   };
   if (S.sel > 0) { hot(S.sel, 0.28, 7); hot(S.sel, 0.85, 2.2); }
-  if (S.hintOrbit > 0) {
-    const k = S.reduced ? 1 : 0.6 + 0.4 * Math.sin(S.wall * 5);
-    hot(S.hintOrbit, 0.3 * k, 9); hot(S.hintOrbit, 0.95 * k, 2.6);
-  }
 }
 
 function pulseRing(ctx, x, y, r, wall, reduced, color = 'rgba(255,255,255,') {

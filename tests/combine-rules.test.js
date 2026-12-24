@@ -34,7 +34,7 @@ describe('colour mixing', () => {
     ])('%s + %s = %s, either way round', (a, b, result) => {
         for (const [x, y] of [[a, b], [b, a]]) {
             const got = findCombination(shape('Circle', x), shape('Star', y), ctx);
-            expect(got).toMatchObject({ kind: 'colour', type: 'shape', keepTarget: false, discovery: { page: 'colours', key: result } });
+            expect(got).toMatchObject({ kind: 'colour', type: 'shape', keepTarget: false });
             expect(got.item.value).toBe('Star');
             expect(got.item.color).toEqual(colour(result));
             expect(got.say.map(s => s.value)).toEqual([x, y]);
@@ -51,7 +51,7 @@ describe('colour mixing', () => {
 describe('sums', () => {
     test('2 + 3 counts to five in the target colour', () => {
         const got = findCombination(number(2, 'Red'), number(3, 'Blue'), ctx);
-        expect(got).toMatchObject({ kind: 'sum', type: 'number', discovery: { page: 'numbers', key: '5' } });
+        expect(got).toMatchObject({ kind: 'sum', type: 'number' });
         expect(got.item).toMatchObject({ value: 5, en: 'Five', es: 'Cinco', type: 'number' });
         expect(got.item.color.value).toBe('Blue');
         expect(got.say.map(s => s.en)).toEqual(['One', 'Two', 'Three', 'Four', 'Five']);
@@ -59,17 +59,15 @@ describe('sums', () => {
     });
 
     test('zero, and sums over ten say the addends', () => {
-        expect(findCombination(number(0), number(0), ctx)).toMatchObject({ say: [], discovery: null });
+        expect(findCombination(number(0), number(0), ctx)).toMatchObject({ say: [] });
         const got = findCombination(number(9), number(8), ctx);
         expect(got.say.map(s => s.value)).toEqual([9, 8]);
-        expect(got.discovery).toEqual({ page: 'numbers', key: '17' });
     });
 
     test('beyond twenty is localised; beyond 9999 is nothing', () => {
         const big = findCombination({ value: 1200, type: 'number' }, number(20), ctx);
         expect(big.item).toMatchObject({ value: 1220, type: 'number', en: '1,220' });
         expect(big.item.es).toBeDefined();
-        expect(big.discovery).toBeNull();
         expect(findCombination({ value: 9999, type: 'number' }, number(1), ctx)).toBeNull();
         expect(findCombination({ value: 9998, type: 'number' }, number(1), ctx).item.value).toBe(9999);
     });
@@ -83,7 +81,7 @@ describe('spelling', () => {
 
     test('a chunk keeps the target case and colour', () => {
         const got = findCombination(letter('a', 'Red'), letter('C', 'Blue'), ctx);
-        expect(got).toMatchObject({ kind: 'letters', type: 'letter', say: [], discovery: null, keepTarget: false });
+        expect(got).toMatchObject({ kind: 'letters', type: 'letter', say: [], keepTarget: false });
         expect(got.item).toEqual({ value: 'CA', type: 'letter', case: 'upper', chunk: true, color: colour('Blue') });
         expect(findCombination(letter('A'), letter('c'), ctx).item.value).toBe('ca');
     });
@@ -95,7 +93,7 @@ describe('spelling', () => {
 
     test('completing a word makes the thing', () => {
         const got = findCombination(letter('T'), chunk('CA'), ctx);
-        expect(got).toMatchObject({ kind: 'word', type: 'emoji', discovery: { page: 'words', key: '🐱' } });
+        expect(got).toMatchObject({ kind: 'word', type: 'emoji' });
         expect(got.item).toMatchObject({ emoji: '🐱', type: 'emoji' });
         expect(got.say.map(s => s.value)).toEqual(['C', 'A', 'T']);
         expect(got.say.every(s => s.type === 'letter' && !s.color)).toBe(true);
@@ -110,12 +108,12 @@ describe('spelling', () => {
     test('match: a letter cheers the emoji that starts with it, either way round', () => {
         for (const [a, b] of [[letter('B'), emoji('🐻')], [emoji('🐻'), letter('b')]]) {
             const got = findCombination(a, b, ctx);
-            expect(got).toMatchObject({ kind: 'match', type: 'emoji', keepTarget: true, discovery: { page: 'letters', key: 'B' } });
+            expect(got).toMatchObject({ kind: 'match', type: 'emoji', keepTarget: true });
             expect(got.item.emoji).toBe('🐻');
             expect(got.say).toHaveLength(1);
             expect(got.say[0].color).toBeUndefined();
         }
-        expect(findCombination(letter('O'), emoji('🐻'), ctx).discovery.key).toBe('O');
+        expect(findCombination(letter('O'), emoji('🐻'), ctx).kind).toBe('match');
         expect(findCombination(letter('Z'), emoji('🐻'), ctx)).toBeNull();
         expect(findCombination(chunk('BE'), emoji('🐻'), ctx)).toBeNull();
     });
@@ -155,7 +153,7 @@ describe('recipes and misfits', () => {
     test('a pair makes a surprise, either way round', () => {
         for (const [a, b] of [['🐔', '🥚'], ['🥚', '🐔']]) {
             const got = findCombination(emoji(a), emoji(b), ctx);
-            expect(got).toMatchObject({ kind: 'recipe', type: 'emoji', keepTarget: false, discovery: { page: 'surprises', key: '🐤' } });
+            expect(got).toMatchObject({ kind: 'recipe', type: 'emoji', keepTarget: false });
             expect(got.say.map(s => s.emoji)).toEqual([a, b]);
         }
     });

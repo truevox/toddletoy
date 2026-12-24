@@ -59,13 +59,6 @@ export class GlobeAudio {
 
   /** Soft pop for selecting a country. */
   pop() { return this._play([[520, 880, 0, 0.12, 0.6]]); }
-  /** Slightly sweeter pop for a brand-new country. */
-  popNew() { return this._play([[520, 880, 0, 0.12, 0.6], [880, 1320, 0.1, 0.18, 0.5]]); }
-  /** Cheerful ascending arpeggio (C major) for finding the answer. */
-  cheer() {
-    return this._play([[523, 523, 0, 0.18, 0.55, 'triangle'], [659, 659, 0.12, 0.18, 0.55, 'triangle'],
-      [784, 784, 0.24, 0.18, 0.55, 'triangle'], [1047, 1047, 0.36, 0.36, 0.6, 'triangle']]);
-  }
   /** Gentle whoosh-y blip for Surprise me. */
   whoosh() { return this._play([[300, 900, 0, 0.35, 0.35, 'sine']]); }
 

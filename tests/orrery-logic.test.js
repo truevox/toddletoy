@@ -10,9 +10,6 @@ import {
   bodyRadiusPx, MIN_ZOOM, MAX_ZOOM, MAX_FOLLOW_ZOOM,
 } from '../src/toys/orrery-camera.js';
 import { layoutMode, stripRows, freeRect } from '../src/toys/orrery-layout.js';
-import {
-  createGame, startGame, tapBody, nextRound, hintLevel, stopGame, FIND_ORDER,
-} from '../src/toys/orrery-game.js';
 import { compareLayout, pickCompare, clampScroll, MIN_HIT } from '../src/toys/orrery-compare.js';
 import { GestureTracker } from '../src/toys/orrery-gesture.js';
 import { chimeFrequency, audioLevel, pickLanguage, speakLocal } from '../src/toys/orrery-audio.js';
@@ -227,55 +224,6 @@ describe('layout and strip', () => {
     const l = freeRect('landscape', 851, 393, { sideW: 289, stripH: 70 });
     expect(l.w).toBe(851 - 289);
     expect(l.h).toBe(393 - 70);
-  });
-});
-
-describe('Find it! game', () => {
-  test('starts with Sun, Saturn, Earth, Jupiter and covers every body', () => {
-    expect(FIND_ORDER.slice(0, 4)).toEqual([0, 6, 3, 5]);
-    expect([...FIND_ORDER].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-  });
-
-  test('progression: correct -> celebrating -> next, looping forever', () => {
-    const g = createGame();
-    startGame(g, 0);
-    expect(g.target).toBe(0);
-    expect(tapBody(g, 0).type).toBe('correct');
-    expect(g.phase).toBe('celebrating');
-    expect(tapBody(g, 6).type).toBe('ignore');
-    expect(nextRound(g, 100)).toBe(6);
-    expect(g.phase).toBe('asking');
-    for (let i = 0; i < FIND_ORDER.length; i++) nextRound(g, 0);
-    expect(g.target).toBe(6);
-  });
-
-  test('wrong taps are never punished: they only count and the game keeps waiting', () => {
-    const g = createGame();
-    startGame(g, 0);
-    const r = tapBody(g, 3);
-    expect(r).toEqual({ type: 'wrong', body: 3 });
-    expect(g.phase).toBe('asking');
-    expect(g.active).toBe(true);
-    expect(g.found).toBe(0);
-    expect(tapBody(g, -1).type).toBe('ignore'); // empty space is not a miss
-    expect(g.misses).toBe(1);
-    expect(tapBody(g, 0).type).toBe('correct');
-  });
-
-  test('hint escalation: after two misses or ~10s the orbit glows, then the planet pulses', () => {
-    const g = createGame();
-    startGame(g, 1000);
-    expect(hintLevel(g, 1000)).toBe(0);
-    expect(hintLevel(g, 10999)).toBe(0);
-    expect(hintLevel(g, 11000)).toBe(1);
-    expect(hintLevel(g, 17000)).toBe(2);
-    nextRound(g, 20000);
-    expect(hintLevel(g, 20000)).toBe(0);
-    tapBody(g, 1); expect(hintLevel(g, 20001)).toBe(0);
-    tapBody(g, 2); expect(hintLevel(g, 20002)).toBe(1);
-    tapBody(g, 4); expect(hintLevel(g, 20003)).toBe(2);
-    stopGame(g);
-    expect(hintLevel(g, 99999)).toBe(0);
   });
 });
 

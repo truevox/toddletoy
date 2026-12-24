@@ -86,7 +86,7 @@ before merging. Order is by impact per unit of risk.
 Widened 2026-12-24 at the owner's request: the toy should stay fun past the toddler years. Full design in
 [COMBINING.md](COMBINING.md).
 - **5a Combining (first).** Drag one thing onto another: colours mix, numbers add, letters spell, a letter finds
-  its animal, a few emoji pairs surprise. A discovery book remembers what the child has found. This replaces the
+  its animal, a few emoji pairs surprise. A scrapbook shows what the child made this visit (no totals, nothing to complete). This replaces the
   earlier "little surprises" (same things touching, a letter dropped on a matching emoji).
 - **5b Calm numbers.** Tapping a number again cycles through the other ways of showing it (counting objects,
   hearts, Kaktovik, Cistercian), one at a time, counted aloud. Existing settings are respected.

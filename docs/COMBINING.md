@@ -25,11 +25,17 @@ Drag one thing onto another and let go. If they fit, they become something new.
 4. **Helpful luck.** While a chunk is on screen, new taps favour letters that would extend it.
 5. **What a child made lasts longer** than what a tap made (auto-cleanup and screen capacity).
 6. **No age setting.** One parent switch (Advanced: "Let things combine", on by default). Not in grid mode.
+7. **The same reaction every time.** The first purple and the fiftieth get the same burst and sound.
 
-## Discovery book
-A small book button appears under the exit button after the first discovery, and opens a full-screen book:
-Colours, Numbers (made 1-20), Words, Letters, Surprises. Found things are bright and speak when tapped;
-the rest are dim outlines. Stored on the device only. It closes by itself if left alone.
+## Scrapbook
+A small book button appears under the exit button once something has been made, and opens one full-screen page:
+each card shows the parts and what they became (C + A + T → 🐱), newest first, and says its name when tapped.
+It closes by itself if left alone.
+
+It replaced a "discovery book" (v2.11) that counted finds against a total and drew blanks for what was missing.
+Marvin's test (2026-12-24): ToddleToy is a toy, not a game, and a child should be free to get bored of it.
+So the scrapbook has **no totals, blanks, categories, "new" marks or saving**. It starts empty each time the
+sandbox is opened, and the code has no list of what could be made. Please keep it that way.
 
 ## Contract between modules
 All rule code is pure (no Phaser, no DOM) in `src/game/combine/`.
@@ -46,17 +52,15 @@ findCombination(dragged, target, ctx, side = 'right') // -> Combination | null
 //     type: 'shape'|'number'|'letter'|'emoji',   // obj.type of the result
 //     item,                                      // fresh, spawn-ready itemData; inputs are never mutated
 //     keepTarget: boolean,                       // true only for 'match': the emoji stays, the letter goes
-//     say: Item[],                               // spoken before the result, first enabled language
-//     discovery: { page, key } | null }          // 'letters' chunks have none
+//     say: Item[] }                              // spoken before the result, first enabled language
 wantedLetters(chunks, ctx)                        // -> ['T','R',...] upper case letters that extend any chunk string
 
-// Discoveries.js : page is 'colours'|'numbers'|'words'|'letters'|'surprises', key is a string
-class Discoveries { constructor(storage); has(page,key); add(page,key) /* {isNew,count} */; list(page); get count; clear() }
-buildCatalogue(ctx) // -> [{ page, entries: [{ key, item, hint? }] }]  every discoverable thing, in book order
+// scrapbook/Scrapbook.js : in memory only
+class Scrapbook { add({ from, item }); list() /* newest first */; get isEmpty; clear() }
 ```
 
 - A letter chunk is `{ value:'CA', type:'letter', case, color, chunk:true }`. Its caption and speech are the
   chunk alone, with no colour word.
-- `scene.combine` is the `CombineController`; `scene.discoveries` is the `Discoveries` store.
-- After every combination with a discovery the scene emits
-  `scene.events.emit('discovery', { page, key, isNew, item })`. The book listens; nothing else couples them.
+- `scene.combine` is the `CombineController`; `scene.scrapbook` is the book and its button.
+- After every combination except a half-spelled chunk the scene emits
+  `scene.events.emit('combined', { from: Item[], item })`. The scrapbook listens; nothing else couples them.

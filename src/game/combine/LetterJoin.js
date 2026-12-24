@@ -23,14 +23,13 @@ export function joinLetters(dragged, target, ctx, side) {
             type: 'emoji',
             item: emojiItem(entry),
             keepTarget: false,
-            say: [...joined].map(ch => letterItem(ch, letterCase)),
-            discovery: { page: 'words', key: entry.emoji }
+            say: [...joined].map(ch => letterItem(ch, letterCase))
         };
     }
 
     const item = { ...letterItem(joined, letterCase), chunk: true };
     if (target.color) item.color = copy(target.color);
-    return { kind: 'letters', type: 'letter', item, keepTarget: false, say: [], discovery: null };
+    return { kind: 'letters', type: 'letter', item, keepTarget: false, say: [] };
 }
 
 /** A single letter meeting an emoji whose name starts with it. Either may be dragged. */
@@ -44,8 +43,7 @@ export function matchLetter(letter, emoji, ctx) {
         type: 'emoji',
         item: emojiItem(emoji),
         keepTarget: true,
-        say: [plain(letter)],
-        discovery: { page: 'letters', key: initial }
+        say: [plain(letter)]
     };
 }
 

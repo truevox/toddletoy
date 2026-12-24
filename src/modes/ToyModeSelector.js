@@ -82,7 +82,7 @@ export class ToyModeSelector {
               desc: 'Spin time around the Sun, fly to each planet and find out what makes it special!',
               borderColor: '#FF9800', bgColor: '#4a2d00' },
             { mode: 'globe',   emoji: '🌍', title: 'World Globe',
-              desc: 'Spin and zoom the Earth, tap any country to hear its name, and collect flags in your passport!',
+              desc: 'Spin and zoom the Earth, and tap any country to hear its name!',
               borderColor: '#2196F3', bgColor: '#0a2444' },
         ];
 

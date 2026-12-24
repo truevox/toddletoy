@@ -28,10 +28,8 @@ import { viewSize, sizes, renderKey, syncCamera, installTextResolution } from '.
 import { rebuildObjectsForResize } from './game/systems/ResizeRebuild.js'
 import { Backdrop } from './game/systems/Backdrop.js'
 import { SoftPhysics } from './game/systems/SoftPhysics.js'
-import { installDiscoveryBook } from './game/discovery/installDiscoveryBook.js'
+import { installScrapbook } from './game/scrapbook/installScrapbook.js'
 import { CombineController } from './game/combine/CombineController.js'
-import { Discoveries } from './game/combine/Discoveries.js'
-import { safeStorage } from './utils/safeStorage.js'
 
 class GameScene extends Phaser.Scene {
     constructor() {
@@ -76,7 +74,6 @@ class GameScene extends Phaser.Scene {
         this.autoCleanupManager = new AutoCleanupManager(this);
         this.objectMotion = new ObjectMotion(this);
         this.softPhysics = new SoftPhysics(this); // separation, throw/bounce, screen capacity
-        this.discoveries = new Discoveries(safeStorage);
         this.combine = new CombineController(this); // drag one thing onto another
 
         this.backdrop = new Backdrop(this).create(); // soft living background, depth far below everything
@@ -146,7 +143,7 @@ class GameScene extends Phaser.Scene {
 
         // Initialize Grid Mode if enabled in configuration
         this.initializeGridMode();
-        installDiscoveryBook(this); // book button, under the exit button
+        installScrapbook(this); // book button, under the exit button
     }
 
     /**
@@ -430,7 +427,7 @@ class GameScene extends Phaser.Scene {
 
     destroy() {
         // Clean up all managers
-        this.discoveryBook?.destroy();
+        this.scrapbook?.destroy();
         if (this.audioManager) this.audioManager.destroy();
         if (this.particleManager) this.particleManager.destroy();
         if (this.renderManager) this.renderManager.destroy();

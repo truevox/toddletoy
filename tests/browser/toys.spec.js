@@ -129,7 +129,7 @@ test.describe('Solar System play features', () => {
     });
 
     test('pause, slower and faster are real buttons with touch-sized targets', async ({ page }) => {
-        for (const label of ['Slower', 'Pause', 'Faster', 'Find it game', 'Compare planet sizes', 'Back to the toy menu']) {
+        for (const label of ['Slower', 'Pause', 'Faster', 'Compare planet sizes', 'Back to the toy menu']) {
             const box = await page.locator(`#orrery-toy button[aria-label="${label}"]`).boundingBox();
             expect(box, label).toBeTruthy();
             expect(Math.min(box.width, box.height), label).toBeGreaterThanOrEqual(44);
@@ -146,13 +146,6 @@ test.describe('Solar System play features', () => {
         expect(c.all()).toEqual([]);
     });
 
-    test('Find it asks for the Sun first and celebrates the right answer', async ({ page }) => {
-        await page.locator('#orrery-toy button[aria-label="Find it game"]').click();
-        const live = page.locator('#orrery-toy [aria-live]');
-        await expect(live).toContainText(/Sun/);
-        await page.locator('#orrery-toy button[aria-label="Sun"]').click();
-        await expect(live).toContainText(/found/i);
-    });
 });
 
 test.describe('World Globe play features', () => {
@@ -166,10 +159,18 @@ test.describe('World Globe play features', () => {
     test('tapping a country selects it, fills the card and stamps the passport', async ({ page }) => {
         const text = await tapUntilInfoPanel(page, '#globe-toy');
         expect(text).toBeTruthy();
-        await expect(page.locator('#globe-toy .gt-badge')).toHaveText('1');
-        // The passport survives a reload.
-        await page.reload();
-        await expect(page.locator('#globe-toy .gt-badge')).toHaveText('1');
+        const passport = page.locator('#globe-toy .gt-pass');
+        await page.locator('#globe-toy .gt-pass-btn').click();
+        await expect(passport.locator('.gt-flags span')).toHaveCount(1);
+        // A keepsake, not a collection: no numbers, and blank on the next visit
+        expect(await passport.innerText()).not.toMatch(/\d/);
+        await expect(page.locator('#globe-toy .gt-pass-btn')).toHaveText('🧳');
+        await page.locator('#globe-toy .gt-x').click();
+        await page.locator('#globe-toy .gt-back').click();
+        await page.locator(GLOBE_CARD).click();
+        await page.locator('#globe-toy .gt-pass-btn').click();
+        await expect(passport).toBeVisible();
+        await expect(passport.locator('.gt-flags span')).toHaveCount(0);
     });
 
     test('dragging turns the globe', async ({ page }) => {
@@ -191,11 +192,5 @@ test.describe('World Globe play features', () => {
         await expect.poll(zoom).toBeGreaterThan(z0);
         await page.locator('#globe-toy button[aria-label="Zoom out all the way"]').click();
         await expect.poll(zoom).toBeCloseTo(z0, 1);
-    });
-
-    test('Find it starts a round with a spoken-style prompt', async ({ page }) => {
-        await page.locator('#globe-toy .gt-find').click();
-        await expect(page.locator('#globe-toy')).toHaveAttribute('data-game', /.+/);
-        await expect(page.locator('#globe-toy [role="status"]')).toContainText(/find/i);
     });
 });

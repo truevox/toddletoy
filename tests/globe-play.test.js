@@ -6,9 +6,9 @@ import {
 } from '../src/toys/globe-anim.js';
 import { makeView } from '../src/toys/globe-math.js';
 import { layoutLabels, computeAnchors } from '../src/toys/globe-labels.js';
-import { FindGame, pickSurprise, levelFor, MIN_TAPPABLE_PX } from '../src/toys/globe-game.js';
+import { pickSurprise } from '../src/toys/globe-surprise.js';
 import { Passport } from '../src/toys/globe-passport.js';
-import { countryNameIn, localisedNames, findPrompt, speakableLanguages, enabledLanguages } from '../src/toys/globe-intl.js';
+import { countryNameIn, localisedNames, speakableLanguages, enabledLanguages } from '../src/toys/globe-intl.js';
 import { GestureTracker } from '../src/toys/globe-input.js';
 import { computeLayout } from '../src/toys/globe-layout.js';
 
@@ -120,56 +120,9 @@ describe('labels', () => {
   });
 });
 
-describe('find game', () => {
+describe('surprise me', () => {
   let rng; const seq = () => { let s = 7; rng = () => ((s = (s * 16807) % 2147483647) / 2147483647); };
   beforeEach(seq);
-  test('starts easy, and difficulty rises with successes', () => {
-    const g = new FindGame(countries, { rng });
-    const first = g.start(0, 300);
-    expect(first.capRadiusDeg).toBeGreaterThanOrEqual(14);
-    expect(levelFor(0)).toBe(0); expect(levelFor(5)).toBe(2); expect(levelFor(99)).toBe(4);
-    let t = 0;
-    for (let i = 0; i < 8; i++) { g.tap(g.target, t); g.nextRound(t += 1000, 300); }
-    expect(g.level).toBe(4);
-  });
-  test('correct tap, then no tap is accepted until the next round', () => {
-    const g = new FindGame(countries, { rng });
-    g.start(0, 300);
-    expect(g.tap(g.target, 10).type).toBe('correct');
-    expect(g.tap(g.target, 20).type).toBe('idle');
-  });
-  test('wrong taps never punish: no failure state, same target, hints escalate', () => {
-    const g = new FindGame(countries, { rng });
-    const target = g.start(0, 300);
-    const other = countries.find(c => c.idx !== target.idx);
-    expect(g.tap(other, 100)).toMatchObject({ type: 'wrong', hint: null });
-    expect(g.tap(null, 200)).toMatchObject({ type: 'ocean', hint: 'rotate' });
-    expect(g.target).toBe(target);
-    expect(g.active).toBe(true);
-    expect(g.tap(other, 300).hint).toBeNull();
-    expect(g.tap(other, 400).hint).toBe('pulse');
-    expect(g.pulse).toBe(true);
-    expect(g.tap(target, 500).type).toBe('correct');
-  });
-  test('time-based hints: rotate at ~10s, pulse at ~20s, each once', () => {
-    const g = new FindGame(countries, { rng });
-    g.start(0, 300);
-    expect(g.tick(5000)).toBeNull();
-    expect(g.tick(10100)).toBe('rotate');
-    expect(g.tick(10200)).toBeNull();
-    expect(g.tick(20500)).toBe('pulse');
-    expect(g.tick(30000)).toBeNull();
-  });
-  test('tiny targets get the pulse hint from the start; no repeats in a row', () => {
-    const g = new FindGame(countries, { rng });
-    g.start(0, 3);
-    expect(g.pulse).toBe(true);
-    const seen = [];
-    g.start(0, 300);
-    for (let i = 0; i < 6; i++) { seen.push(g.target.idx); g.tap(g.target, 1); g.nextRound(2, 300); }
-    expect(new Set(seen).size).toBe(6);
-    expect(MIN_TAPPABLE_PX).toBeGreaterThan(0);
-  });
   test('surprise never repeats and favours known countries', () => {
     let last = -1, known = 0;
     for (let i = 0; i < 300; i++) {
@@ -184,26 +137,26 @@ describe('find game', () => {
 });
 
 describe('passport', () => {
-  const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: k => { delete m[k]; } }; };
-  test('adds distinct countries, persists, clears', () => {
-    const s = mem();
-    const p = new Passport(s);
-    expect(p.add('BR')).toEqual({ isNew: true, count: 1 });
-    expect(p.add('BR')).toEqual({ isNew: false, count: 1 });
-    p.add('FR');
-    expect(new Passport(s).count).toBe(2);
+  const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, keys: () => Object.keys(m) }; };
+  test('keeps the countries visited, in order, each once, and can start blank', () => {
+    const p = new Passport(mem());
+    p.stamp('BR'); p.stamp('FR'); p.stamp('BR'); p.stamp('');
+    expect(p.list()).toEqual(['BR', 'FR']);
     p.clear();
-    expect(new Passport(s).count).toBe(0);
-    expect(p.isLearned()).toBe(false); p.markLearned(); expect(p.isLearned()).toBe(true);
+    expect(p.list()).toEqual([]);
   });
-  test('never throws with a throwing store, and ignores corrupt data', () => {
-    const bad = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); }, removeItem() { throw new Error('x'); } };
-    const p = new Passport(bad);
-    expect(() => p.add('BR')).not.toThrow();
-    expect(p.count).toBe(1);
-    expect(() => p.clear()).not.toThrow();
-    expect(new Passport({ getItem: () => '{not json', setItem() {}, removeItem() {} }).count).toBe(0);
-    expect(new Passport({ getItem: () => '[1,"BR",""]', setItem() {}, removeItem() {} }).list()).toEqual(['BR']);
+  test('nothing visited is saved, so nothing is waiting next time', () => {
+    const s = mem();
+    new Passport(s).stamp('BR');
+    expect(new Passport(s).list()).toEqual([]);
+    expect(s.keys()).toEqual([]);
+  });
+  test('remembers that the gesture hint was understood; never throws', () => {
+    const p = new Passport(mem());
+    expect(p.isLearned()).toBe(false); p.markLearned(); expect(p.isLearned()).toBe(true);
+    const bad = new Passport({ getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } });
+    expect(() => bad.markLearned()).not.toThrow();
+    expect(bad.isLearned()).toBe(false);
   });
 });
 
@@ -227,15 +180,12 @@ describe('intl names', () => {
     expect(n.map(x => x.code)).toEqual(['en', 'es']);
     expect(localisedNames(brazil, ['fr'], Fake)).toEqual([{ code: 'en', lang: 'en-US', name: 'Brazil' }]);
   });
-  test('languages: tlh/jbo are not spoken; prompt phrases', () => {
+  test('languages: tlh/jbo are not spoken', () => {
     const cm = { getConfig: () => ({ languages: { enabled: [{ code: 'tlh' }, { code: 'es' }, { code: 'jbo' }, { code: 'en' }] } }) };
     expect(enabledLanguages(cm)).toEqual(['tlh', 'es', 'jbo', 'en']);
     expect(speakableLanguages(cm)).toEqual(['es', 'en']);
     expect(speakableLanguages(null)).toEqual(['en']);
     expect(speakableLanguages({ getConfig: () => ({ languages: { enabled: [{ code: 'tlh' }] } }) })).toEqual(['en']);
-    expect(findPrompt(brazil, 'en')).toEqual({ text: 'Can you find Brazil?', lang: 'en-US' });
-    expect(findPrompt(brazil, 'tlh').text).toBe('Can you find Brazil?');
-    expect(findPrompt(brazil, 'es').text).toContain('Brasil');
   });
 });
 
@@ -292,7 +242,7 @@ describe('layout at target viewports', () => {
       ? { l: l.card.left, r: l.card.left + l.card.width, t: h - l.card.bottom - l.card.maxH, b: h - l.card.bottom }
       : { l: (w - l.card.width) / 2, r: (w + l.card.width) / 2, t: h - l.card.bottom - 104, b: h - l.card.bottom };
     const play = l.play.vertical
-      ? { l: l.play.left, r: l.play.left + 60, t: l.play.top, b: l.play.top + 192 }
+      ? { l: l.play.left, r: l.play.left + 60, t: l.play.top, b: l.play.top + 132 }
       : { l: 0, r: w, t: l.play.top, b: l.play.top + 60 };
     expect(overlap(card, play)).toBe(false);
     const centre = { l: l.cx - 4, r: l.cx + 4, t: l.cy - 4, b: l.cy + 4 };

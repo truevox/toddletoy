@@ -89,31 +89,7 @@ export const NAMES = {
   fr: ['le Soleil', 'Mercure', 'Vénus', 'la Terre', 'Mars', 'Jupiter', 'Saturne', 'Uranus', 'Neptune'],
   pt: ['o Sol', 'Mercúrio', 'Vênus', 'a Terra', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Netuno'],
 };
-export const FIND_PROMPT = {
-  en: n => `Can you find ${n}?`,
-  es: n => `¿Puedes encontrar ${n}?`,
-  fr: n => `Peux-tu trouver ${n} ?`,
-  pt: n => `Consegues encontrar ${n}?`,
-};
-export const FOUND_PROMPT = {
-  en: n => `You found ${n}!`,
-  es: n => `¡Encontraste ${n}!`,
-  fr: n => `Tu as trouvé ${n} !`,
-  pt: n => `Encontraste ${n}!`,
-};
-export const THATS_PROMPT = {
-  en: n => `That's ${n}!`,
-  es: n => `¡Ese es ${n}!`,
-  fr: n => `C'est ${n} !`,
-  pt: n => `Esse é ${n}!`,
-};
-
 /** Spoken name of a body in a supported language (falls back to English). */
 export function spokenName(i, lang = 'en') {
   return (NAMES[lang] || NAMES.en)[i];
-}
-
-/** Name for sentences in the UI ("the Sun", "Saturn"). */
-export function sentenceName(i) {
-  return i === 0 ? 'the Sun' : BODIES[i].name;
 }

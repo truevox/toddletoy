@@ -644,7 +644,7 @@ Turns off all spoken words.
 
 On by default, under Advanced. When your child drags one thing onto another and lets go, things that fit become something new: colours mix, numbers add up, letters spell words from the enabled languages, a letter cheers for an animal that starts with it, and a few emoji pairs make a surprise. Things that fit glow; things that do not are simply nudged aside.
 
-The first discovery brings a small book to the top-right corner. It shows what has been found and hints at what has not. It is stored only on this device. Things a child makes stay on screen for at least a minute.
+Once something has been made, a small book appears in the top-right corner. It shows what your child made this time and what they made it from, so they can show you. There is nothing to complete: it never lists what has not been made, and it starts empty each time the sandbox is opened. Things a child makes stay on screen for at least a minute.
 
 Turn this off for the simplest tap-and-see play. It does not apply in Grid Mode.
 

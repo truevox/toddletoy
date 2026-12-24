@@ -1,5 +1,5 @@
 /**
- * DOM construction and small DOM updaters for the orrery toy. No game logic.
+ * DOM construction and small DOM updaters for the orrery toy.
  */
 import { ORRERY_CSS } from './orrery-css.js';
 import { BODIES, FRIENDLY, SCALE_NOTE, factsFor } from './orrery-data.js';
@@ -97,19 +97,7 @@ export function buildUI(h) {
   card.append(cardPortrait, cardText, more, expand);
   card.addEventListener('click', e => { if (e.target === card || e.target === cardText || e.target === name || e.target === line) h.onMore(); });
 
-  // Find-it panel (shares the card slot)
-  const game = el('div', 'orr-game');
-  game.hidden = true;
-  const gamePortrait = el('canvas', 'orr-portrait');
-  const gameText = el('div', 'orr-text');
-  const gameName = el('div', 'orr-name');
-  const gameStars = el('div', 'orr-stars');
-  gameStars.setAttribute('aria-hidden', 'true');
-  gameText.append(gameName, gameStars);
-  const repeat = btn('orr-more', 'Say it again', '🔊', h.onRepeat);
-  game.append(gamePortrait, gameText, repeat);
-
-  // Actions: speed + game + compare
+  // Actions: speed + compare
   const actions = el('div', 'orr-actions');
   actions.setAttribute('role', 'group');
   actions.setAttribute('aria-label', 'Time and tools');
@@ -122,13 +110,11 @@ export function buildUI(h) {
   play.append(ico, bars);
   const fast = btn('orr-round orr-fast', 'Faster', '🐇', h.onFaster);
   const gap = el('span', 'orr-gap');
-  const find = btn('orr-round orr-find', 'Find it game', '🔍', h.onFind);
-  find.setAttribute('aria-pressed', 'false');
   const compare = btn('orr-round orr-compare', 'Compare planet sizes', '📏', h.onCompare);
   compare.setAttribute('aria-pressed', 'false');
-  actions.append(slow, play, fast, gap, find, compare);
+  actions.append(slow, play, fast, gap, compare);
 
-  side.append(card, game, actions);
+  side.append(card, actions);
 
   // Strip: Sun + 8 planets
   const strip = el('div', 'orr-strip');
@@ -155,7 +141,7 @@ export function buildUI(h) {
   root.appendChild(live);
 
   return { root, canvas, back, title, home, info, note, dock, side, card, cardPortrait, name, line, more, facts, scale, expand,
-    game, gamePortrait, gameName, gameStars, repeat, actions, slow, play, ico, bars, fast, find, compare, strip, stripBtns, live };
+    actions, slow, play, ico, bars, fast, compare, strip, stripBtns, live };
 }
 
 /** Fill the info card for body i. */

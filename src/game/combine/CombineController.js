@@ -36,6 +36,12 @@ function near(a, b, gap) {
     return penetration(A, B, true) > -gap && penetration(A, B, false) > -gap;
 }
 
+/** What went into it, in reading order: a word shows its letters, a letter match just the letter. */
+function partsOf(dragged, target, found) {
+    if (found.kind === 'word' || found.kind === 'match') return found.say;
+    return (dragged.x < target.x ? [dragged, target] : [target, dragged]).map(o => o.itemData);
+}
+
 export class CombineController {
     constructor(scene, { rules = defaultRules, random = Math.random } = {}) {
         this.scene = scene;
@@ -230,26 +236,22 @@ export class CombineController {
         result.made = true;
         result.lastTouchedTime = Date.now();
         if (keep && scene.objectMotion) scene.objectMotion.react(keep);
-        this.celebrate(result, found);
+        this.celebrate(result, found, partsOf(dragged, target, found));
         if (scene.saveGameState) scene.saveGameState();
         return true;
     }
 
-    celebrate(result, found) {
+    /** The same reaction every time, first or fiftieth: the thing itself is the reward. */
+    celebrate(result, found, from) {
         const scene = this.scene;
-        let isNew = false;
-        if (found.discovery && scene.discoveries) {
-            const { page, key } = found.discovery;
-            isNew = !!scene.discoveries.add(page, key).isNew;
-            if (scene.events) scene.events.emit('discovery', { page, key, isNew, item: found.item });
-        }
+        // Half-spelled letters are on the way to something, not something made
+        if (found.kind !== 'letters' && scene.events) scene.events.emit('combined', { from, item: result.itemData });
         const color = toColorInt(result.itemData && result.itemData.color && result.itemData.color.hex);
         const burst = { kind: result.type, ...(color === null ? {} : { color }) };
         if (scene.particleManager) {
             scene.particleManager.createSpawnBurst(result.x, result.y, burst);
-            if (isNew) scene.particleManager.createSpawnBurst(result.x, result.y, { kind: 'shape', color: 0xffd23f });
         }
-        if (scene.audioManager) scene.audioManager.playCombine(result, isNew);
+        if (scene.audioManager) scene.audioManager.playCombine(result);
         if (scene.speechManager) scene.speechManager.speakText(result, 'both', { say: found.say });
     }
 

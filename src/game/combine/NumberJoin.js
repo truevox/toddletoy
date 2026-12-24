@@ -4,7 +4,6 @@ import { copy, plain } from './items.js';
 
 export const MAX_SUM = 9999;
 export const COUNT_ALOUD_UP_TO = 10;
-export const BOOK_NUMBERS_UP_TO = 20;
 
 /** Spawn-ready number data (no colour) with its words in every enabled language. */
 export function numberItem(value, ctx) {
@@ -24,13 +23,11 @@ export function joinNumbers(dragged, target, ctx) {
     const say = sum <= COUNT_ALOUD_UP_TO
         ? Array.from({ length: sum }, (_, i) => numberItem(i + 1, ctx))
         : [plain(dragged), plain(target)];
-    const inBook = sum >= 1 && sum <= BOOK_NUMBERS_UP_TO;
     return {
         kind: 'sum',
         type: 'number',
         item,
         keepTarget: false,
-        say,
-        discovery: inBook ? { page: 'numbers', key: String(sum) } : null
+        say
     };
 }

@@ -1,13 +1,10 @@
 /**
  * DOM for the globe toy: canvases, buttons, info card, passport panel, ghost
- * hand and live region. Owns its own timers (passport hold) and exposes a
- * small imperative API to GlobeToy.
+ * hand and live region. Exposes a small imperative API to GlobeToy.
  */
 import { GLOBE_CSS } from './globe-style.js';
 import { computeLayout, BTN_PLAY } from './globe-layout.js';
 import { CONTINENT_ORDER, CONTINENTS } from './globe-meta.js';
-
-const HOLD_MS = 2000;
 
 function el(tag, cls, text, attrs) {
   const e = document.createElement(tag);
@@ -24,11 +21,10 @@ function button(cls, label, text, onClick) {
 }
 
 export class GlobeUI {
-  /** @param cb { back, zoom(dir), home, surprise, find, passport, resetPassport, toggleMore } */
+  /** @param cb { back, zoom(dir), home, surprise, passport, toggleMore } */
   constructor(cb) {
     this.cb = cb;
     this.layout = null;
-    this._holdTimer = null;
     this.root = el('div'); this.root.id = 'globe-toy';
     this.root.appendChild(el('style', '', GLOBE_CSS));
 
@@ -60,11 +56,8 @@ export class GlobeUI {
 
     this.playBox = el('div', 'gt-play');
     this.surpriseBtn = button('gt-btn gt-surprise', 'Surprise me', '🎲', () => cb.surprise());
-    this.findBtn = button('gt-btn gt-find', 'Find it! Start the finding game', '🔍', () => cb.find());
-    this.findBtn.setAttribute('aria-pressed', 'false');
     this.passBtn = button('gt-btn gt-pass-btn', 'My passport', '🧳', () => cb.passport());
-    this.badge = el('span', 'gt-badge', '0'); this.passBtn.appendChild(this.badge);
-    this.playBox.append(this.surpriseBtn, this.findBtn, this.passBtn);
+    this.playBox.append(this.surpriseBtn, this.passBtn);
     this.root.appendChild(this.playBox);
 
     this.infoPanel = el('div', 'gt-card');
@@ -121,12 +114,11 @@ export class GlobeUI {
   announce(text) { this.live.textContent = ''; this.live.textContent = text; }
 
   // ── Card ───────────────────────────────────────────────────────────────────
-  /** @param d {flag, name, sub, isNew, more: [[label, text]]} */
+  /** @param d {flag, name, sub, more: [[label, text]]} */
   showCard(d) {
     this.flagEl.textContent = d.flag || '';
     this.nameEl.textContent = d.name;
     this.subEl.textContent = d.sub || '';
-    if (d.isNew) this.subEl.appendChild(el('span', 'gt-new', '⭐ New!'));
     this.moreEl.textContent = '';
     for (const [k, v] of d.more || []) {
       const row = el('div'); row.append(el('b', '', k), document.createTextNode(v)); this.moreEl.appendChild(row);
@@ -139,9 +131,6 @@ export class GlobeUI {
     this.infoPanel.classList.add('gt-show');
     this.infoPanel.scrollTop = 0;
   }
-
-  /** Replace the second line of the card (used for "That's Argentina" feedback). */
-  setSub(text) { this.subEl.textContent = text; }
 
   hideCard() { this.infoPanel.classList.remove('gt-show'); this.setExpanded(false); }
 
@@ -164,15 +153,6 @@ export class GlobeUI {
     this.homeBtn.style.display = zoom > min + 0.05 ? 'flex' : 'none';
   }
 
-  setPassportCount(n) { this.badge.textContent = String(n); }
-
-  setGameActive(on) {
-    this.findBtn.classList.toggle('gt-on', on);
-    this.findBtn.setAttribute('aria-pressed', String(on));
-    this.findBtn.setAttribute('aria-label', on ? 'Stop the finding game' : 'Find it! Start the finding game');
-    this.findBtn.textContent = on ? '✕' : '🔍';
-  }
-
   // ── Ghost hand ─────────────────────────────────────────────────────────────
   playGhost(x, y, dx) {
     const g = this.ghost;
@@ -186,12 +166,12 @@ export class GlobeUI {
   // ── Passport panel ─────────────────────────────────────────────────────────
   get passportOpen() { return !!this.passPanel; }
 
-  openPassport({ groups, count, total }) {
+  /** @param groups { continentCode: [{flag, name}] }, only what was visited this time */
+  openPassport(groups) {
     this.closePassport();
     const p = this.passPanel = el('div', 'gt-pass', undefined, { role: 'dialog', 'aria-label': 'My passport' });
     p.appendChild(el('h2', '', '🧳 My Passport'));
-    p.appendChild(el('div', 'gt-total', `${count} of ${total} countries`));
-    if (!count) p.appendChild(el('div', 'gt-total', 'Tap countries on the globe to collect their flags!'));
+    if (!Object.keys(groups).length) p.appendChild(el('div', 'gt-empty', '🌍'));
     for (const code of CONTINENT_ORDER) {
       const flags = groups[code];
       if (!flags || !flags.length) continue;
@@ -200,15 +180,6 @@ export class GlobeUI {
       for (const f of flags) row.appendChild(el('span', '', f.flag, { title: f.name, 'aria-label': f.name, role: 'img' }));
       p.appendChild(row);
     }
-    const reset = el('button', 'gt-reset', undefined, { type: 'button', 'aria-label': 'Start over (grown-ups: hold for 2 seconds)' });
-    reset.append(el('i'), document.createTextNode('Start over (grown-ups: hold 2 seconds)'));
-    const start = e => { e.preventDefault(); reset.classList.add('gt-holding'); clearTimeout(this._holdTimer); this._holdTimer = setTimeout(() => { this._holdTimer = null; this.cb.resetPassport(); }, HOLD_MS); };
-    const stop = () => { clearTimeout(this._holdTimer); this._holdTimer = null; reset.classList.remove('gt-holding'); };
-    reset.addEventListener('pointerdown', start);
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) reset.addEventListener(ev, stop);
-    reset.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start(e); });
-    reset.addEventListener('keyup', stop);
-    if (count) p.appendChild(reset);
     const x = button('gt-x', 'Close passport', '✕', () => this.cb.passport());
     p.appendChild(x);
     this.root.appendChild(p);
@@ -216,7 +187,6 @@ export class GlobeUI {
   }
 
   closePassport() {
-    clearTimeout(this._holdTimer); this._holdTimer = null;
     if (this.passPanel) { this.passPanel.remove(); this.passPanel = null; }
   }
 

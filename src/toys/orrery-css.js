@@ -20,10 +20,10 @@ export const ORRERY_CSS = `
 #orrery-toy .orr-dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:6px 8px calc(8px + var(--sab));z-index:10}
 #orrery-toy .orr-side{display:contents}
-#orrery-toy .orr-card,#orrery-toy .orr-game{width:100%;max-width:560px;box-sizing:border-box;background:rgba(12,18,52,.9);
+#orrery-toy .orr-card{width:100%;max-width:560px;box-sizing:border-box;background:rgba(12,18,52,.9);
   border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:8px 12px;display:grid;grid-template-columns:56px 1fr auto;
   column-gap:12px;align-items:center;position:relative}
-#orrery-toy .orr-card[hidden],#orrery-toy .orr-game[hidden]{display:none}
+#orrery-toy .orr-card[hidden]{display:none}
 #orrery-toy .orr-portrait{width:56px;height:56px;display:block}
 #orrery-toy .orr-name{font-size:1.45rem;font-weight:700;line-height:1.1}
 #orrery-toy .orr-line{font-size:1rem;line-height:1.25;color:#dfe6ff;margin-top:2px}
@@ -36,9 +36,6 @@ export const ORRERY_CSS = `
 #orrery-toy .orr-facts dt{color:#ffd54f;white-space:nowrap}
 #orrery-toy .orr-facts dd{margin:0}
 #orrery-toy .orr-scale{font-size:.82rem;color:#aab4e6;margin-top:6px}
-#orrery-toy .orr-game .orr-name{font-size:1.25rem}
-#orrery-toy .orr-stars{font-size:1rem;letter-spacing:2px;min-height:1.2em}
-#orrery-toy .orr-game.orr-cheer{background:rgba(70,50,10,.92);border-color:#ffd54f}
 #orrery-toy .orr-actions{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
 #orrery-toy .orr-actions .orr-round{width:48px;height:48px;font-size:1.25rem}
 #orrery-toy .orr-gap{width:10px}
@@ -58,7 +55,7 @@ export const ORRERY_CSS = `
   bottom:calc(8px + var(--sab));width:calc(var(--side) - 16px);z-index:10;align-items:stretch}
 #orrery-toy[data-mode="landscape"] .orr-expand{max-height:none;overflow:visible}
 #orrery-toy[data-mode="landscape"] .orr-actions{order:0}
-#orrery-toy[data-mode="landscape"] .orr-card,#orrery-toy[data-mode="landscape"] .orr-game{order:1;max-width:none;overflow:auto;max-height:100%}
+#orrery-toy[data-mode="landscape"] .orr-card{order:1;max-width:none;overflow:auto;max-height:100%}
 #orrery-toy[data-mode="landscape"] .orr-strip{position:absolute;left:0;bottom:calc(6px + var(--sab));width:calc(100% - var(--side));z-index:10;padding:0 8px;box-sizing:border-box}
 #orrery-toy[data-mode="landscape"] .orr-note{right:calc(var(--side) + 8px)}
 @media (max-width:540px),(max-height:520px){#orrery-toy .orr-title{display:none}}

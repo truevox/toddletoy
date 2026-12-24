@@ -4,27 +4,24 @@ import {
     SANDBOX_CARD,
 } from './helpers/app.js';
 
-/**
- * The discovery book (src/game/discovery/). Discoveries are made here the way
- * the combining rules report them: store.add + the scene's 'discovery' event.
- */
+/** The scrapbook (src/game/scrapbook/): what was made this visit, and nothing about what was not. */
 
-/** Discover the first `n` entries of a page (all pages when page is omitted). */
-async function discover(page, { bookPage, n = 1 } = {}) {
-    return page.evaluate(([bookPage, n]) => {
-        const scene = window.appRoutes.getGameScene();
-        const made = [];
-        for (const p of scene.discoveryBook.book.getPages()) {
-            if (bookPage && p.page !== bookPage) continue;
-            for (const e of p.entries.slice(0, n)) {
-                const { isNew } = scene.discoveries.add(p.page, e.key);
-                scene.events.emit('discovery', { page: p.page, key: e.key, isNew, item: e.item });
-                made.push(e.key);
-            }
-        }
-        return made;
-    }, [bookPage, n]);
-}
+/** Report `n` combinations the way the combining controller does. */
+const make = (page, n = 1) => page.evaluate((n) => {
+    const s = window.appRoutes.getGameScene();
+    const t = s.thingsData;
+    const number = (v) => ({ ...t.numbers.find((x) => x.value === v), type: 'number', color: t.colors[v % t.colors.length] });
+    const shape = (i, c) => ({ ...t.shapes[i % t.shapes.length], type: 'shape', color: t.colors.find((x) => x.value === c) });
+    const cat = { ...s.emojiData.find((e) => e.emoji === '🐱'), type: 'emoji' };
+    const letters = [...'CAT'].map((value) => ({ value, type: 'letter', case: 'upper' }));
+    const all = [
+        { from: [number(2), number(3)], item: number(5) },
+        { from: [shape(0, 'Red'), shape(3, 'Blue')], item: shape(3, 'Purple') },
+        { from: letters, item: cat },
+        ...[4, 5, 6, 7, 8, 9].map((v) => ({ from: [number(v), number(1)], item: number(v + 1) })),
+    ];
+    all.slice(0, n).forEach((e) => s.events.emit('combined', e));
+}, n);
 
 const button = (page) => page.locator('.book-btn');
 const book = (page) => page.locator('.book-overlay');
@@ -35,19 +32,18 @@ async function openBook(page) {
     await expect(book(page)).toBeVisible();
 }
 
-test.describe('Discovery book', () => {
+test.describe('Scrapbook', () => {
     test.beforeEach(async ({ context }) => {
         await skipOnboarding(context);
     });
 
-    test('the button appears under the exit button only after a discovery', async ({ page }) => {
+    test('the button appears under the exit button only after something is made', async ({ page }) => {
         const c = collectErrors(page);
         await enterSandbox(page);
         await expect(button(page)).toBeHidden();
-        await discover(page, { bookPage: 'numbers' });
+        await make(page);
         await expect(button(page)).toBeVisible();
         const exit = await page.locator('.parent-exit-btn').boundingBox();
-        await page.waitForTimeout(1000); // let the bounce finish before measuring
         const mine = await button(page).boundingBox();
         expect(mine.width).toBeGreaterThanOrEqual(44);
         expect(mine.y).toBeGreaterThanOrEqual(exit.y + exit.height);
@@ -60,7 +56,7 @@ test.describe('Discovery book', () => {
         const { width } = await sceneSize(page);
         // A thing already sitting where the button will appear, and one spawned there afterwards
         await tapSpawn(page, (width - 30) / width, 0.13);
-        await discover(page, { bookPage: 'numbers' });
+        await make(page);
         const under = () => page.evaluate(() => {
             const s = window.appRoutes.getGameScene();
             const b = document.querySelector('.book-btn').getBoundingClientRect();
@@ -81,13 +77,11 @@ test.describe('Discovery book', () => {
         const c = collectErrors(page);
         await enterSandbox(page);
         await tapSpawn(page, 0.3, 0.4);
-        await discover(page, { bookPage: 'numbers' });
+        await make(page);
         await openBook(page);
         await expect.poll(() => paused(page)).toBe(true);
-        await expect(page.locator('.book-tab')).toHaveCount(5);
-        await expect(page.locator('.book-card.found')).toHaveCount(1);
-        await page.locator('.book-card.found').click();
-        await page.locator('.book-card:not(.found)').first().click();
+        await expect(page.locator('.book-card')).toHaveCount(1);
+        await page.locator('.book-card').click();
         await page.keyboard.press('KeyA'); // the baby keyboard stays out
         expect(await objectCount(page)).toBe(1);
 
@@ -101,7 +95,7 @@ test.describe('Discovery book', () => {
 
     test('Escape and Back close the book and stay in the toy', async ({ page }) => {
         await enterSandbox(page);
-        await discover(page);
+        await make(page);
         await openBook(page);
         await page.keyboard.press('Escape');
         await expect(book(page)).toHaveCount(0);
@@ -112,28 +106,25 @@ test.describe('Discovery book', () => {
         await expect.poll(() => paused(page)).toBe(false);
     });
 
-    test('focus moves into the book and returns; tabs work from the keyboard', async ({ page }) => {
+    test('focus moves into the book and returns', async ({ page }) => {
         await enterSandbox(page);
-        await discover(page);
+        await make(page);
         await button(page).focus();
         await page.keyboard.press('Enter');
-        await expect(book(page)).toBeVisible();
-        const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-page'));
-        const first = await focused();
-        expect(first).toBeTruthy();
-        await page.keyboard.press('Home');
-        expect(await focused()).toBe('colours');
-        await page.keyboard.press('ArrowRight');
-        expect(await focused()).toBe('numbers');
+        await expect(page.locator('.book-close')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('.book-card')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('.book-close')).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(button(page)).toBeFocused();
         expect(await objectCount(page)).toBe(0);
     });
 
-    test('leaving the toy with the book open closes it; coming back works', async ({ page }) => {
+    test('leaving the toy closes the book, and the next visit starts with an empty one', async ({ page }) => {
         const c = collectErrors(page);
         await enterSandbox(page);
-        await discover(page);
+        await make(page);
         await openBook(page);
         await page.evaluate(() => window.appRoutes.exitToy());
         await expect(page.locator('#toy-mode-selector')).toBeVisible();
@@ -142,9 +133,11 @@ test.describe('Discovery book', () => {
 
         await page.locator(SANDBOX_CARD).click();
         await startPlaying(page);
-        await expect(button(page)).toBeVisible();
         await expect.poll(() => paused(page)).toBe(false);
+        await expect(button(page)).toBeHidden();
+        await make(page, 2);
         await openBook(page);
+        await expect(page.locator('.book-card')).toHaveCount(2);
         await page.locator('.book-close').click();
         await tapSpawn(page, 0.5, 0.5);
         expect(c.pageErrors).toEqual([]);
@@ -154,26 +147,23 @@ test.describe('Discovery book', () => {
         test(`fits at ${width}x${height}`, async ({ page }) => {
             await page.setViewportSize({ width, height });
             await enterSandbox(page);
-            await discover(page, { n: 3 });
+            await make(page, 9);
             await openBook(page);
-            for (const id of ['colours', 'numbers', 'words', 'letters', 'surprises']) {
-                await page.locator(`.book-tab[data-page="${id}"]`).click();
-                const bad = await page.evaluate(() => {
-                    const inside = (e) => {
-                        const r = e.getBoundingClientRect();
-                        return r.left >= 0 && r.right <= window.innerWidth + 0.5;
-                    };
-                    const grid = document.querySelector('.book-grid');
-                    return {
-                        sideways: grid.scrollWidth > grid.clientWidth + 1,
-                        gridHeight: grid.clientHeight,
-                        outside: [...document.querySelectorAll('.book-overlay button')].filter(b => !inside(b)).length,
-                    };
-                });
-                expect(bad.sideways, id).toBe(false);
-                expect(bad.outside, id).toBe(0);
-                expect(bad.gridHeight, id).toBeGreaterThan(200);
-            }
+            const bad = await page.evaluate(() => {
+                const inside = (e) => {
+                    const r = e.getBoundingClientRect();
+                    return r.left >= 0 && r.right <= window.innerWidth + 0.5;
+                };
+                const grid = document.querySelector('.book-grid');
+                return {
+                    sideways: grid.scrollWidth > grid.clientWidth + 1,
+                    gridHeight: grid.clientHeight,
+                    outside: [...document.querySelectorAll('.book-overlay button')].filter((b) => !inside(b)).length,
+                    spilling: [...document.querySelectorAll('.book-card')].filter((c) => c.scrollWidth > c.clientWidth + 1).length,
+                };
+            });
+            expect(bad).toMatchObject({ sideways: false, outside: 0, spilling: 0 });
+            expect(bad.gridHeight).toBeGreaterThan(200);
             const close = await page.locator('.book-close').boundingBox();
             expect(close.y + close.height).toBeLessThan(height);
         });

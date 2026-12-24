@@ -27,7 +27,6 @@ export function joinRecipe(dragged, target, ctx) {
         type: 'emoji',
         item: emojiItem(entry),
         keepTarget: false,
-        say: [plain(dragged), plain(target)],
-        discovery: { page: 'surprises', key: entry.emoji }
+        say: [plain(dragged), plain(target)]
     };
 }

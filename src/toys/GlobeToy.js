@@ -2,7 +2,7 @@
  * GlobeToy - a real spinning globe for toddlers.
  * Drag to spin (momentum), pinch / wheel / double-tap / buttons to zoom, tap a
  * country to fly to it, see its flag + name and hear it in each enabled
- * language. Play: Surprise me, Find it!, and a passport of visited countries.
+ * language. Play: Surprise me, and a passport of the countries visited this time.
  * Country outlines: Natural Earth 1:110m (public domain) via `world-atlas`.
  */
 import { getGlobeData } from './globe-data.js';
@@ -161,14 +161,14 @@ export class GlobeToy {
   _poke() {
     this._lastInteract = performance.now();
     this._clearIdleTimers();
-    if (this._sel && !this.play.game.active) this._idle.sel = this.after(SELECT_HOLD_MS, () => this.clearSelection());
-    if (this.zoom > ZOOM_MIN + 0.05 && !this.play.game.active) this._idle.home = this.after(HOME_IDLE_MS, () => this.goHome());
+    if (this._sel) this._idle.sel = this.after(SELECT_HOLD_MS, () => this.clearSelection());
+    if (this.zoom > ZOOM_MIN + 0.05) this._idle.home = this.after(HOME_IDLE_MS, () => this.goHome());
     this.play.armHint();
   }
 
   clearSelection() {
     this._sel = null; this._dirty = true;
-    if (!this.play.game.active) this.ui.hideCard();
+    this.ui.hideCard();
     this._lastInteract = performance.now() - IDLE_BEFORE_SPIN_MS + 1000;
     this._requestFrame();
   }
@@ -238,7 +238,6 @@ export class GlobeToy {
     if (!this.renderer || !this._countries) return;
     const h = this._hit(clientX, clientY);
     if (h.space) { this.play.onSpaceTap(); return; }
-    if (this.play.game.active) { this.play.gameTap(h.country || null); return; }
     this._pulse = null; this.play.onFirstTap();
     if (h.country) this.selectCountry(h.country, { fly: true });
     else this.selectOcean();
@@ -247,7 +246,6 @@ export class GlobeToy {
   /** Select a country: fly to it, pop, card, passport, sound and speech. */
   selectCountry(country, { fly = true, silent = false } = {}) {
     const now = performance.now();
-    const again = this._sel && this._sel.country === country;
     const a = country.anchor;
     let popAt = now;
     if (fly && a) {
@@ -255,19 +253,19 @@ export class GlobeToy {
       popAt = this._fly ? now + 560 : now;
     }
     this._sel = { country, born: now, popAt };
-    const novelty = this.play.visit(country);
+    this.play.visit(country);
     const names = localisedNames(country, speakableLanguages(this.configManager));
     const meta = metaFor(country);
     const more = [];
     if (meta && meta.capital) more.push(['🏛 CAPITAL', meta.capital]);
     for (const n of names.slice(1)) more.push([n.code.toUpperCase(), n.name]);
-    this.ui.showCard({ flag: country.flag, name: names[0].name, sub: meta ? meta.continent : '', isNew: novelty.isNew && !again, more });
+    this.ui.showCard({ flag: country.flag, name: names[0].name, sub: meta ? meta.continent : '', more });
     this.ui.announce(`${names[0].name}${meta ? ', ' + meta.continent : ''}`);
     if (!silent) {
-      if (novelty.isNew && !again) this.audio.popNew(); else this.audio.pop();
+      this.audio.pop();
       this.speakNames(names);
     }
-    this.sparkle(novelty.isNew && !again);
+    this.sparkle();
     this._dirty = true; this._requestFrame();
     this._syncDebug();
   }
@@ -285,10 +283,10 @@ export class GlobeToy {
     names.forEach((n, i) => speakText(this.configManager, n.name, 1.1, n.lang, i > 0));
   }
 
-  sparkle(big) {
+  sparkle() {
     const { cx, cy } = this.renderer;
     const reduced = this.reducedMotion();
-    this.particles.burst(cx, cy, reduced ? 6 : big ? 36 : 14, big ? 1 : 0, big ? 0.22 : 0.14);
+    this.particles.burst(cx, cy, reduced ? 6 : 14, 0, 0.14);
     this._requestFrame();
   }
 
@@ -383,9 +381,6 @@ export class GlobeToy {
     d.selected = this._sel ? this._sel.country.name : '';
     d.selLon = this._sel && this._sel.country.anchor ? this._sel.country.anchor.lon.toFixed(2) : '';
     d.selLat = this._sel && this._sel.country.anchor ? this._sel.country.anchor.lat.toFixed(2) : '';
-    d.game = this.play.game.active ? (this.play.game.target ? this.play.game.target.name : '') : '';
-    const gt = this.play.game.active && this.play.game.target;
-    d.gameLon = gt ? gt.anchor.lon.toFixed(2) : ''; d.gameLat = gt ? gt.anchor.lat.toFixed(2) : '';
     d.pulse = this._pulse ? this._pulse.country.name : '';
     d.flying = this._fly ? '1' : '0';
   }

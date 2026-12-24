@@ -10,7 +10,6 @@ function makeScene() {
         events: { emit: jest.fn(), once: jest.fn() },
         removeObject: jest.fn(function (o) { o.active = false; scene.objects.splice(scene.objects.indexOf(o), 1); }),
         saveGameState: jest.fn(),
-        discoveries: { add: jest.fn(() => ({ isNew: true })) },
         speechManager: { speakText: jest.fn() },
         audioManager: { playCombine: jest.fn(), endDrag: jest.fn(), silenceDuring: (fn) => fn() },
         particleManager: { createSpawnBurst: jest.fn() },
@@ -29,7 +28,7 @@ function thing(scene, x, y, itemData) {
 // two "a" things fit each other and make a "b"; nothing else fits
 const rules = {
     findCombination: jest.fn((d, t) => (d.v === 'a' && t.v === 'a'
-        ? { kind: 'sum', type: 'number', item: { v: 'b' }, keepTarget: false, say: [d, t], discovery: { page: 'numbers', key: '2' } }
+        ? { kind: 'sum', type: 'number', item: { v: 'b' }, keepTarget: false, say: [d, t] }
         : null)),
     wantedLetters: () => []
 };
@@ -152,7 +151,7 @@ describe('CombineController commit', () => {
         expect(result).toMatchObject({ x: 500, y: 300, made: true });
         expect(result.itemData.v).toBe('b');
         expect(target.active).toBe(false);
-        expect(scene.events.emit).toHaveBeenCalledWith('discovery', expect.objectContaining({ page: 'numbers', key: '2', isNew: true }));
+        expect(scene.events.emit).toHaveBeenCalledWith('combined', { from: [dragged.itemData, target.itemData], item: result.itemData });
         expect(scene.speechManager.speakText).toHaveBeenCalledWith(result, 'both', { say: [dragged.itemData, target.itemData] });
         expect(scene.saveGameState).toHaveBeenCalled();
         expect(combine.tryCombine(dragged)).toBe(false); // never twice
@@ -196,7 +195,7 @@ describe('CombineController commit', () => {
     });
 
     test('a match keeps the emoji, whichever of the two was dragged', () => {
-        rules.findCombination.mockImplementation(() => ({ kind: 'match', type: 'emoji', item: {}, keepTarget: true, say: [], discovery: null }));
+        rules.findCombination.mockImplementation(() => ({ kind: 'match', type: 'emoji', item: {}, keepTarget: true, say: [] }));
         const bear = thing(scene, 500, 300, item('bear', 'emoji'));
         const b = thing(scene, 100, 300, item('b', 'letter'));
         drag(scene, bear, 120, 300);

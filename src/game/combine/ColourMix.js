@@ -27,7 +27,6 @@ export function joinShapes(dragged, target, ctx) {
         type: 'shape',
         item: { ...copy(target), color: copy(colour) },
         keepTarget: false,
-        say: [colourItem(dragged.color), colourItem(target.color)],
-        discovery: { page: 'colours', key: mixed }
+        say: [colourItem(dragged.color), colourItem(target.color)]
     };
 }

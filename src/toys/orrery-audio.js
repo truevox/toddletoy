@@ -89,13 +89,6 @@ export class Chimes {
     return ok;
   }
 
-  arpeggio() {
-    const v = audioLevel(this.cfg);
-    if (v <= 0) return false;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => this._note(f, k * 0.11, 0.7, 0.2 * v));
-    return true;
-  }
-
   close() {
     this.live.forEach(o => { try { o.stop(); } catch (_) { /* ignore */ } });
     this.live.clear();

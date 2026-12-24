@@ -10,7 +10,7 @@ ToddleToy is a small collection of touch-first learning toys for young children 
 
 Tap, click, press any key or use a gamepad and something appears where you touched: a shape, a letter, a number or an emoji. It is named out loud in each language you have enabled, with a tone whose pitch follows its position and a burst of particles. Things can be dragged around; they tidy themselves away after a while.
 
-**Things combine.** Drag one thing onto another and let go: colours mix (red + blue = purple), numbers add up (2 + 3 = 5, counted aloud), letters spell (C + A + T becomes a cat, or G + A + T + O when Spanish is on), a letter finds an animal that starts with it, and a few pairs make a surprise. Things that fit glow as you drag near them. A **discovery book** in the corner remembers what a child has found, on that device only. Parents can switch combining off under Advanced settings.
+**Things combine.** Drag one thing onto another and let go: colours mix (red + blue = purple), numbers add up (2 + 3 = 5, counted aloud), letters spell (C + A + T becomes a cat, or G + A + T + O when Spanish is on), a letter finds an animal that starts with it, and a few pairs make a surprise. Things that fit glow as you drag near them. A small **scrapbook** in the corner shows what a child made this time and how they made it, so they can show someone. It has no totals and nothing left to complete, and it starts empty on every visit. Parents can switch combining off under Advanced settings.
 
 Numbers can also be shown in other systems, stacked around the numeral: Cistercian and Kaktovik numerals, binary (as hearts), and place-value counting with apples, bags, boxes and trucks.
 
@@ -22,14 +22,14 @@ Parents choose what appears, how often, and in which languages on a settings scr
 
 ### 🌞 Solar System
 
-A living model of the eight planets. Drag around the Sun to spin time forwards or backwards, tap a planet (or its button in the strip) to fly alongside it and hear its name, open the card for a few facts, compare the planets at their true relative sizes, or play **Find it!**. Orbital speeds are in the right proportion; sizes and distances in the orbit view are not to scale, and the toy says so.
+A living model of the eight planets. Drag around the Sun to spin time forwards or backwards, tap a planet (or its button in the strip) to fly alongside it and hear its name, open the card for a few facts, or compare the planets at their true relative sizes. Orbital speeds are in the right proportion; sizes and distances in the orbit view are not to scale, and the toy says so.
 
 ![Solar System](./docs/screenshots/solar-system.png)
 ![Comparing planet sizes](./docs/screenshots/solar-system-sizes.png)
 
 ### 🌍 World Globe
 
-A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or scroll to zoom, tap a country to fly to it and hear its name; the card shows its flag and continent and expands to its capital and its name in your other enabled languages. **Surprise me** jumps somewhere random, **Find it!** is a gentle hunting game with hints and no penalties, and the **passport** collects every country visited.
+A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or scroll to zoom, tap a country to fly to it and hear its name; the card shows its flag and continent and expands to its capital and its name in your other enabled languages. **Surprise me** jumps somewhere random, and the **passport** shows the flags of the countries visited this time.
 
 ![World Globe](./docs/screenshots/globe.png)
 
@@ -37,7 +37,7 @@ A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or s
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
 - **Forgiving.** Large tap targets, nearest-thing-wins hit testing, no wrong answers that punish.
-- **Private.** No accounts, no analytics, no network requests after the app has loaded. Settings and progress stay in the browser's local storage.
+- **Private.** No accounts, no analytics, no network requests after the app has loaded. Settings and the things on screen stay in the browser's local storage.
 - **Hard to leave by accident.** In the sandbox the browser's back button is blocked; a grown-up leaves by holding the small ✕ in the top-right corner for two seconds, or by visiting `/admin`.
 
 ## Try it

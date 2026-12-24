@@ -27,7 +27,7 @@ export function computeLayout(w, h, insets = {}) {
     Object.assign(out, { cx, cy, R });
     out.card = { left: PAD + il, bottom: PAD + ib, width: cardW, maxH: h - (PAD + ib) - (PAD + it + 56) };
     const colX = cx + R + Math.max(0, (w - ir - (cx + R) - BTN_PLAY) / 2);
-    out.play = { vertical: true, left: Math.min(colX, w - ir - PAD - BTN_PLAY), top: (h - (3 * BTN_PLAY + 24)) / 2 };
+    out.play = { vertical: true, left: Math.min(colX, w - ir - PAD - BTN_PLAY), top: (h - (2 * BTN_PLAY + 12)) / 2 };
     return out;
   }
 
