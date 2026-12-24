@@ -15,7 +15,7 @@ const TOYS = [
 /**
  * Select something in the toy and return the text of the info card it opens.
  * Orrery: tap the Sun in the middle of the canvas. Globe: tap points across
- * the canvas until one lands on a country (ocean taps open nothing).
+ * the canvas until one lands on a country (not an ocean or an animal).
  */
 async function tapUntilInfoPanel(page, container) {
     const vp = page.viewportSize();
@@ -29,7 +29,9 @@ async function tapUntilInfoPanel(page, container) {
                 await expect(card).toBeVisible({ timeout: 1200 });
                 const text = (await card.textContent()).trim();
                 // An ocean tap opens an "Ocean" card; keep looking for land.
-                if (text && !/^\S*\s*Ocean$/.test(text)) return text;
+                // Animals have cards too: on the globe only a selected country counts.
+                const country = container === '#orrery-toy' || await page.locator(container).getAttribute('data-selected');
+                if (text && country && !/^\S*\s*Ocean$/.test(text)) return text;
             } catch { /* nothing selectable there; try the next point */ }
         }
     }

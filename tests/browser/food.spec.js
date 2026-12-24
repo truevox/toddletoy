@@ -323,6 +323,91 @@ test.describe('Feed with two fingers', () => {
     });
 });
 
+const bubbles = (page) => page.evaluate(() => window.appRoutes.getGameScene().playthings.modules
+    .find((m) => m.id === 'bubbles').list.map((b) => ({ x: b.x, y: b.y, r: b.r, thing: b.thing?.id || null, growing: b.growing })));
+
+/** Hold on a bare spot until a bubble has been blown, then let go. */
+async function blowBubble(page, fx, fy) {
+    const { width, height } = await page.evaluate(() => window.appRoutes.getGameScene().debugSnapshot());
+    const o = await canvasPoint(page, 0, 0);
+    await page.mouse.move(o.x + width * fx, o.y + height * fy);
+    await page.mouse.down();
+    await page.waitForTimeout(1100);
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+}
+
+async function clickAt(page, p) {
+    const o = await canvasPoint(page, 0, 0);
+    await page.mouse.click(o.x + p.x, o.y + p.y);
+}
+
+test.describe('In a bubble', () => {
+    /** One big empty bubble, held still in the lower middle. */
+    async function emptyBubble(page) {
+        await blowBubble(page, 0.15, 0.85);
+        await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene(), m = s.playthings.modules.find((x) => x.id === 'bubbles');
+            const { width, height } = s.debugSnapshot();
+            for (const b of m.list.filter((x) => x.thing)) b.y = -500; // away with what the hold made
+            const empties = m.list.filter((b) => !b.thing);
+            const keep = empties[0];
+            for (const b of empties.slice(1)) { m.list.splice(m.list.indexOf(b), 1); b.image.destroy(); }
+            const r = 1.3 * Math.min(150, Math.max(72, Math.min(width, height) * 0.2));
+            Object.assign(keep, { x: width / 2, y: height * 0.68, r, full: r, vx: 0, vy: 0 });
+            const update = m.update;
+            window.__hold = true;
+            m.update = (t, d) => {
+                if (window.__hold) for (const b of m.list) { b.age = 0; b.vx = 0; b.vy = 0; }
+                update.call(m, t, d);
+            };
+        });
+        await settle(page, 400);
+        return (await bubbles(page))[0];
+    }
+
+    test('a filled basket goes into a bubble, pops out, and still tips', async ({ page }) => {
+        const [basket] = await place(page, [emoji('basket', 0.25, 0.3)]);
+        for (const name of ['apple', 'duck']) await give(page, name, basket, [0.75, 0.3]);
+        const bubble = await emptyBubble(page);
+        await dragTo(page, basket, bubble);
+        await expect.poll(async () => (await bubbles(page)).some((b) => b.thing === basket)).toBe(true);
+        expect((await one(page, basket)).basket).toEqual(['Apple', 'Duck']);
+        await settle(page);
+        await clickAt(page, (await bubbles(page)).find((b) => b.thing === basket));
+        await settle(page);
+        expect((await bubbles(page)).some((b) => b.thing)).toBe(false);
+        await tap(page, basket);
+        await settle(page, 2000);
+        expect(await names(page)).toEqual(['Apple', 'Basket', 'Duck']);
+    });
+
+    test('a topped pizza pops out of a bubble with its toppings', async ({ page }) => {
+        const [pizza] = await place(page, [emoji('pizza', 0.25, 0.3)]);
+        await give(page, 'duck', pizza, [0.75, 0.3]);
+        await dragTo(page, pizza, await emptyBubble(page));
+        await expect.poll(async () => (await bubbles(page)).some((b) => b.thing === pizza)).toBe(true);
+        await settle(page);
+        await clickAt(page, (await bubbles(page)).find((b) => b.thing === pizza));
+        await settle(page);
+        await tap(page, pizza);
+        await expect.poll(async () => (await said(page)).at(-1)).toBe('one duck');
+
+    });
+
+    test('a topped pizza that floats away takes its toppings with it', async ({ page }) => {
+        const [pizza] = await place(page, [emoji('pizza', 0.25, 0.3)]);
+        await give(page, 'duck', pizza, [0.75, 0.3]);
+        await dragTo(page, pizza, await emptyBubble(page));
+        await expect.poll(async () => (await bubbles(page)).some((b) => b.thing === pizza)).toBe(true);
+        await page.evaluate(() => { window.__hold = false; });
+        await expect.poll(async () => (await things(page)).length, { timeout: 25000 }).toBe(0);
+        await settle(page); // the leaving animation is over
+        expect(await page.evaluate(() => window.appRoutes.getGameScene().children.list.filter((c) =>
+            c.texture?.key?.startsWith('tt-pizza') || (c.visible && /🦆|🍕/u.test(c.text || ''))).length)).toBe(0);
+    });
+});
+
 test.describe('Soak', () => {
     // nothing here has a combining rule with anything else
     const KINDS = ['apple', 'banana', 'cookie', 'duck', 'dog', 'monkey', 'pizza', 'basket', 'star', 'balloon'];
@@ -338,12 +423,28 @@ test.describe('Soak', () => {
         // the glyphs that should be on screen: unhidden objects and everything riding on them
         const want = s.objects.filter((o) => !o.glyphHidden).length +
             s.objects.reduce((n, o) => n + (o.attachments || []).filter((a) => a.go.text).length, 0);
-        return { total: s.objects.length + inside, inside, shown, glyphs, want, discs, topped, eaten: window.__eaten, made: window.__made };
+        return { total: s.objects.length + inside, inside, shown, glyphs, want, discs, topped, eaten: window.__eaten, made: window.__made, gone: window.__gone };
     });
 
-    const watchMeals = (page) => page.evaluate(() => {
+    const watchMeals = (page) => page.evaluate((kinds) => {
+        // what a press or a bubble makes is one of the same things (letters and numbers would combine)
+        const s = window.appRoutes.getGameScene();
+        const set = kinds.map((n) => s.emojiData.find((e) => e.en.toLowerCase() === n));
+        let next = 0;
+        s.selectSpawnType = () => 'emoji';
+        s.getRandomEmoji = async () => ({ ...set[next++ % set.length] });
         window.__eaten = window.__eaten || 0;
         window.__made = window.__made || 0;
+        window.__gone = window.__gone || 0;
+        const bubbles = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles');
+        const rise = bubbles.update;
+        bubbles.update = (t, d) => { // what floats off the top is gone, with all that is in it
+            const held = bubbles.list.filter((b) => b.thing).map((b) => b.thing);
+            const sizes = held.map((o) => 1 + (o.basketItems?.length || 0) + (o.pizzaToppings?.length || 0));
+            rise.call(bubbles, t, d);
+            const objects = window.appRoutes.getGameScene().objects;
+            held.forEach((o, i) => { if (!objects.includes(o)) window.__gone += sizes[i]; });
+        };
         const scene = window.appRoutes.getGameScene();
         const spawn = scene.spawnAndAnnounce.bind(scene);
         scene.spawnAndAnnounce = async (...args) => { // a press that missed its target
@@ -360,10 +461,10 @@ test.describe('Soak', () => {
             if (done) window.__eaten += size;
             return done;
         };
-    });
+    }, KINDS);
 
-    test('150 random things done to food, pizzas and baskets lose and double nothing', async ({ page }) => {
-        test.setTimeout(590000);
+    test('150 random things done to food, pizzas, baskets and bubbles lose and double nothing', async ({ page }) => {
+        test.setTimeout(900000);
         let seed = 7;
         const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
         const pick = (list) => list[Math.floor(rnd() * list.length)];
@@ -374,7 +475,30 @@ test.describe('Soak', () => {
             placed++;
         };
         for (const name of ['basket', 'pizza', 'dog', 'apple', 'duck', 'banana']) await add(name);
+        const used = { blown: 0, popped: 0, into: 0 };
         for (let step = 0; step < 150; step++) {
+            // bubbles, among everything else: blow one, pop one, put a thing in one
+            if (step % 12 === 3) { await blowBubble(page, 0.1 + 0.8 * rnd(), 0.55 + 0.35 * rnd()); used.blown++; continue; }
+            if (step % 6 === 5) {
+                const list = await bubbles(page);
+                if (list.length) {
+                    const full = list.filter((b) => b.thing);
+                    const target = pick(full.length && rnd() < 0.7 ? full : list);
+                    if (target.y > 0) { await clickAt(page, target); used.popped++; }
+                    await page.waitForTimeout(200);
+                    continue;
+                }
+            }
+            if (step % 9 === 7) {
+                const empty = (await bubbles(page)).filter((b) => !b.thing && b.r > 50 && b.y > 120);
+                const movers = (await things(page)).filter((o) => o.name === 'Basket' || o.name === 'Pizza');
+                if (empty.length && movers.length) {
+                    await dragTo(page, pick(movers).id, pick(empty), { steps: 3, hold: 100 });
+                    used.into++;
+                    await page.waitForTimeout(180);
+                    continue;
+                }
+            }
             const all = await things(page);
             if (all.length < 5 || (all.length < 9 && rnd() < 0.2)) { await add(pick(KINDS)); continue; }
             const size = await page.evaluate(() => window.appRoutes.getGameScene().debugSnapshot());
@@ -394,12 +518,13 @@ test.describe('Soak', () => {
                 await settle(page, 1500);
             }
             if (step === 110) {
+                await expect.poll(async () => (await bubbles(page)).some((b) => b.thing), { timeout: 40000 }).toBe(false);
                 await settle(page, 2000);
                 const before = (await census(page)).total;
                 await page.reload();
                 await waitForScene(page);
                 await settle(page, 1000);
-                await page.evaluate(() => { window.__eaten = 0; window.__made = 0; });
+                await page.evaluate(() => { window.__eaten = 0; window.__made = 0; window.__gone = 0; });
                 await watchMeals(page);
                 await listen(page);
                 expect((await census(page)).total).toBe(before);
@@ -408,14 +533,17 @@ test.describe('Soak', () => {
             if (step % 25 === 24) {
                 await settle(page, 2500);
                 const c = await census(page);
-                expect(c.total + c.eaten, `at step ${step}`).toBe(placed + c.made);
+                expect(c.total + c.eaten + c.gone, `at step ${step}`).toBe(placed + c.made);
                 expect(c.glyphs, `glyphs at step ${step}`).toBe(c.want);
                 expect(c.discs, `pizzas at step ${step}`).toBe(c.topped);
             }
         }
         await settle(page, 2500);
         const end = await census(page);
-        expect(end.total + end.eaten).toBe(placed + end.made);
+        expect(end.total + end.eaten + end.gone).toBe(placed + end.made);
+        expect(used.blown, 'bubbles blown').toBeGreaterThan(0);
+        expect(used.popped, 'bubbles popped').toBeGreaterThan(0);
+        console.log('soak', JSON.stringify({ ...used, ...end }));
         await page.evaluate(() => window.appRoutes.getGameScene().resetToyState());
         await settle(page);
         const clean = await census(page);
