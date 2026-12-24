@@ -30,7 +30,7 @@ export class GlobeThings {
   get active() { return this.held.size > 0; }
   sunRadius() { const r = this.toy.renderer; return Math.min(r.w, r.h) < 520 ? 22 : 30; }
 
-  _holds(kind) { for (const k of this.held.values()) if (k === kind) return true; return false; }
+  holds(kind) { for (const k of this.held.values()) if (k === kind) return true; return false; }
 
   _local(e) {
     const b = this.toy.canvas.getBoundingClientRect();
@@ -56,7 +56,7 @@ export class GlobeThings {
     const kind = this.hit(p.x, p.y);
     // animals are poked by a tap, so a drag that starts on one still turns the globe
     if (!kind || kind === 'animal') return false;
-    if (this._holds(kind)) return true; // a second finger on it: not a tap on the country beneath
+    if (this.holds(kind)) return true; // a second finger on it: not a tap on the country beneath
     this.held.set(e.pointerId, kind);
     this.toy.onThingStart(kind);
     if (kind === 'boat') this.toy.audio.toot();
@@ -115,13 +115,13 @@ export class GlobeThings {
   /** Re-seat the Sun after the screen or the buttons change. */
   place() {
     const r = this.toy.renderer;
-    if (!r || this._holds('sun')) return;
+    if (!r || this.holds('sun')) return;
     const p = this._clear(r.cx + this.sunPref.u * r.R, r.cy + this.sunPref.v * r.R);
     if (Math.abs(p.x - this.sunPos.x) < 0.5 && Math.abs(p.y - this.sunPos.y) < 0.5) return;
     this.sunPos = p;
     this._light();
     this.toy.redraw();
-    this.debug(this.toy.container.dataset);
+    this.toy._syncDebug();
   }
 
   /** True if a tap at client (x, y) was on an animal (and pokes it). */
@@ -147,12 +147,12 @@ export class GlobeThings {
   update(now, dt) {
     this.ship.update(now, dt, this.toy, this._view());
     const boat = !this.toy.reducedMotion() && this.ship.moving(now);
-    return this._holds('boat') || boat || this.critters.moving(now);
+    return this.holds('boat') || boat || this.critters.moving(now);
   }
 
   /** Drop every finger (leaving the page). */
   release() {
-    if (this._holds('sun')) this._store();
+    if (this.holds('sun')) this._store();
     this.held.clear();
     this.critters.reset();
     this.ship.reset();
@@ -172,7 +172,7 @@ export class GlobeThings {
   }
 
   drawTop(ctx) {
-    drawSun(ctx, this.sunPos.x, this.sunPos.y, this.sunRadius(), this._holds('sun'));
+    drawSun(ctx, this.sunPos.x, this.sunPos.y, this.sunRadius(), this.holds('sun'));
   }
 
   debug(d) {

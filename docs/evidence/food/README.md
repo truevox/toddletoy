@@ -2,7 +2,8 @@ STATUS: feed, pizza and basket built and merged with r-integration (bubbles, glo
 NEXT STEP: lead review and integration; then play on a real tablet and phone.
 
 ## Verified (headless Chromium, 1024x768 and Pixel-sized "Mobile Chrome")
-- Jest, whole suite on the merged tree: 1913 passed, 225 skipped.
+- Jest, whole suite on the final tree (r-integration 2.20.2 merged): 1918 passed, 225 skipped.
+- The last merge brought only globe, solar system and atoms changes; browser runs below are from just before it.
 - `food`, `bubbles`, `playthings`, `combining`, `scrapbook`, `sandbox` specs: 154 passed (soak run apart).
 - Soak, both sizes: 150 random actions with food, pizzas, baskets and bubbles; nothing lost or doubled
   beyond eating and floating away, no page errors. It seldom drops a thing into a bubble (once a run);

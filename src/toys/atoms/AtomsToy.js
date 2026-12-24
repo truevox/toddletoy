@@ -15,6 +15,9 @@ import { enabledLanguages } from '../globe-intl.js';
 import { speakText, cancelSpeech } from '../toy-speech.js';
 
 const TAP_MS = 450, SLOP = 10;
+const SETTLE = 0.6;       // seconds of stillness before the loop stops
+const SETTLE_MAX = 4;     // and it stops anyway this long after the last thing happened
+const STILL = 0.15;       // px a ball may creep in one frame and still count as still
 
 export class AtomsToy {
   constructor(router, configManager = null) {
@@ -35,7 +38,7 @@ export class AtomsToy {
     this._box = { left: 0, top: 0, right: 0, bottom: 0 };
     this._placed = [];
     this._loop = now => this._tick(now);
-    this._resize = () => this._relayout();
+    this._resize = () => { this._relayout(); this._wake(); };
   }
 
   get reduced() {
@@ -46,7 +49,7 @@ export class AtomsToy {
   show() {
     if (!this.container) {
       this._mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-      this.ui = buildUI(() => this.router.navigate('/'));
+      this.ui = buildUI(() => this.router.navigate('/'), slot => this._popOut(slot));
       this.container = this.ui.root;
       this.canvas = this.ui.canvas;
       this.ctx = this.canvas.getContext('2d');
@@ -61,8 +64,7 @@ export class AtomsToy {
     }
     this._lang = enabledLanguages(this.configManager)[0];
     this._relayout();
-    this._lastNow = 0;
-    if (!this.rafId) this.rafId = requestAnimationFrame(this._loop);
+    this._wake();
   }
 
   hide() {
@@ -90,7 +92,7 @@ export class AtomsToy {
     if (!this.canvas) return;
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const layout = computeLayout(w, h, this.ui.sab.offsetHeight || 0);
+    const layout = computeLayout(w, h, this.ui.sab.offsetHeight || 0, this._safeTop());
     if (this.world) this.world.setLayout(layout); else this.world = new World(layout);
     this.layout = layout;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
@@ -98,6 +100,14 @@ export class AtomsToy {
     const g = this.ctx?.createLinearGradient?.(0, 0, 0, h);
     if (g) { g.addColorStop(0, '#fdf3ea'); g.addColorStop(0.55, '#f3eafb'); g.addColorStop(1, '#dbeafc'); }
     this._bg = g || '#f3eafb';
+    layout.tray.forEach((t, i) => {
+      const s = this.ui.tray[i].style;
+      s.left = `${t.x}px`; s.top = `${t.y}px`; s.width = s.height = `${t.r * 2}px`;
+    });
+  }
+
+  _safeTop() {
+    try { return parseFloat(getComputedStyle(this.container).getPropertyValue('--sat')) || 0; } catch (_) { return 0; }
   }
 
   // ── Loop ────────────────────────────────────────────────────────────────
@@ -110,7 +120,31 @@ export class AtomsToy {
     for (const e of this.world.step(dt)) this._event(e);
     this.effects.step(dt);
     this._draw();
-    this.rafId = requestAnimationFrame(this._loop);
+    if (this._asleepAfter(dt)) this._lastNow = 0;
+    else this.rafId = requestAnimationFrame(this._loop);
+  }
+
+  /** Start drawing again (input, resize, show); it stops by itself. */
+  _wake() {
+    this._quiet = 0; this._idle = 0;
+    if (this._visible && !this.rafId) this.rafId = requestAnimationFrame(this._loop);
+  }
+
+  /** True once nothing has needed drawing for a moment, to spare the battery. */
+  _asleepAfter(dt) {
+    const world = this.world;
+    let busy = this.pointers.size > 0 || this.effects.list.length > 0 || world.leaving.length > 0;
+    for (const m of world.done.values()) if (m.wait > 0) busy = true;
+    let moving = false;
+    for (const b of world.bodies.values()) {
+      if (b.lift) busy = true;
+      if (Math.abs(b.x - b.seenX) > STILL || Math.abs(b.y - b.seenY) > STILL || b.seenX === undefined) moving = true;
+      if (world.time - b.born < 0.5) moving = true;
+      b.seenX = b.x; b.seenY = b.y;
+    }
+    this._idle = busy ? 0 : this._idle + dt;
+    this._quiet = busy || moving ? 0 : this._quiet + dt;
+    return this._quiet >= SETTLE || this._idle >= SETTLE_MAX;
   }
 
   _draw() {
@@ -178,9 +212,25 @@ export class AtomsToy {
     c.addEventListener('contextmenu', e => e.preventDefault());
   }
 
+  /** A new ball jumps up out of the tray. */
+  _hop(b) {
+    const r = this.layout.r;
+    b.vy = -r * (18 + (b.id % 3) * 5); b.vx = r * ((b.id % 5) - 2) * 2.2;
+  }
+
+  /** The keyboard's tap on a tray ball. */
+  _popOut(slot) {
+    const t = this.layout.tray[slot];
+    const id = this.world.add(t.el, t.x, this.layout.bounds.bottom);
+    this.audio.pop(t.el);
+    this._hop(this.world.bodies.get(id));
+    this._wake();
+  }
+
   _down(pointer, x, y, t) {
     const world = this.world;
     if (this.pointers.has(pointer)) return;
+    this._wake();
     let id = 0, tray = null;
     const slot = trayHit(this.layout, x, y);
     if (slot >= 0) {
@@ -199,6 +249,7 @@ export class AtomsToy {
   _move(pointer, x, y) {
     const p = this.pointers.get(pointer);
     if (!p) return;
+    this._wake();
     if (!p.moved && Math.hypot(x - p.sx, y - p.sy) <= SLOP) return;
     p.moved = true;
     this.world.drag(pointer, x + p.dx, y + p.dy);
@@ -209,13 +260,13 @@ export class AtomsToy {
     if (!p) return;
     this.pointers.delete(pointer);
     this.world.release(pointer);
+    this._wake();
     const b = this.world.bodies.get(p.id);
     if (!b) return;
     const tapped = !p.moved && t - p.t <= TAP_MS;
     if (p.tray && (!p.moved || p.sy + (b.hy - p.sy) >= this.layout.bounds.bottom - 1)) {
       // A tap on the tray, or a ball put straight back: it hops out to play.
-      const r = this.layout.r;
-      b.vy = -r * (18 + (p.id % 3) * 5); b.vx = r * ((p.id % 5) - 2) * 2.2;
+      this._hop(b);
     } else if (!p.tray && tapped && !cancelled) {
       this._tapAtom(p.id);
     }
@@ -227,6 +278,7 @@ export class AtomsToy {
     if (!world) return null;
     return {
       r: this.layout.r,
+      asleep: !this.rafId,
       trayTop: this.layout.trayTop,
       tray: this.layout.tray.map(({ el, x, y }) => ({ el, x, y })),
       atoms: [...world.bodies.values()].map(b => ({ id: b.id, el: world.el(b.id), x: b.x, y: b.y })),

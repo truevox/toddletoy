@@ -6,7 +6,7 @@
  */
 export const GRAVITY = [
   28,   // the Sun: the real 274 would be over before it could be seen
-  3.7, 8.9, 9.8, 3.7, 24.8, 10.4, 8.9, 11.1,
+  3.7, 8.9, 9.8, 3.7, 24.8, 10.4, 8.7, 11.1,
 ];
 export const EARTH_FALL_S = 0.9;
 export const BOUNCE = 0.6;
