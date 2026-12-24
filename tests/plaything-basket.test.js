@@ -2,6 +2,8 @@ import emojis from '../public/emojis.json';
 import { peekSpots, landingSpot, arcPoint, isBasket, MAX_ITEMS } from '../src/game/playthings/basketRules.js';
 import { isParcel, pack } from '../src/game/playthings/basketParcel.js';
 import { isFood, BASKET } from '../src/game/playthings/kinds.js';
+import { Playthings } from '../src/game/playthings/Playthings.js';
+import { createBasket } from '../src/game/playthings/basket.js';
 
 describe('the basket emoji', () => {
     const basket = emojis.find(e => e.emoji === BASKET);
@@ -65,5 +67,42 @@ describe('parcels', () => {
             expect(isParcel(bad)).toBe(false);
         }
         expect(isParcel({ type: 'number', item: { value: 0 } })).toBe(true);
+    });
+});
+
+describe('with "Things react" off, or grid mode on', () => {
+    function setup({ combining = true, grid = false } = {}) {
+        const spawned = [];
+        const scene = {
+            objects: [],
+            gridMode: { enabled: grid },
+            configManager: { config: { advanced: { combining: { enabled: combining } } } },
+            keepObjectInBounds: () => {}
+        };
+        const play = new Playthings(scene, []);
+        play.spawn = (type, item) => { const o = { type, itemData: item }; spawned.push(item.en); return o; };
+        play.moveTo = () => {};
+        play.cue = () => {};
+        play.save = () => {};
+        play.attachments = { add: () => ({}), remove: () => {}, list: () => [] };
+        play.glyph = () => ({ width: 1, height: 1 });
+        play.add(createBasket);
+        const basket = { x: 500, y: 400, itemData: { type: 'emoji', emoji: BASKET, en: 'Basket' } };
+        basket.basketItems = ['Car', 'Dog'].map(en => ({ type: 'emoji', item: { emoji: '🚗', en } }));
+        return { play, basket, spawned };
+    }
+
+    test.each([[{ combining: false }], [{ grid: true }]])('a tap still tips a loaded basket out, at once (%o)', (opts) => {
+        const { play, basket, spawned } = setup(opts);
+        expect(play.tap(basket)).toBe(true);
+        expect(spawned.sort()).toEqual(['Car', 'Dog']);
+        expect(basket.basketItems).toEqual([]);
+        expect(play.tap(basket)).toBe(false); // empty again: an ordinary toy
+    });
+
+    test('nothing else gets through', () => {
+        const { play, basket } = setup({ combining: false });
+        expect(play.tap({ itemData: { emoji: '🚗' } })).toBe(false);
+        expect(play.fits({ itemData: { emoji: '🚗' } }, basket)).toBe(false);
     });
 });

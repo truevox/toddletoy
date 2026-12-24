@@ -59,7 +59,7 @@ export const createBasket = (play) => {
         tip.side = spot.side;
         const obj = play.spawn(parcel.type, parcel.item, basket.x, basket.y - g * MOUTH, { data: parcel.play, made: true });
         if (!obj) return;
-        if (play.reduced) {
+        if (play.reduced || tip.instant) {
             play.moveTo(obj, spot.x, spot.y);
             play.scene.keepObjectInBounds(obj);
             play.save();
@@ -121,6 +121,16 @@ export const createBasket = (play) => {
             tips.set(obj, { t: 0, poured: 0, side: -1, angle: 0 });
             obj.lastTouchedTime = Date.now();
             play.cue('tumble', obj);
+            return true;
+        },
+
+        /** Playthings are off (no frames for us): it all comes out at once. */
+        spill(obj) {
+            if (!isBasket(obj) || !obj.basketItems?.length) return false;
+            const tip = { poured: 0, instant: true };
+            obj.lastTouchedTime = Date.now();
+            play.cue('tumble', obj);
+            while (obj.basketItems.length) pour(obj, tip);
             return true;
         },
 
