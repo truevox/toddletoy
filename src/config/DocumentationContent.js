@@ -387,7 +387,7 @@ export const documentationSections = [
       <h3>Normal Mode vs Grid Mode</h3>
       <p><strong>Normal mode</strong> (Grid disabled):</p>
       <ul>
-        <li>Objects appear wherever you click/tap, one at a time: until the new one has finished saying its name, a tap on empty space moves it there instead of making another</li>
+        <li>Objects appear wherever you click/tap, one at a time: until the new one has finished saying its name, a tap on empty space or a key moves it there instead of making another</li>
         <li>Objects can be dragged anywhere</li>
         <li>Free exploration and movement</li>
         <li>Organic, unstructured play</li>

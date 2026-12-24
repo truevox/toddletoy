@@ -2,8 +2,8 @@
  * KeyActions - the scene's response to a baby-keyboard key press.
  *
  * Spawns at the key's place on screen or in the matching grid cell, one thing at a time: a key
- * pressed while the last new thing is still saying its name does nothing (SpawnTurn). A letter or
- * digit key asks for that letter/number; when the parent switched that content off
+ * pressed while the last new thing is still saying its name makes that thing jump to the key's
+ * place instead (SpawnTurn; not in grid mode, where things stay in their cells). A letter or digit key asks for that letter/number; when the parent switched that content off
  * the scene falls back to a random enabled thing.
  */
 export class KeyActions {
@@ -14,6 +14,11 @@ export class KeyActions {
     async play(data) {
         const scene = this.scene;
         if (!data || !data.position) return null;
+        if (scene.spawnTurn.busy) {
+            const { x, y } = data.position;
+            if (!scene.gridMode?.enabled) scene.sceneInputHandler?.jumpHere(null, x, y);
+            return null;
+        }
         try {
             return await scene.spawnTurn.run(() => this.spawn(data));
         } catch (err) {

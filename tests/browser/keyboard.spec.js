@@ -4,8 +4,8 @@ import {
 } from './helpers/app.js';
 
 /**
- * The baby keyboard: a key makes one big thing (none while the last new one is still saying its
- * name), letters and digits show themselves, position follows the key's place on a standard
+ * The baby keyboard: a key makes one big thing (while the last new one is still saying its name it
+ * makes none: that one jumps to the key's place), letters and digits show themselves, position follows the key's place on a standard
  * keyboard, shortcuts are never touched.
  */
 
@@ -133,7 +133,7 @@ test.describe('Baby keyboard', () => {
         await waitForObjectCount(page, 2);
     });
 
-    test('ten different keys in quick succession make one thing and raise no errors', async ({ page }) => {
+    test('ten different keys in quick succession make one thing, which follows the keys, and raise no errors', async ({ page }) => {
         await page.addInitScript(FAKE_SPEECH);
         const c = collectErrors(page);
         await enterSandbox(page);
@@ -142,7 +142,9 @@ test.describe('Baby keyboard', () => {
         }
         await waitForSpawnReady(page); // none of the other nine was saved up for later
         expect(await objectCount(page)).toBe(1);
-        expect((await lastObject(page)).text).toBe('Q');
+        const only = await lastObject(page);
+        expect(only.text).toBe('Q');
+        expect(only.x).toBeGreaterThan((await sceneSize(page)).width * 0.6); // it ended up over at P
         expect(c.pageErrors).toEqual([]);
         expect(c.errors).toEqual([]);
     });
@@ -164,7 +166,7 @@ test.describe('Baby keyboard', () => {
         expect(await objectCount(page)).toBe(0);
     });
 
-    test('a key pressed while the new thing is still being spoken does nothing; the next one spawns', async ({ page }) => {
+    test('a key pressed while the new thing is still being spoken moves it there; the next one spawns', async ({ page }) => {
         await page.addInitScript(FAKE_SPEECH);
         const c = collectErrors(page);
         await enterSandbox(page);
@@ -172,9 +174,14 @@ test.describe('Baby keyboard', () => {
         await waitForObjectCount(page, 1);
         await page.waitForTimeout(160);
         expect(await page.evaluate(() => window.appRoutes.getGameScene().speechManager.getIsSpeaking())).toBe(true);
-        await page.keyboard.press('KeyB');
+        const before = await lastObject(page);
+        await page.keyboard.press('KeyM');
         await waitForSpawnReady(page);
         expect(await objectCount(page)).toBe(1);
+        const moved = await lastObject(page);
+        expect(moved.text).toBe('A');
+        expect(moved.x).toBeGreaterThan(before.x + 100); // M is far right of A, and low
+        expect(moved.y).toBeGreaterThan(before.y + 50);
         await page.keyboard.press('KeyC');
         await waitForObjectCount(page, 2);
         const first = await page.evaluate(() => { const s = window.appRoutes.getGameScene(); return s.objects[0].itemData.value; });
