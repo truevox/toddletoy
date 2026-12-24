@@ -362,3 +362,74 @@ test.describe('Parade', () => {
         });
     });
 });
+
+test('a long muddle of rockets, numbers and animals loses nothing', async ({ context, page }) => {
+    test.setTimeout(240000);
+    await skipOnboarding(context);
+    await seedConfig(context, CONFIG);
+    const errors = collectErrors(page);
+    await enterSandbox(page);
+    const cast = ['rocket', 'rocket', 'cat', 'dog', 'pig', 'cow', 'duck', 'monkey'];
+    await place(page, cast.map((name, i) => items.emoji(name, 0.2 + 0.3 * (i % 3), 0.2 + 0.28 * Math.floor(i / 3))));
+
+    let seed = 7; // the same muddle every run
+    const rand = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
+    const box = () => page.locator('#game-container canvas:not(.tt-backdrop)').boundingBox();
+    const pick = () => page.evaluate((r) => {
+        const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
+        const on = s.objects.filter((o) => o.visible && o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height);
+        const o = on[r % on.length];
+        return o && { x: o.x, y: o.y };
+    }, rand(1000));
+
+    for (let i = 0; i < 150; i++) {
+        const what = rand(20);
+        const o = await box(), v = await view(page);
+        const a = await pick(), b = await pick();
+        const spot = { x: 20 + rand(v.width - 40), y: 80 + rand(v.height - 100) };
+        const go = async (from, to, steps, hold) => {
+            await page.mouse.move(o.x + from.x, o.y + from.y);
+            await page.mouse.down();
+            await page.mouse.move(o.x + to.x, o.y + to.y, { steps });
+            if (hold) await page.waitForTimeout(hold);
+            await page.mouse.up();
+        };
+        if (!a || !b) await page.waitForTimeout(500);
+        else if (what < 6) await go(a, b, 6, 200);            // drop one on another
+        else if (what < 9) await go(a, spot, 6, 200);          // move it away
+        else if (what < 11) await go(a, spot, 3, 0);           // throw it
+        else if (what < 14) await go(a, a, 1, 0);              // tap it
+        else if (what < 17) {                                  // a number turns up (on something, or not)
+            if ((await all(page)).filter((x) => x.type === 'number').length < 4) await place(page, [items.number(rand(4), spot.x / v.width, spot.y / v.height)]);
+        } else if (what < 19) await page.waitForTimeout(1200);
+        else if (rand(2)) {
+            const size = page.viewportSize();
+            await page.setViewportSize({ width: size.height, height: size.width });
+            await page.waitForTimeout(600);
+        } else {
+            await page.waitForTimeout(300);
+            await page.reload();
+            await waitForScene(page);
+            await page.waitForTimeout(700);
+        }
+    }
+
+    // left alone, everything comes to rest on the screen, and everyone is still here
+    await expect.poll(() => page.evaluate(() => {
+        const s = window.appRoutes.getGameScene();
+        return s.objects.filter((o) => s.playthings.owns(o)).length;
+    }), { timeout: 40000 }).toBe(0);
+    await settle(page, 2000);
+    const end = await page.evaluate(() => {
+        const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
+        return s.objects.map((o) => ({ en: o.itemData.en, type: o.type, visible: o.visible && o.alpha > 0.9,
+            inside: o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height }));
+    });
+    // (a press that just misses a moving animal makes something new: extras are fine, losses are not)
+    const there = end.map((x) => String(x.en).toLowerCase());
+    for (const name of new Set(cast)) {
+        expect(there.filter((x) => x === name).length, name).toBeGreaterThanOrEqual(cast.filter((x) => x === name).length);
+    }
+    expect(end.filter((x) => !x.visible || !x.inside)).toEqual([]);
+    expect(notNoise(errors.all())).toEqual([]);
+});

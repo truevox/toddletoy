@@ -37,6 +37,15 @@ export const createParade = (play) => {
         return gap;
     }
 
+    /** Spacing once standing: names are back, and it may stop on a corner or a side of the loop. */
+    function roomyGap(line) {
+        let w = glyph() * 1.1, h = glyph() * 1.1;
+        for (const m of line.members) {
+            if (m.__soft) { w = Math.max(w, m.__soft.r - m.__soft.l); h = Math.max(h, m.__soft.b - m.__soft.t); }
+        }
+        return Math.max(line.gap, Math.min(Math.hypot(w, h), line.loop.length / (line.members.length + 1)));
+    }
+
     function newLine(members) {
         const line = { id: `p${Date.now().toString(36)}${made++}`, members, s: 0, gap: 0, loop: null, t: 0,
             marching: false, speaker: { active: true }, shown: 0, step: 0, saveIn: 0 };
@@ -99,7 +108,11 @@ export const createParade = (play) => {
 
     function stand(line) {
         line.marching = false;
-        for (const m of line.members) { plain(m); m.parade = null; }
+        for (const m of line.members) {
+            plain(m);
+            m.parade = null;
+            if (scene.keepObjectInBounds) scene.keepObjectInBounds(m);
+        }
         if (scene.softPhysics) scene.softPhysics.wake();
         play.save();
     }
@@ -145,9 +158,10 @@ export const createParade = (play) => {
         line.s += (play.reduced ? 0.5 : 1) * SPEED * g * pace * dt / 1000;
         const melt = Math.exp(-dt / 280);
         const stride = g * STRIDE;
+        const gap = line.gap + (roomyGap(line) - line.gap) * (1 - pace); // drop back as it slows
         for (let i = 0; i < line.members.length; i++) {
             const m = line.members[i], p = m.parade;
-            const s = line.s - i * line.gap;
+            const s = line.s - i * gap;
             line.loop.at(s, at);
             p.dx *= melt; p.dy *= melt;
             const foot = Math.sin(Math.PI * s / stride + (i % 2) * Math.PI);

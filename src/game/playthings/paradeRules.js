@@ -1,6 +1,6 @@
 /** Who walks where in a parade. Pure. */
 export const MARCH_MS = 12000;
-export const EASE_OUT_MS = 1500;
+export const EASE_OUT_MS = 2500;
 
 /** Two animals meet: they walk leftwards, so the one on the left leads and reads first. */
 export const formation = (dragged, target) => (dragged.x < target.x ? [dragged, target] : [target, dragged]);

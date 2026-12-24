@@ -17,6 +17,15 @@ export function makeFlame(scene) {
     return g;
 }
 
+/** The numeral stays upright beside the rocket (attachments turn with their host). */
+export function upright(numeral, hostAngle, side) {
+    if (!numeral) return;
+    const a = -hostAngle * Math.PI / 180, x = side * 0.95, y = -0.05;
+    numeral.dx = x * Math.cos(a) - y * Math.sin(a);
+    numeral.dy = x * Math.sin(a) + y * Math.cos(a);
+    numeral.angle = -hostAngle;
+}
+
 export class Smoke {
     constructor(scene, reduced) {
         this.scene = scene;
@@ -36,6 +45,14 @@ export class Smoke {
         if (p.age >= PUFF_MS) this.busy++;
         p.age = 0; p.r = radius; p.vx = driftX; p.vy = driftY;
         p.go.setPosition(x, y).setScale(radius / 100).setAlpha(0.8).setVisible(true);
+    }
+
+    /** A low, lumpy cloud rolling out both ways, where something of size g touched down. */
+    cloud(x, y, g) {
+        for (let i = -3; i <= 3; i++) {
+            const lump = 1 - Math.abs(i) * 0.16 + (i & 1) * 0.14;
+            this.puff(x + i * g * 0.14, y + (i & 1) * g * 0.07, g * 0.4 * lump, i * g * 0.45, -g * 0.12 * lump);
+        }
     }
 
     update(dt) {

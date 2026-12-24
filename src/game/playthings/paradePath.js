@@ -52,7 +52,7 @@ export function makeLoop({ left, right, top, bottom, r, flip = false }) {
 export function loopFor(x, y, width, height, glyph) {
     const side = Math.max(glyph * 0.62, 40);
     const minTop = 60 + glyph * 0.55;
-    const maxBottom = Math.max(minTop + glyph, height - side);
+    const maxBottom = Math.max(minTop + glyph, height - glyph * 1.15); // room for names once standing
     const least = Math.min(maxBottom - minTop, Math.max(glyph * 2.4, (maxBottom - minTop) * 0.5));
     const flip = y < (minTop + maxBottom) / 2;
     const top = flip ? clamp(y, minTop, maxBottom - least) : minTop;

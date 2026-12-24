@@ -9,7 +9,7 @@ import { numberItem } from '../combine/NumberJoin.js';
 import { setCaptionAlpha, collectDisplayObjects } from '../systems/motion/CaptionFade.js';
 import { glyphSize } from '../systems/motion/GlyphPose.js';
 import { viewSize } from '../systems/DisplayScale.js';
-import { makeFlame, Smoke } from './rocketFx.js';
+import { makeFlame, upright, Smoke } from './rocketFx.js';
 import { landingSpot } from './rocketHome.js';
 import * as math from './rocketMath.js';
 
@@ -123,7 +123,7 @@ export const createRocket = (play) => {
         release(obj, s);
         obj.lastTouchedTime = Date.now();
         const g = glyphSize(obj);
-        for (let i = -2; i <= 2; i++) smoke.puff(s.home.x + i * g * 0.22, s.home.y + g * 0.45, g * 0.2, i * g * 0.4, -g * 0.1);
+        smoke.cloud(s.home.x, s.home.y + g * 0.45, g);
         play.cue('land', obj);
         play.react(obj);
         if (scene.softPhysics) scene.softPhysics.wake();
@@ -205,7 +205,7 @@ export const createRocket = (play) => {
 
     function tick(obj, s, dt) {
         s.t += dt;
-        if (s.phase === 'count') { shake(obj, s); return; }
+        if (s.phase === 'count') { shake(obj, s); upright(s.numeral, obj.angle, numeralSide(obj)); return; }
         if (s.phase === 'up') {
             if (s.flame) s.flame.scale = 0.75 + 0.15 * Math.sin(s.t * 0.05);
             up(obj, s);
