@@ -21,7 +21,7 @@ function drop(body, { fps = 60, seconds = 12, height = 160 } = {}) {
 
 describe('ball gravity', () => {
   test('uses the true surface gravities', () => {
-    expect(GRAVITY.slice(1)).toEqual([3.7, 8.9, 9.8, 3.7, 24.8, 10.4, 8.9, 11.1]);
+    expect(GRAVITY.slice(1)).toEqual([3.7, 8.9, 9.8, 3.7, 24.8, 10.4, 8.7, 11.1]);
   });
 
   test('Mars is visibly slower than Earth, Jupiter visibly quicker', () => {

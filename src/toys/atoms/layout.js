@@ -10,9 +10,9 @@ export function ballRadius(w, h) {
 
 /**
  * Where the four tray balls sit, where atoms may roam, and the corner kept for
- * the Back control. `safeBottom` is the device's bottom inset.
+ * the Back control. `safeBottom` and `safeTop` are the device's insets.
  */
-export function computeLayout(w, h, safeBottom = 0) {
+export function computeLayout(w, h, safeBottom = 0, safeTop = 0) {
   const r = ballRadius(w, h);
   const trayH = Math.round(r * 3.1) + safeBottom;
   const trayTop = h - trayH;
@@ -24,7 +24,7 @@ export function computeLayout(w, h, safeBottom = 0) {
     w, h, r, trayTop, tray,
     // Room for a ball and its outstretched hand.
     bounds: { left: r * 1.85, top: r * 1.85, right: w - r * 1.85, bottom: trayTop - r * 1.5 },
-    back: { w: 120, h: 68 },
+    back: { w: 120, h: 68 + safeTop },
   };
 }
 

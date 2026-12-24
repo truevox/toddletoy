@@ -172,4 +172,18 @@ test.describe('Atoms toy', () => {
         expect(await said(page)).toContain('Hydrogen');
         expect(errors.all()).toEqual([]);
     });
+
+    test('the keyboard reaches the tray, and the toy rests when left alone', async ({ page, context }) => {
+        await open(page, context);
+        await expect.poll(async () => (await snap(page)).asleep).toBe(true);
+        await page.locator('#atoms-toy button[aria-label="Carbon"]').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#atoms-toy button[aria-label="Hydrogen"]').focus();
+        await page.keyboard.press('Space');
+        await expect.poll(async () => (await snap(page)).atoms.map(a => a.el).sort()).toEqual(['C', 'H']);
+        await expect.poll(async () => (await snap(page)).asleep, { timeout: 12000 }).toBe(true);
+        const rested = (await snap(page)).atoms[0];
+        await drag(page, rested, { x: rested.x, y: rested.y - 80 });
+        expect((await atom(page, rested.id)).y).toBeLessThan(rested.y - 40);
+    });
 });

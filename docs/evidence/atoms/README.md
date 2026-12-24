@@ -1,6 +1,6 @@
 # Atoms toy (track A)
 
-STATUS: lead review fixes applied (2.19.6). Built to the "Atoms" section of `docs/THINGS-THAT-REACT.md`, at `/atoms` with its own selector card. Jest and browser tests pass (chromium and Mobile Chrome). Not played by a person and not tried on a real device.
+STATUS: review fixes applied (2.20.1): rests when still, keyboard reaches the tray. Built to the "Atoms" section of `docs/THINGS-THAT-REACT.md`, at `/atoms` with its own selector card. Jest and browser tests pass (chromium and Mobile Chrome). Not played by a person and not tried on a real device.
 NEXT STEP: play it on a real tablet and phone (hand size, clasp distance, how hard a "firm pull" is, sounds, speech); have the names checked by native speakers.
 
 ## Names need a native check

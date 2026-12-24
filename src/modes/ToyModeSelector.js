@@ -113,7 +113,7 @@ export class ToyModeSelector {
               desc: 'Spin and zoom the Earth, and tap any country to hear its name!',
               borderColor: '#2196F3', bgColor: '#0a2444' },
             { mode: 'atoms',   emoji: '⚛️', title: 'Atoms',
-              desc: 'Balls that hold hands. Join them up and see what they turn into!',
+              desc: 'Balls with hands. See what they turn into when they hold on!',
               borderColor: '#B46CE0', bgColor: '#35154a' },
         ];
 
