@@ -322,3 +322,160 @@ test.describe('Feed with two fingers', () => {
         expect((await one(page, cat)).fed).toEqual({ food: '🍌', n: 1 });
     });
 });
+
+test.describe('Soak', () => {
+    // nothing here has a combining rule with anything else
+    const KINDS = ['apple', 'banana', 'cookie', 'duck', 'dog', 'monkey', 'pizza', 'basket', 'star', 'balloon'];
+
+    /** Every thing there is, wherever it is, plus what the display list holds. */
+    const census = (page) => page.evaluate(() => {
+        const s = window.appRoutes.getGameScene();
+        const inside = s.objects.reduce((n, o) => n + (o.basketItems?.length || 0) + (o.pizzaToppings?.length || 0), 0);
+        const shown = s.objects.reduce((n, o) => n + (o.attachments?.length || 0), 0);
+        const glyphs = s.children.list.filter((c) => c.active !== false && c.visible && c.alpha > 0 && /\p{Extended_Pictographic}/u.test(c.text || '')).length;
+        const discs = s.children.list.filter((c) => c.texture?.key?.startsWith('tt-pizza')).length;
+        const topped = s.objects.filter((o) => o.pizzaToppings?.length).length;
+        // the glyphs that should be on screen: unhidden objects and everything riding on them
+        const want = s.objects.filter((o) => !o.glyphHidden).length +
+            s.objects.reduce((n, o) => n + (o.attachments || []).filter((a) => a.go.text).length, 0);
+        return { total: s.objects.length + inside, inside, shown, glyphs, want, discs, topped, eaten: window.__eaten, made: window.__made };
+    });
+
+    const watchMeals = (page) => page.evaluate(() => {
+        window.__eaten = window.__eaten || 0;
+        window.__made = window.__made || 0;
+        const scene = window.appRoutes.getGameScene();
+        const spawn = scene.spawnAndAnnounce.bind(scene);
+        scene.spawnAndAnnounce = async (...args) => { // a press that missed its target
+            const made = await spawn(...args);
+            if (made) window.__made++;
+            return made;
+        };
+        const feed = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'feed');
+        const real = feed.drop;
+        feed.drop = (dragged, target) => {
+            const food = /food/.test(String(dragged.itemData.categories)) && !/animals/.test(String(dragged.itemData.categories)) ? dragged : target;
+            const size = 1 + (food.pizzaToppings?.length || 0);
+            const done = real(dragged, target);
+            if (done) window.__eaten += size;
+            return done;
+        };
+    });
+
+    test('150 random things done to food, pizzas and baskets lose and double nothing', async ({ page }) => {
+        test.setTimeout(590000);
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const pick = (list) => list[Math.floor(rnd() * list.length)];
+        await watchMeals(page);
+        let placed = 0;
+        const add = async (name) => {
+            await place(page, [emoji(name, 0.12 + 0.75 * rnd(), 0.18 + 0.65 * rnd())]);
+            placed++;
+        };
+        for (const name of ['basket', 'pizza', 'dog', 'apple', 'duck', 'banana']) await add(name);
+        for (let step = 0; step < 150; step++) {
+            const all = await things(page);
+            if (all.length < 5 || (all.length < 9 && rnd() < 0.2)) { await add(pick(KINDS)); continue; }
+            const size = await page.evaluate(() => window.appRoutes.getGameScene().debugSnapshot());
+            const a = pick(all);
+            const b = pick(all.filter((o) => o.id !== a.id));
+            const what = rnd();
+            if (what < 0.65) await dragTo(page, a.id, await at(page, b.id), { steps: 5, hold: 150 });
+            else if (what < 0.85) await tap(page, a.id);
+            else {
+                const to = { x: size.width * (0.1 + 0.8 * rnd()), y: size.height * (0.15 + 0.75 * rnd()) };
+                await dragTo(page, a.id, to, { steps: 4, hold: what < 0.93 ? 0 : 150 });
+            }
+            await page.waitForTimeout(180);
+            if (step === 60) {
+                const v = page.viewportSize();
+                await page.setViewportSize({ width: v.height, height: v.width });
+                await settle(page, 1500);
+            }
+            if (step === 110) {
+                await settle(page, 2000);
+                const before = (await census(page)).total;
+                await page.reload();
+                await waitForScene(page);
+                await settle(page, 1000);
+                await page.evaluate(() => { window.__eaten = 0; window.__made = 0; });
+                await watchMeals(page);
+                await listen(page);
+                expect((await census(page)).total).toBe(before);
+                placed = before;
+            }
+            if (step % 25 === 24) {
+                await settle(page, 2500);
+                const c = await census(page);
+                expect(c.total + c.eaten, `at step ${step}`).toBe(placed + c.made);
+                expect(c.glyphs, `glyphs at step ${step}`).toBe(c.want);
+                expect(c.discs, `pizzas at step ${step}`).toBe(c.topped);
+            }
+        }
+        await settle(page, 2500);
+        const end = await census(page);
+        expect(end.total + end.eaten).toBe(placed + end.made);
+        await page.evaluate(() => window.appRoutes.getGameScene().resetToyState());
+        await settle(page);
+        const clean = await census(page);
+        expect([clean.total, clean.shown, clean.glyphs, clean.discs]).toEqual([0, 0, 0, 0]);
+    });
+});
+
+test.describe('Interrupted', () => {
+    const filled = async (page) => {
+        const [basket] = await place(page, [emoji('basket', 0.5, 0.55)]);
+        for (const name of ['apple', 'duck', 'banana', 'cookie']) await give(page, name, basket);
+        return basket;
+    };
+
+    test('picking the basket up mid-pour keeps what has not fallen out', async ({ page }) => {
+        const basket = await filled(page);
+        await tap(page, basket);
+        await page.waitForTimeout(330);
+        const p = await at(page, basket);
+        await dragTo(page, basket, { x: p.x, y: p.y - 120 });
+        await settle(page, 1500);
+        const all = await things(page);
+        const inside = all.find((o) => o.id === basket).basket.length;
+        expect(inside).toBeGreaterThan(0);
+        expect(inside).toBeLessThan(4);
+        expect(all.length - 1 + inside).toBe(4);
+    });
+
+    test('a rotation mid-pour and mid-meal loses nothing', async ({ page }) => {
+        const basket = await filled(page);
+        const [dog] = await place(page, [emoji('dog', 0.2, 0.2)]);
+        const [pie] = await place(page, [emoji('pie', 0.8, 0.2)]);
+        await dragOnto(page, pie, dog);
+        await tap(page, basket);
+        await page.waitForTimeout(350);
+        const v = page.viewportSize();
+        await page.setViewportSize({ width: v.height, height: v.width });
+        await settle(page, 2000);
+        const all = await things(page);
+        expect(all.reduce((n, o) => n + 1 + o.basket.length, 0)).toBe(6); // basket, dog, four things
+        expect(await page.evaluate(() => window.appRoutes.getGameScene().objects.every((o) => Math.abs(o.angle) < 8))).toBe(true);
+    });
+});
+
+test.describe('Reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('with reduced motion the basket pours and animals eat without swinging or squashing', async ({ page }) => {
+        const [basket] = await place(page, [emoji('basket', 0.5, 0.55)]);
+        for (const name of ['apple', 'duck', 'banana', 'cookie']) await give(page, name, basket);
+        await tap(page, basket);
+        await settle(page, 1800);
+        expect(await things(page)).toHaveLength(5);
+        const [dog] = await place(page, [emoji('dog', 0.5, 0.15)]);
+        const [pie] = await place(page, [emoji('pie', 0.85, 0.85)]);
+        await dragOnto(page, pie, dog);
+        await page.waitForTimeout(220);
+        const scale = await page.evaluate(() => { const o = window.appRoutes.getGameScene().objects.find((x) => x.itemData.en === 'Dog'); return o.scaleX / o.scaleY; });
+        expect(scale).toBeCloseTo(1, 2);
+        await settle(page);
+        expect((await said(page)).at(-1)).toBe('one pie');
+    });
+});

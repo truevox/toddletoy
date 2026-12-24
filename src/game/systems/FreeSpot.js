@@ -23,7 +23,7 @@ export function findFreeSpot(ctx, self, others, nOthers, out) {
             let free = true;
             for (let i = 0; i < nOthers && free; i++) {
                 const o = others[i];
-                if (o === self) continue;
+                if (!o || o === self) continue; // null: a plaything owns it
                 if (x + self.l < o.x + o.r + gap && o.x + o.l < x + self.r + gap &&
                     y + self.t < o.y + o.b + gap && o.y + o.t < y + self.b + gap) free = false;
             }
