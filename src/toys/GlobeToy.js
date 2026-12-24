@@ -177,7 +177,7 @@ export class GlobeToy {
   }
 
   redraw() { this._dirty = true; this._requestFrame(); }
-  onThingStart() { this._clearIdleTimers(); this._lastInteract = performance.now(); this.play.onUserInput(); }
+  onThingStart(kind) { if (kind === 'boat') { this._vLon = this._vLat = 0; this._fly = null; } this._clearIdleTimers(); this._lastInteract = performance.now(); this.play.onUserInput(); }
   onThingEnd() { this._poke(); this.redraw(); this._syncDebug(); }
 
   clearSelection() {
@@ -374,7 +374,7 @@ export class GlobeToy {
       }
     }
 
-    const hopping = this.things.update(now);
+    const hopping = this.things.update(now, dt);
     if (hopping || this._hopping) this._dirty = true; // includes one last frame to land
     if (hopping) moving = true;
     this._hopping = hopping;

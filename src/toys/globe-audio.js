@@ -67,6 +67,9 @@ export class GlobeAudio {
     return this._play([[freq, freq * 1.5, 0, 0.11, 0.5, 'triangle'], [freq * 1.25, freq, 0.13, 0.16, 0.45, 'triangle']]);
   }
 
+  /** The boat's two-tone hoot. */
+  toot() { return this._play([[233, 233, 0, 0.18, 0.45, 'triangle'], [294, 294, 0.2, 0.28, 0.45, 'triangle']]); }
+
   /** Release the AudioContext (it is recreated lazily on the next sound). */
   close() {
     try { const p = this.ctx?.close?.(); if (p && p.catch) p.catch(() => {}); } catch (_) { /* ignore */ }

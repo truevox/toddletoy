@@ -1,11 +1,13 @@
 /**
- * The things to play with on the globe (the Sun and the animals): who a press
+ * The things to play with on the globe (the Sun, the animals and the boat): who a press
  * belongs to, and drawing them in the right order. A press that lands on none of
  * them is left to the globe's own gestures.
  */
 import { NightLayer, drawSun } from './globe-night.js';
 import { sunDirection, keepClear } from './globe-sun.js';
+import { vecLon, vecLat } from './globe-boat.js';
 import { Critters } from './globe-critters.js';
+import { Ship } from './globe-ship.js';
 import { makeView } from './globe-math.js';
 import { speakableLanguages, SPEECH_LANG } from './globe-intl.js';
 
@@ -17,10 +19,11 @@ export class GlobeThings {
     this.toy = toy;
     this.night = new NightLayer();
     this.critters = new Critters();
+    this.ship = new Ship(toy._countries);
     this.sunPref = { ...SUN_START };
     this.sunPos = { x: 0, y: 0 };
     this.sunVec = sunDirection(SUN_START.u, SUN_START.v);
-    this.held = new Map(); // pointerId -> 'sun'
+    this.held = new Map(); // pointerId -> 'sun' | 'boat'
   }
 
   get active() { return this.held.size > 0; }
@@ -37,8 +40,9 @@ export class GlobeThings {
 
   _animalAt(x, y) { return this.critters.hit(x, y, this._view(), this.toy.renderer); }
 
-  /** Which thing is under (x, y)? An animal wins over the Sun. */
+  /** Which thing is under (x, y)? The boat first, then an animal, then the Sun. */
   hit(x, y) {
+    if (this.ship.hit(x, y, this._view(), this.toy.renderer)) return 'boat';
     if (this._animalAt(x, y)) return 'animal';
     const s = this.sunPos;
     if (Math.hypot(x - s.x, y - s.y) <= Math.max(28, this.sunRadius() + 8)) return 'sun';
@@ -52,7 +56,8 @@ export class GlobeThings {
     // animals are poked by a tap, so a drag that starts on one still turns the globe
     if (!kind || kind === 'animal' || this._holds(kind)) return false;
     this.held.set(e.pointerId, kind);
-    this.toy.onThingStart();
+    this.toy.onThingStart(kind);
+    if (kind === 'boat') this.toy.audio.toot();
     this._drag(kind, p);
     return true;
   }
@@ -69,6 +74,7 @@ export class GlobeThings {
     if (!kind) return false;
     this.held.delete(e.pointerId);
     if (kind === 'sun') { this._store(); this.place(); }
+    else this.ship.letGo(performance.now());
     this.toy.onThingEnd();
     return true;
   }
@@ -78,6 +84,8 @@ export class GlobeThings {
       const { w, h } = this.toy.renderer;
       this.sunPos = keepClear(p.x, p.y, this.sunRadius(), w, h);
       this._light();
+    } else {
+      this.ship.steer(p.x, p.y);
     }
     this.toy.redraw();
   }
@@ -135,14 +143,19 @@ export class GlobeThings {
     toy.speakNames(names);
   }
 
-  /** True while something is still animating. */
-  update(now) { return this.critters.moving(now); }
+  /** Move the boat; true while something is still animating. */
+  update(now, dt) {
+    this.ship.update(now, dt, this.toy, this._view());
+    const boat = !this.toy.reducedMotion() && this.ship.moving(now);
+    return this._holds('boat') || boat || this.critters.moving(now);
+  }
 
   /** Drop every finger (leaving the page). */
   release() {
     if (this._holds('sun')) this._store();
     this.held.clear();
     this.critters.reset();
+    this.ship.reset();
   }
 
   /** Over the countries: the dark side and its lights. */
@@ -153,7 +166,9 @@ export class GlobeThings {
 
   /** On the ground, under the names. */
   drawGround(ctx, r, view) {
-    this.critters.draw(ctx, view, r, performance.now(), this.toy.reducedMotion());
+    const now = performance.now(), still = this.toy.reducedMotion();
+    this.critters.draw(ctx, view, r, now, still);
+    this.ship.draw(ctx, view, r, now, still);
   }
 
   drawTop(ctx) {
@@ -171,5 +186,10 @@ export class GlobeThings {
       if (p.z > 0.4) list.push([a.id, Math.round(b.left + p.x), Math.round(b.top + p.y)]);
     }
     d.animals = JSON.stringify(list);
+    const s = this.ship.project(view, this.toy.renderer);
+    d.boat = s.z > 0.15 ? `${Math.round(b.left + s.x)},${Math.round(b.top + s.y)}` : '';
+    const lon = vecLon(this.ship.boat.v), lat = vecLat(this.ship.boat.v);
+    d.boatPos = `${lon.toFixed(2)},${lat.toFixed(2)}`;
+    d.boatLand = this.ship.isLand(lon, lat) ? '1' : '0';
   }
 }

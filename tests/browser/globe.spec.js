@@ -128,3 +128,41 @@ test.describe('the animals', () => {
         for (const id of ['panda', 'koala', 'kangaroo', 'octopus']) expect(list[id]).toBeUndefined();
     });
 });
+
+const boatPos = async page => (await root(page).getAttribute('data-boat-pos')).split(',').map(Number);
+
+test.describe('the little boat', () => {
+    test('follows the finger over water and stops at the shore', async ({ page }) => {
+        const c = collectErrors(page);
+        const [lon0] = await boatPos(page);
+        const boat = await point(page, 'data-boat');
+        const lon = await root(page).getAttribute('data-lon');
+        const africa = (await animals(page)).camel; // the middle of Algeria
+        await page.mouse.move(boat.x, boat.y);
+        await page.mouse.down();
+        await page.mouse.move(africa.x, africa.y, { steps: 3 });
+        await page.waitForTimeout(1500);
+        await page.mouse.up();
+        const [lon1] = await boatPos(page);
+        expect(lon1).toBeGreaterThan(lon0 + 10);
+        expect(lon1).toBeLessThan(0);
+        await expect(root(page)).toHaveAttribute('data-boat-land', '0');
+        await expect(root(page)).toHaveAttribute('data-selected', '');
+        await expect(root(page)).toHaveAttribute('data-lon', lon); // the drag was the boat's, not the globe's
+        expect(c.all()).toEqual([]);
+    });
+
+    test('held near the edge, the globe turns to follow it', async ({ page }) => {
+        const vp = page.viewportSize();
+        const lat0 = Number(await root(page).getAttribute('data-lat'));
+        const boat = await point(page, 'data-boat');
+        await page.mouse.move(boat.x, boat.y);
+        await page.mouse.down();
+        // below the globe: open Atlantic nearly all the way south
+        await page.mouse.move(vp.width / 2 + 100, vp.height - 3, { steps: 6 });
+        await page.waitForTimeout(2500);
+        await page.mouse.up();
+        expect(Number(await root(page).getAttribute('data-lat'))).toBeLessThan(lat0 - 5);
+        await expect(root(page)).toHaveAttribute('data-boat-land', '0');
+    });
+});
