@@ -318,13 +318,15 @@ The multi-mode architecture, the six educational game modes, achievements, progr
 and learning analytics were dropped by the owner: ToddleToy is a toy, not a game. Their good ideas live on as things
 that react to what the child does. Design and plan: docs/THINGS-THAT-REACT.md. (The old text is in git history.)
 
-- [ ] F Foundation: playthings hooks, attachments, step speech, cues
-- [ ] S1 Feed the animal, pizza, basket
-- [ ] S2 Rocket, animal parade
-- [ ] S3 Bubbles
-- [ ] G Globe: the Sun and city lights, animals, boat
-- [ ] O Solar System: comet, ball
-- [ ] A Atoms toy
+- [x] F Foundation: playthings hooks, attachments, step speech, cues
+- [x] S1 Feed the animal, pizza, basket
+- [x] S2 Rocket, animal parade
+- [x] S3 Bubbles
+- [x] G Globe: the Sun and city lights, animals, boat
+- [x] O Solar System: comet, ball
+- [x] A Atoms toy
+
+Open for all of the above: real-device check, a play test with a child, and a native-speaker check of the new names (globe animals, atoms elements and molecules).
 
 ### Phase 25: Family Photo Mode & Custom Emoji Features (Medium Priority)
 

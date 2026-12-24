@@ -341,6 +341,39 @@ export const documentationSections = [
   },
 
   {
+    id: 'things-that-react',
+    title: 'Things That React',
+    icon: '📦',
+    content: `
+      <h2>Things That React</h2>
+      <p>Some things in the sandbox respond to what your child does with them. Nothing is scored, and nothing asks for a particular result.</p>
+
+      <ul>
+        <li><strong>Bubbles:</strong> Press on empty space and keep it still for about half a second: a bubble grows round the new thing. Let go and it floats away, taking what is inside with it. Some bubbles are empty. Touch one to pop it: the thing inside drops out and says its name.</li>
+        <li><strong>Feeding:</strong> Drop food on an animal, or an animal on food. The animal takes three bites and says "one banana", then "two bananas". It never gets full.</li>
+        <li><strong>Pizza:</strong> Drop anything on a pizza slice and it becomes a whole pizza with that thing on top, up to eight toppings. Tap the pizza to hear what is on it.</li>
+        <li><strong>Basket:</strong> Drop things in and the basket counts them aloud. Tap it and everything tips out again.</li>
+        <li><strong>Rocket:</strong> Drop a number on the rocket to count it down aloud. It takes off, and a little later floats back down. A quick flick launches it without a count.</li>
+        <li><strong>Parade:</strong> Drop an animal on another animal and they march in a line, calling their names from the front. Tap one to start the march again.</li>
+      </ul>
+
+      <p>Parents can turn these off with the "Things react to each other" switch under Advanced settings. It is on by default. In Grid Mode they are always off.</p>
+    `
+  },
+
+  {
+    id: 'other-toys',
+    title: 'Globe, Solar System and Atoms',
+    icon: '🌍',
+    content: `
+      <h2>Globe, Solar System and Atoms</h2>
+      <p><strong>World Globe:</strong> Drag the Sun to make day and night, with city lights on the dark side. Tap an animal to hear its name. Drag the little boat across the water; it stays on the water.</p>
+      <p><strong>Solar System:</strong> Drag a comet out of its tray and flick it, and the Sun's pull bends its path. Drop a ball near a planet and it falls at that planet's gravity.</p>
+      <p><strong>Atoms:</strong> Balls with hands. Hydrogen has one hand, oxygen two, nitrogen three and carbon four. Bring two together and they clasp. When every hand is holding a known molecule, such as water, it turns into that molecule and its name is said.</p>
+    `
+  },
+
+  {
     id: 'grid-mode',
     title: 'Grid Mode',
     icon: '📐',
