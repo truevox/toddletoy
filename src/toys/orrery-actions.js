@@ -142,7 +142,7 @@ export function hintsFrame(t) {
   const S = t.S, w = t._wall;
   S.ghost.on = false;
   S.pulse = !t.hinted.tapped && t.mode === 'orbit' ? EARTH_INDEX : -1;
-  if (t.hinted.dragged || t.mode !== 'orbit' || t.sel >= 0 || t.reduced || w < 1.2 || t.time.dragging) return;
+  if (t.hinted.dragged || t.mode !== 'orbit' || t.sel >= 0 || t.tray.holding || t.reduced || w < 1.2 || t.time.dragging) return;
   const cyc = (w - 1.2) % 7.5, DUR = 2.4;
   if (cyc > DUR) return;
   const p = cyc / DUR, e = p * p * (3 - 2 * p), a = 0.4 + e * 1.7;
@@ -161,6 +161,7 @@ export function resetState(t) {
   u.compare.setAttribute('aria-pressed', 'false');
   setDisabled(t, false); setSelected(u, -1);
   t.S.pulse = -1; t.S.ghost.on = false;
+  t.tray.clear();
 }
 
 export function tapAt(t, x, y) {

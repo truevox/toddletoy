@@ -363,7 +363,20 @@ test.describe('Parade', () => {
     });
 });
 
-test('a long muddle of rockets, numbers and animals loses nothing', async ({ context, page }) => {
+/** A bubble may carry a thing off the top: note it, so that nothing else can go missing unnoticed. */
+const noteFloated = (page) => page.evaluate(() => {
+    const s = window.appRoutes.getGameScene();
+    const bubbles = s.playthings.modules.find((m) => m.id === 'bubbles');
+    const original = s.removeObject.bind(s);
+    s.removeObject = (o) => {
+        if (!o.rebuilding && bubbles.list.some((b) => b.thing === o)) {
+            sessionStorage.setItem('floated', (sessionStorage.getItem('floated') || '') + o.itemData.en + ',');
+        }
+        return original(o);
+    };
+});
+
+test('a long muddle of rockets, numbers, animals and bubbles loses nothing', async ({ context, page }) => {
     test.setTimeout(240000);
     await skipOnboarding(context);
     await seedConfig(context, CONFIG);
@@ -371,6 +384,7 @@ test('a long muddle of rockets, numbers and animals loses nothing', async ({ con
     await enterSandbox(page);
     const cast = ['rocket', 'rocket', 'cat', 'dog', 'pig', 'cow', 'duck', 'monkey'];
     await place(page, cast.map((name, i) => items.emoji(name, 0.2 + 0.3 * (i % 3), 0.2 + 0.28 * Math.floor(i / 3))));
+    await noteFloated(page);
 
     let seed = 7; // the same muddle every run
     const rand = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
@@ -383,7 +397,7 @@ test('a long muddle of rockets, numbers and animals loses nothing', async ({ con
     }, rand(1000));
 
     for (let i = 0; i < 150; i++) {
-        const what = rand(20);
+        const what = rand(24);
         const o = await box(), v = await view(page);
         const a = await pick(), b = await pick();
         const spot = { x: 20 + rand(v.width - 40), y: 80 + rand(v.height - 100) };
@@ -402,6 +416,7 @@ test('a long muddle of rockets, numbers and animals loses nothing', async ({ con
         else if (what < 17) {                                  // a number turns up (on something, or not)
             if ((await all(page)).filter((x) => x.type === 'number').length < 4) await place(page, [items.number(rand(4), spot.x / v.width, spot.y / v.height)]);
         } else if (what < 19) await page.waitForTimeout(1200);
+        else if (what < 22) await go(spot, spot, 1, 900);     // hold: perhaps a bubble (or a tap on what is there)
         else if (rand(2)) {
             const size = page.viewportSize();
             await page.setViewportSize({ width: size.height, height: size.width });
@@ -410,6 +425,7 @@ test('a long muddle of rockets, numbers and animals loses nothing', async ({ con
             await page.waitForTimeout(300);
             await page.reload();
             await waitForScene(page);
+            await noteFloated(page);
             await page.waitForTimeout(700);
         }
     }
@@ -426,7 +442,8 @@ test('a long muddle of rockets, numbers and animals loses nothing', async ({ con
             inside: o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height }));
     });
     // (a press that just misses a moving animal makes something new: extras are fine, losses are not)
-    const there = end.map((x) => String(x.en).toLowerCase());
+    const floated = (await page.evaluate(() => sessionStorage.getItem('floated') || '')).split(',');
+    const there = [...end.map((x) => x.en), ...floated].map((x) => String(x).toLowerCase());
     for (const name of new Set(cast)) {
         expect(there.filter((x) => x === name).length, name).toBeGreaterThanOrEqual(cast.filter((x) => x === name).length);
     }

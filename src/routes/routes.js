@@ -19,10 +19,12 @@ export class AppRoutes {
         this.game = null;
         this.orreryToy = null;
         this.globeToy = null;
+        this.atomsToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
         this._OrreryToyClass = null;
+        this._AtomsToyClass = null;
         this._gameModulePromise = null;
 
         this.currentScreen = null;
@@ -60,6 +62,11 @@ export class AppRoutes {
         // Globe toy
         this.router.addRoute('/globe', () => {
             this.showGlobeScreen();
+        });
+
+        // Atoms toy
+        this.router.addRoute('/atoms', () => {
+            this.showAtomsScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -223,6 +230,31 @@ export class AppRoutes {
         document.title = 'ToddleToy – World Globe';
     }
 
+    // ── Atoms ────────────────────────────────────────────────────────────────
+    async showAtomsScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'atoms';
+        document.title = 'ToddleToy – Atoms';
+
+        if (!this.atomsToy) {
+            if (!this._AtomsToyClass) {
+                try {
+                    const mod = await import('../toys/atoms/AtomsToy.js');
+                    this._AtomsToyClass = mod.AtomsToy;
+                } catch (err) {
+                    console.error('AtomsToy failed to load:', err);
+                    this.router.replace('/');
+                    return;
+                }
+            }
+            if (this.router.getCurrentRoute() !== '/atoms') return;
+            if (!this.atomsToy) this.atomsToy = new this._AtomsToyClass(this.router, this.configManager);
+        }
+
+        if (this.router.getCurrentRoute() !== '/atoms') return;
+        this.atomsToy.show();
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -252,6 +284,9 @@ export class AppRoutes {
                 break;
             case 'globe':
                 if (this.globeToy) this.globeToy.hide();
+                break;
+            case 'atoms':
+                if (this.atomsToy) this.atomsToy.hide();
                 break;
         }
     }

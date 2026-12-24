@@ -35,9 +35,10 @@ describe('ToyModeSelector', () => {
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    test('keyboard Enter/Space still activate; all three toys are reachable', () => {
+    test('keyboard Enter/Space still activate; all four toys are reachable', () => {
         cards[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[2].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe']);
+        cards[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe', '/atoms']);
     });
 });

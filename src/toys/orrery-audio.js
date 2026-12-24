@@ -89,6 +89,71 @@ export class Chimes {
     return ok;
   }
 
+  /** A short filtered hiss: the raw material of puffs and fizzes. */
+  _noise(freq, delay, dur, peak, type = 'lowpass') {
+    try {
+      const ac = this._ctx();
+      if (!ac) return false;
+      if (ac.state === 'suspended') ac.resume?.();
+      if (!this.noiseBuf || this.noiseBuf.ac !== ac) {
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.8), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        this.noiseBuf = { ac, buf };
+      }
+      const t0 = ac.currentTime + delay;
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = this.noiseBuf.buf;
+      f.type = type; f.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.onended = () => { this.live.delete(src); try { src.disconnect(); f.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
+      this.live.add(src);
+      src.start(t0);
+      src.stop(t0 + dur + 0.05);
+      return true;
+    } catch (_) { return false; }
+  }
+
+  /** The little noise a thing in the tray makes when poked. */
+  blip(i = 0) {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    return this._note(i ? 420 : 880, 0, 0.18, 0.16 * v);
+  }
+
+  /** A comet falling into the Sun: a soft "pff". */
+  pff() {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    return this._noise(1100, 0, 0.45, 0.22 * v);
+  }
+
+  /** A ball landing on rock; strength 0..1. */
+  boop(strength = 1) {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    return this._note(150 + 110 * strength, 0, 0.16, v * (0.05 + 0.2 * strength));
+  }
+
+  /** A ball going deep into a giant's clouds. */
+  thump() {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    this._noise(260, 0, 0.5, 0.2 * v);
+    return this._note(62, 0, 0.55, 0.32 * v);
+  }
+
+  /** A ball in the Sun. */
+  fizz() {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    this._noise(5200, 0.12, 0.5, 0.08 * v, 'highpass');
+    return this._noise(3800, 0, 0.6, 0.13 * v, 'highpass');
+  }
+
   close() {
     this.live.forEach(o => { try { o.stop(); } catch (_) { /* ignore */ } });
     this.live.clear();

@@ -19,6 +19,7 @@ import { layoutLabels, computeAnchors } from './globe-labels.js';
 import { speakableLanguages, localisedNames } from './globe-intl.js';
 import { metaFor } from './globe-meta.js';
 import { GlobePlay } from './globe-play.js';
+import { GlobeThings } from './globe-things.js';
 
 const IDLE_BEFORE_SPIN_MS = 3500;
 const SPIN_DEG_PER_MS = 6 / 1000;
@@ -48,7 +49,7 @@ export class GlobeToy {
     this._dragged = false; this._tapped = false;
     this.particles = new Particles();
     this.audio = new GlobeAudio(configManager);
-    this.play = null;
+    this.play = null; this.things = null;
     this._frame = now => this._onFrame(now);
     this._onResize = () => { this._resize(); this._requestFrame(); };
   }
@@ -64,6 +65,7 @@ export class GlobeToy {
       window.addEventListener('orientationchange', this._onResize);
     }
     this._resize();
+    this.things.debug(this.container.dataset);
     this._last = 0;
     this._lastInteract = performance.now() - IDLE_BEFORE_SPIN_MS + 1200;
     this._dirty = true;
@@ -79,6 +81,7 @@ export class GlobeToy {
     this._vLon = this._vLat = 0;
     this.particles.clear();
     if (this.tracker) this.tracker.reset();
+    if (this.things) this.things.release();
     if (this.play) this.play.onHide();
     if (this.ui) { this.ui.hideCard(); this.ui.dispose(); }
     window.removeEventListener('resize', this._onResize);
@@ -92,7 +95,7 @@ export class GlobeToy {
     this.hide();
     this.audio.dispose();
     if (this.container && this.container.parentNode) this.container.parentNode.removeChild(this.container);
-    this.container = null; this.renderer = null; this.canvas = null; this.infoPanel = null; this.ui = null; this.play = null;
+    this.container = null; this.renderer = null; this.canvas = null; this.infoPanel = null; this.ui = null; this.play = null; this.things = null;
   }
 
   setView(lon, lat) {
@@ -110,6 +113,7 @@ export class GlobeToy {
     this.infoPanel = this.ui.infoPanel;
     document.body.appendChild(this.container);
     this.renderer = new GlobeRenderer(this.ui.bg, this.canvas);
+    this.things = new GlobeThings(this);
 
     this.tracker = new GestureTracker({
       onStart: () => { this._clearIdleTimers(); this._lastInteract = performance.now(); this._vLon = this._vLat = 0; this._fly = null; this.play.onUserInput(); },
@@ -120,10 +124,14 @@ export class GlobeToy {
       onEnd: ({ fling }) => { if (!fling) this._vLon = this._vLat = 0; this._poke(); this._requestFrame(); },
     });
     const c = this.canvas;
-    c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ } this.tracker.down(e); });
-    c.addEventListener('pointermove', e => this.tracker.move(e));
-    c.addEventListener('pointerup', e => this.tracker.up(e, false));
-    c.addEventListener('pointercancel', e => this.tracker.up(e, true));
+    // A press on the Sun (or another thing) belongs to it; the rest turn the globe.
+    c.addEventListener('pointerdown', e => {
+      try { c.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
+      if (!this.things.down(e)) this.tracker.down(e);
+    });
+    c.addEventListener('pointermove', e => { if (!this.things.move(e)) this.tracker.move(e); });
+    c.addEventListener('pointerup', e => { if (!this.things.up(e)) this.tracker.up(e, false); });
+    c.addEventListener('pointercancel', e => { if (!this.things.up(e)) this.tracker.up(e, true); });
     c.addEventListener('wheel', e => {
       e.preventDefault();
       this._setZoom(zoomFromWheel(this.zoom, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, e.ctrlKey));
@@ -140,6 +148,7 @@ export class GlobeToy {
     this.layout = l;
     this.renderer.resize(w, h, dpr, l.cx, l.cy, l.R);
     this.renderer.setZoom(this.zoom);
+    this.things.place();
     this._dirty = true;
   }
 
@@ -164,11 +173,17 @@ export class GlobeToy {
     if (this._sel) this._idle.sel = this.after(SELECT_HOLD_MS, () => this.clearSelection());
     if (this.zoom > ZOOM_MIN + 0.05) this._idle.home = this.after(HOME_IDLE_MS, () => this.goHome());
     this.play.armHint();
+    this.things.place();
   }
+
+  redraw() { this._dirty = true; this._requestFrame(); }
+  onThingStart(kind) { if (kind === 'boat') { this._vLon = this._vLat = 0; this._fly = null; } this._clearIdleTimers(); this._lastInteract = performance.now(); this.play.onUserInput(); }
+  onThingEnd() { this._poke(); this.redraw(); this._syncDebug(); }
 
   clearSelection() {
     this._sel = null; this._dirty = true;
     this.ui.hideCard();
+    this.things.place();
     this._lastInteract = performance.now() - IDLE_BEFORE_SPIN_MS + 1000;
     this._requestFrame();
   }
@@ -178,6 +193,8 @@ export class GlobeToy {
     this.zoom = clampZoom(z);
     if (this.renderer) this.renderer.setZoom(this.zoom);
     if (this.ui) this.ui.setZoomState(this.zoom, ZOOM_MIN, ZOOM_MAX);
+    const home = this.zoom > ZOOM_MIN + 0.05; // the home button comes and goes
+    if (home !== this._hadHome) { this._hadHome = home; if (this.things) this.things.place(); }
     this._dirty = true;
   }
 
@@ -213,6 +230,7 @@ export class GlobeToy {
   }
 
   _doubleTap(x, y) {
+    if (this.things.tap(x, y, true)) return; // poking an animal twice is not a zoom
     const ll = this._unprojectClient(x, y);
     if (this.zoom < 2) this.flyTo(ll ? ll.lon : this.lon, ll ? ll.lat : this.lat, 2.8, { dur: 450 });
     else this.goHome();
@@ -236,6 +254,7 @@ export class GlobeToy {
 
   _handleTap(clientX, clientY) {
     if (!this.renderer || !this._countries) return;
+    if (this.things.tap(clientX, clientY)) { this._pulse = null; this.play.onFirstTap(); return; }
     const h = this._hit(clientX, clientY);
     if (h.space) { this.play.onSpaceTap(); return; }
     this._pulse = null; this.play.onFirstTap();
@@ -260,6 +279,7 @@ export class GlobeToy {
     if (meta && meta.capital) more.push(['🏛 CAPITAL', meta.capital]);
     for (const n of names.slice(1)) more.push([n.code.toUpperCase(), n.name]);
     this.ui.showCard({ flag: country.flag, name: names[0].name, sub: meta ? meta.continent : '', more });
+    this.things.place();
     this.ui.announce(`${names[0].name}${meta ? ', ' + meta.continent : ''}`);
     if (!silent) {
       this.audio.pop();
@@ -273,10 +293,21 @@ export class GlobeToy {
   selectOcean() {
     this._sel = null;
     this.ui.showCard({ flag: '🌊', name: 'Ocean', sub: '', more: [] });
+    this.things.place();
     this.ui.announce('Ocean');
     this.audio.pop();
     speakText(this.configManager, 'Ocean', 1.1, 'en-US');
     this._dirty = true; this._requestFrame();
+  }
+
+  /** An animal's card. It is not a country: no selection, no passport. */
+  showAnimal(card) {
+    this._sel = null;
+    this.ui.showCard(card);
+    this.things.place();
+    this.ui.announce(card.name);
+    this.redraw();
+    this._syncDebug();
   }
 
   speakNames(names) {
@@ -345,6 +376,10 @@ export class GlobeToy {
       }
     }
 
+    const hopping = this.things.update(now, dt);
+    if (hopping || this._hopping) this._dirty = true; // includes one last frame to land
+    if (hopping) moving = true;
+    this._hopping = hopping;
     const sel = this._selState(now);
     if (sel && sel.active) { moving = true; this._dirty = true; }
     if (this.particles.active) { this.particles.update(dt); moving = true; this._dirty = true; }
@@ -354,7 +389,7 @@ export class GlobeToy {
       moving = true; this._dirty = true;
     } else if (this._pulse) { this._pulse = null; this._dirty = true; }
 
-    const interacting = this.tracker.pointerCount > 0 || !!this._fly || Math.abs(this._vLon) > MIN_VELOCITY || Math.abs(this._vLat) > MIN_VELOCITY;
+    const interacting = this.tracker.pointerCount > 0 || this.things.active || !!this._fly || Math.abs(this._vLon) > MIN_VELOCITY || Math.abs(this._vLat) > MIN_VELOCITY;
     if (this.renderer.setQuality(interacting)) this._dirty = true;
 
     if (this._dirty) {
@@ -363,7 +398,7 @@ export class GlobeToy {
       const r = this.renderer;
       const labels = layoutLabels({ view, S: r.S, cx: r.cx, cy: r.cy, w: r.w, h: r.h, zoom: this.zoom,
         scale: this.layout ? this.layout.labelScale : 1, countries: this._countries });
-      r.draw(view, this._countries, sel, { pulse, labels, particles: this.particles });
+      r.draw(view, this._countries, sel, { pulse, labels, particles: this.particles, things: this.things });
     }
     if (moving) {
       this._raf = requestAnimationFrame(this._frame);
@@ -383,6 +418,7 @@ export class GlobeToy {
     d.selLat = this._sel && this._sel.country.anchor ? this._sel.country.anchor.lat.toFixed(2) : '';
     d.pulse = this._pulse ? this._pulse.country.name : '';
     d.flying = this._fly ? '1' : '0';
+    this.things.debug(d);
   }
 
   distanceTo(country) {

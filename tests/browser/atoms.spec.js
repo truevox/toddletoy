@@ -1,0 +1,175 @@
+import { test, expect } from '@playwright/test';
+import { gotoSelector, skipOnboarding, collectErrors, ATOMS_CARD } from './helpers/app.js';
+
+/**
+ * Atoms (/atoms): real pointer input on the canvas; outcomes are read from the
+ * toy's snapshot (what is on screen) and from what it says.
+ */
+const snap = page => page.evaluate(() => window.appRoutes.atomsToy.snapshot());
+const said = page => page.evaluate(() => window.__said.slice());
+
+async function open(page, context) {
+    await skipOnboarding(context);
+    await context.addInitScript(() => {
+        window.__said = [];
+        const synth = { speak: u => window.__said.push(u.text), cancel() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {} };
+        Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+        window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    });
+    await page.goto('/atoms');
+    await expect(page.locator('#atoms-toy canvas')).toBeVisible();
+    await page.waitForFunction(() => !!window.appRoutes?.atomsToy?.snapshot());
+}
+
+/** Move the held mouse at a child's pace (instant jumps count as a yank). */
+async function glide(page, from, to, ms = 500) {
+    const steps = Math.max(2, Math.round(ms / 25));
+    for (let i = 1; i <= steps; i++) {
+        await page.mouse.move(from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps);
+        await page.waitForTimeout(25);
+    }
+}
+
+async function drag(page, from, to, ms) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await glide(page, from, to, ms);
+    await page.mouse.up();
+}
+
+/** Drag a new ball of element `el` out of the tray to `to`. */
+async function fromTray(page, el, to) {
+    const s = await snap(page);
+    await drag(page, s.tray.find(t => t.el === el), to);
+}
+
+const atom = async (page, id) => (await snap(page)).atoms.find(a => a.id === id);
+const centre = async page => {
+    const s = await snap(page);
+    return { x: page.viewportSize().width / 2, y: s.trayTop * 0.45, r: s.r };
+};
+
+async function makeWater(page) {
+    const c = await centre(page);
+    await fromTray(page, 'O', c);
+    await fromTray(page, 'H', { x: c.x - c.r * 2.6, y: c.y });
+    let s = await snap(page);
+    const o = s.atoms.find(a => a.el === 'O');
+    await fromTray(page, 'H', { x: o.x + c.r * 2.6, y: o.y });
+    await expect.poll(async () => (await snap(page)).finished).toEqual(['h2o']);
+    s = await snap(page);
+    return { c, o: s.atoms.find(a => a.el === 'O'), h: s.atoms.find(a => a.el === 'H') };
+}
+
+test.describe('Atoms toy', () => {
+    test('the selector card opens it, Back leaves, and nothing is left behind', async ({ page, context }) => {
+        const errors = collectErrors(page);
+        await skipOnboarding(context);
+        await gotoSelector(page);
+        await page.locator(ATOMS_CARD).click();
+        await expect(page).toHaveURL(/\/atoms$/);
+        await expect(page).toHaveTitle(/Atoms/);
+        await expect(page.locator('#atoms-toy canvas')).toBeVisible();
+        await page.waitForFunction(() => !!window.appRoutes.atomsToy?.snapshot());
+        const s = await snap(page);
+        await page.mouse.click(s.tray[0].x, s.tray[0].y);
+        await expect.poll(async () => (await snap(page)).atoms.length).toBe(1);
+        await page.locator('#atoms-toy button:has-text("Back")').click();
+        await expect(page.locator('#toy-mode-selector')).toBeVisible();
+        await expect(page.locator('#atoms-toy')).toBeHidden();
+        await page.locator(ATOMS_CARD).click();
+        await expect(page.locator('#atoms-toy')).toBeVisible();
+        expect((await snap(page)).atoms).toHaveLength(0);
+        expect(await page.locator('#atoms-toy').count()).toBe(1);
+        expect(errors.all()).toEqual([]);
+    });
+
+    test('a tap on a tray ball pops one out above the tray', async ({ page, context }) => {
+        await open(page, context);
+        const s = await snap(page);
+        for (const t of s.tray) await page.mouse.click(t.x, t.y);
+        await page.waitForTimeout(800);
+        const now = await snap(page);
+        expect(now.atoms.map(a => a.el).sort()).toEqual(['C', 'H', 'N', 'O']);
+        for (const a of now.atoms) expect(a.y).toBeLessThan(now.trayTop - now.r);
+        expect(now.holds).toEqual([]);
+    });
+
+    test('hydrogen and oxygen become water, named once and again on a tap', async ({ page, context }) => {
+        const errors = collectErrors(page);
+        await open(page, context);
+        const { o } = await makeWater(page);
+        expect((await snap(page)).holds).toHaveLength(2);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('Water');
+        expect((await said(page)).filter(t => t === 'Water')).toHaveLength(1);
+        expect(await said(page)).toContain('Agua');
+        const now = await atom(page, o.id);
+        await page.mouse.click(now.x, now.y);
+        await expect.poll(async () => (await said(page)).filter(t => t === 'Water').length).toBe(2);
+        expect(errors.all()).toEqual([]);
+    });
+
+    test('a gentle drag carries the whole molecule; a quick yank pulls a hand free', async ({ page, context }) => {
+        await open(page, context);
+        const { o, h, c } = await makeWater(page);
+        const from = await atom(page, o.id);
+        const to = { x: c.x - c.r * 3, y: (await snap(page)).trayTop - c.r * 3 };
+        await drag(page, from, to, 900);
+        await page.waitForTimeout(600);
+        let s = await snap(page);
+        expect(s.holds).toHaveLength(2);
+        const moved = s.atoms.find(a => a.id === o.id);
+        expect(Math.hypot(moved.x - to.x, moved.y - to.y)).toBeLessThan(c.r * 2);
+        for (const a of s.atoms) expect(Math.hypot(a.x - moved.x, a.y - moved.y)).toBeLessThan(c.r * 3.5);
+        const pull = await atom(page, h.id);
+        await page.mouse.move(pull.x, pull.y);
+        await page.mouse.down();
+        // Away from where the molecule now sits (bottom left): to the far top corner.
+        await page.mouse.move(page.viewportSize().width - 5, c.r * 2, { steps: 3 });
+        await page.waitForTimeout(300);
+        await page.mouse.up();
+        s = await snap(page);
+        expect(s.holds).toHaveLength(1);
+        expect(s.finished).toEqual([]);
+    });
+
+    test('two fingers pull a molecule apart', async ({ page, context, browserName }) => {
+        test.skip(browserName !== 'chromium', 'two fingers are injected through CDP');
+        await open(page, context);
+        const c = await centre(page);
+        await fromTray(page, 'O', c);
+        await fromTray(page, 'O', { x: c.x + c.r * 2.6, y: c.y });
+        await expect.poll(async () => (await snap(page)).finished).toEqual(['o2']);
+        await page.waitForTimeout(500);
+        const [a, b] = (await snap(page)).atoms.sort((p, q) => p.x - q.x);
+        const cdp = await context.newCDPSession(page);
+        const send = (type, points) => cdp.send('Input.dispatchTouchEvent',
+            { type, touchPoints: points.map((p, id) => ({ x: p.x, y: p.y, id })) });
+        await send('touchStart', [a, b]);
+        const reach = Math.min(c.x - c.r * 2, c.r * 6);
+        for (let i = 1; i <= 20; i++) {
+            const k = i / 20;
+            await send('touchMove', [{ x: a.x - reach * k, y: a.y }, { x: b.x + reach * k, y: b.y }]);
+            await page.waitForTimeout(30);
+        }
+        await send('touchEnd', []);
+        await expect.poll(async () => (await snap(page)).holds).toEqual([]);
+    });
+
+    test('with reduced motion hydrogen is still named, and does not fly away', async ({ page, context }) => {
+        const errors = collectErrors(page);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open(page, context);
+        const c = await centre(page);
+        await fromTray(page, 'H', c);
+        await fromTray(page, 'H', { x: c.x + c.r * 2.6, y: c.y });
+        await expect.poll(async () => (await snap(page)).finished).toEqual(['h2']);
+        const before = (await snap(page)).atoms;
+        await page.waitForTimeout(1500);
+        for (const a of (await snap(page)).atoms) {
+            expect(Math.abs(a.y - before.find(b => b.id === a.id).y)).toBeLessThan(c.r * 2);
+        }
+        expect(await said(page)).toContain('Hydrogen');
+        expect(errors.all()).toEqual([]);
+    });
+});

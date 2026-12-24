@@ -6,5 +6,6 @@
  */
 import { createRocket } from './rocket.js';
 import { createParade } from './parade.js';
+import { createBubbles } from './bubbles.js';
 
-export const REGISTRY = [createRocket, createParade];
+export const REGISTRY = [createRocket, createParade, createBubbles];

@@ -1,5 +1,6 @@
 import { GlobeToy } from '../src/toys/GlobeToy.js';
 import { OrreryToy } from '../src/toys/OrreryToy.js';
+import { AtomsToy } from '../src/toys/atoms/AtomsToy.js';
 import { speakText, resolveSpeechSettings } from '../src/toys/toy-speech.js';
 
 function stubCtx() {
@@ -37,6 +38,7 @@ describe('toy lifecycle', () => {
   test.each([
     ['GlobeToy', GlobeToy, 'globe-toy'],
     ['OrreryToy', OrreryToy, 'orrery-toy'],
+    ['AtomsToy', AtomsToy, 'atoms-toy'],
   ])('%s: repeated show/hide does not accumulate listeners or leave RAF running', (_n, Toy, id) => {
     const toy = new Toy(router, null);
     for (let i = 0; i < 10; i++) { toy.show(); toy.hide(); }
@@ -71,7 +73,7 @@ describe('toy lifecycle', () => {
   });
 
   test('back buttons are at least 44px tall', () => {
-    for (const Toy of [GlobeToy, OrreryToy]) {
+    for (const Toy of [GlobeToy, OrreryToy, AtomsToy]) {
       document.body.innerHTML = '';
       const toy = new Toy(router, null);
       toy.show();

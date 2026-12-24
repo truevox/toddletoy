@@ -88,6 +88,10 @@ export class GlobeRenderer {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
+    const things = extra && extra.things;
+    // Light from the Sun on screen (y down); without one, from the upper left
+    const sun = things ? things.sunVec : { x: -0.6, y: 0.66, z: 0.45 };
+
     // Thin atmosphere glow
     if (S < 4000) {
       const halo = ctx.createRadialGradient(cx, cy, S * 0.97, cx, cy, S * 1.12);
@@ -98,7 +102,7 @@ export class GlobeRenderer {
       ctx.beginPath(); ctx.arc(cx, cy, S * 1.12, 0, TWO_PI); ctx.fill();
     }
 
-    const ocean = ctx.createRadialGradient(cx - S * 0.3, cy - S * 0.35, S * 0.1, cx, cy, S);
+    const ocean = ctx.createRadialGradient(cx + S * 0.46 * sun.x, cy - S * 0.46 * sun.y, S * 0.1, cx, cy, S);
     ocean.addColorStop(0, '#3a9ad8');
     ocean.addColorStop(0.6, '#1f6fb0');
     ocean.addColorStop(1, '#123f7a');
@@ -113,6 +117,8 @@ export class GlobeRenderer {
       if (!this._countryMaybeVisible(c, dx, dy, dz)) continue;
       this._paintCountry(c, view, dx, dy, dz, c.colour, 0, 1);
     }
+    // Night goes under the highlight so a chosen country still shines
+    if (things) things.drawNight(ctx, this, view);
     if (extra && extra.pulse && extra.pulse.country && extra.pulse.amount > 0.01) {
       this._paintCountry(extra.pulse.country, view, dx, dy, dz, null, extra.pulse.amount * 0.55, 1 + 0.03 * extra.pulse.amount);
     }
@@ -126,14 +132,21 @@ export class GlobeRenderer {
     limb.addColorStop(1, 'rgba(3,10,35,0.62)');
     ctx.fillStyle = limb;
     ctx.beginPath(); ctx.arc(cx, cy, S, 0, TWO_PI); ctx.fill();
-    const spec = ctx.createRadialGradient(cx - S * 0.38, cy - S * 0.42, 0, cx - S * 0.38, cy - S * 0.42, S * 0.7);
-    spec.addColorStop(0, 'rgba(255,255,255,0.16)');
-    spec.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = spec;
-    ctx.beginPath(); ctx.arc(cx, cy, S, 0, TWO_PI); ctx.fill();
+    // The shine sits on the side facing the Sun and goes when the Sun is behind
+    const shine = 0.18 * Math.max(0, Math.min(1, sun.z + 0.5));
+    if (shine > 0.005) {
+      const sx = cx + S * 0.56 * sun.x, sy = cy - S * 0.56 * sun.y;
+      const spec = ctx.createRadialGradient(sx, sy, 0, sx, sy, S * 0.7);
+      spec.addColorStop(0, `rgba(255,255,255,${shine.toFixed(3)})`);
+      spec.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = spec;
+      ctx.beginPath(); ctx.arc(cx, cy, S, 0, TWO_PI); ctx.fill();
+    }
 
     if (extra) {
+      if (things) things.drawGround(ctx, this, view);
       if (extra.labels) this._drawLabels(extra.labels);
+      if (things) things.drawTop(ctx, this, view);
       if (extra.particles) extra.particles.draw(ctx);
     }
   }
