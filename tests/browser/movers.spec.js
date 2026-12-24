@@ -186,3 +186,179 @@ test.describe('Rocket', () => {
         });
     });
 });
+
+const animals = (page) => page.evaluate(() => {
+    const s = window.appRoutes.getGameScene();
+    return s.objects.map((o) => ({ id: o.id, en: o.itemData.en, x: o.x, y: o.y, owned: s.playthings.owns(o), flip: o.scaleX < 0, angle: o.angle, glyph: o.height,
+        captions: Math.max(0, ...(o.allLanguageWords || []).flatMap((g) => g.words.map((w) => w.alpha))), line: s.playthings.serialize(o)?.parade }));
+});
+const named = async (page, id) => (await animals(page)).find((a) => a.id === id);
+/** Names front to back, as the line is kept. */
+const order = async (page) => (await animals(page)).filter((a) => a.line).sort((a, b) => a.line.at - b.line.at).map((a) => a.en);
+const marching = async (page) => (await animals(page)).filter((a) => a.owned).length;
+const stood = (page) => expect.poll(() => marching(page), { timeout: 25000 }).toBe(0);
+const overlaps = (page) => page.evaluate(() => window.appRoutes.getGameScene().debugSnapshot().overlaps);
+
+/** Drop one member of a marching line's partner onto it: aim at where it will be. */
+async function chase(page, id, targetId, dx = 12) {
+    const t = await at(page, targetId);
+    await dragTo(page, id, { x: t.x + dx, y: t.y }, { release: false });
+    for (let i = 0; i < 3; i++) {
+        const now = await at(page, targetId);
+        const o = await page.locator('#game-container canvas:not(.tt-backdrop)').boundingBox();
+        await page.mouse.move(o.x + now.x + dx, o.y + now.y, { steps: 2 });
+    }
+    await page.waitForTimeout(150);
+    const now = await at(page, targetId);
+    const o = await page.locator('#game-container canvas:not(.tt-backdrop)').boundingBox();
+    await page.mouse.move(o.x + now.x + dx, o.y + now.y);
+    await page.waitForTimeout(140); // still for a moment: a drop, not a throw
+    await page.mouse.up();
+}
+
+test.describe('Parade', () => {
+    let errors;
+
+    test.beforeEach(async ({ context, page }) => {
+        await skipOnboarding(context);
+        await seedConfig(context, CONFIG);
+        errors = collectErrors(page);
+        await enterSandbox(page);
+        await listen(page);
+    });
+
+    test.afterEach(() => { expect(notNoise(errors.all())).toEqual([]); });
+
+    const catAndDog = async (page) => {
+        const ids = await place(page, [items.emoji('cat', 0.3, 0.3), items.emoji('dog', 0.55, 0.65), items.emoji('monkey', 0.3, 0.85)]);
+        await dragOnto(page, ids[0], ids[1], { side: 'left' });
+        await expect.poll(() => marching(page)).toBe(2);
+        return ids;
+    };
+
+    test('two animals march, call their names from the front, and stop as ordinary things', async ({ page }) => {
+        test.setTimeout(60000);
+        const [cat, dog] = await catAndDog(page);
+        expect(await order(page)).toEqual(['Cat', 'Dog']);
+        const start = await named(page, cat);
+        await settle(page, 1500);
+        const later = await named(page, cat);
+        expect(later.x).toBeLessThan(start.x - 30); // walking left
+        expect(later.captions).toBe(0);
+        expect(later.x).toBeLessThan((await named(page, dog)).x);
+        expect(await spoken(page)).toEqual(['cat', 'dog']);
+        await stood(page);
+        await settle(page);
+        expect(await overlaps(page)).toBe(0);
+        const still = await animals(page);
+        expect(still.every((a) => a.captions === (a.en === 'Monkey' ? a.captions : 1))).toBe(true);
+        expect(still.some((a) => a.flip)).toBe(false);
+        const before = await at(page, dog);
+        await settle(page, 1000);
+        expect(await at(page, dog)).toEqual(before);
+
+        // a tap sets them off again, reading the order out
+        await page.evaluate(() => { window.__said.length = 0; });
+        await dragTo(page, dog, before, { steps: 1, hold: 0 });
+        await expect.poll(() => marching(page)).toBe(2);
+        await expect.poll(() => spoken(page)).toEqual(['cat', 'dog']);
+    });
+
+    test('a third joins the line; dragged out, the line closes up; one left is no parade', async ({ page }) => {
+        test.setTimeout(60000);
+        const [cat, dog, monkey] = await catAndDog(page);
+        await stood(page);
+        await settle(page);
+        await dragOnto(page, monkey, dog);
+        await expect.poll(() => marching(page)).toBe(3);
+        expect(await order(page)).toHaveLength(3);
+        expect((await order(page))).toContain('Monkey');
+        await settle(page, 1500); // the newcomer walks into its place
+
+        const away = async (id) => {
+            const v = await view(page), others = (await animals(page)).filter((a) => a.id !== id);
+            const spots = [0.2, 0.5, 0.8].flatMap((fx) => [0.2, 0.4, 0.6, 0.8].map((fy) => ({ x: fx * v.width, y: fy * v.height })));
+            const room = (p) => Math.min(...others.map((o) => Math.hypot(o.x - p.x, o.y - p.y)));
+            await dragTo(page, id, spots.sort((a, b) => room(b) - room(a))[0]);
+        };
+        await away(dog);
+        await expect.poll(() => marching(page)).toBe(2);
+        expect((await named(page, dog)).line).toBeUndefined();
+        expect((await named(page, dog)).captions).toBe(1);
+        await away(cat);
+        await expect.poll(() => marching(page)).toBe(0);
+        expect((await animals(page)).filter((a) => a.line)).toEqual([]);
+        expect((await named(page, monkey)).captions).toBe(1);
+        expect(await animals(page)).toHaveLength(3);
+    });
+
+    test('dropping on a marching line joins it; reload, rotation and reset lose nothing', async ({ page }) => {
+        test.setTimeout(90000);
+        const [, dog, monkey] = await catAndDog(page);
+        await chase(page, monkey, dog);
+        await expect.poll(() => marching(page)).toBe(3);
+        const line = await order(page);
+        await settle(page, 2500);
+        await page.reload();
+        await waitForScene(page);
+        await listen(page);
+        await page.waitForFunction(() => window.appRoutes.getGameScene().objects.length === 3);
+        await settle(page);
+        expect(await order(page)).toEqual(line);
+        expect(await marching(page)).toBe(0);
+        const [first] = (await animals(page)).filter((a) => a.line);
+        const p = await at(page, first.id);
+        await dragTo(page, first.id, p, { steps: 1, hold: 0 });
+        await expect.poll(() => marching(page)).toBe(3);
+
+        const size = page.viewportSize();
+        await page.setViewportSize({ width: size.height, height: size.width });
+        await settle(page, 1500);
+        const v = await view(page);
+        const turned = await animals(page);
+        expect(turned).toHaveLength(3);
+        expect(await order(page)).toEqual(line);
+        for (const a of turned) {
+            expect(a.x).toBeGreaterThan(0); expect(a.x).toBeLessThan(v.width);
+            expect(a.y).toBeGreaterThan(0); expect(a.y).toBeLessThan(v.height);
+        }
+
+        await page.evaluate(() => window.appRoutes.getGameScene().resetToyState());
+        await settle(page, 300);
+        expect(await animals(page)).toEqual([]);
+    });
+
+    test('a marching animal can be dropped on by other things, and two lines walk apart', async ({ page }) => {
+        const [, dog] = await catAndDog(page);
+        expect(await page.evaluate((id) => {
+            const p = window.appRoutes.getGameScene().playthings;
+            return p.targetable(window.appRoutes.getGameScene().objects.find((o) => o.id === id));
+        }, dog)).toBe(true);
+        await settle(page, 1000);
+        const [pig, cow] = await place(page, [items.emoji('pig', 0.55, 0.85), items.emoji('cow', 0.85, 0.85)]);
+        await dragOnto(page, pig, cow, { side: 'left' });
+        await expect.poll(() => marching(page)).toBe(4);
+        await settle(page, 2000);
+        const list = (await animals(page)).filter((a) => a.owned);
+        const g = await page.evaluate(() => window.appRoutes.getGameScene().objects[0].height);
+        for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) expect(Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y)).toBeGreaterThan(g * 0.6);
+        }
+        expect(await animals(page)).toHaveLength(5);
+    });
+
+    test.describe('with reduced motion', () => {
+        test.use({ reducedMotion: 'reduce' });
+        test('a slow walk without bob', async ({ page }) => {
+            const [cat] = await catAndDog(page);
+            await settle(page, 1500);
+            const a = await named(page, cat);
+            await settle(page, 1000);
+            const b = await named(page, cat);
+            const gone = Math.hypot(a.x - b.x, a.y - b.y);
+            expect(gone).toBeGreaterThan(10);
+            expect(gone).toBeLessThan(a.glyph * 0.7); // half the usual pace, or less
+            expect(b.angle).toBe(0);
+        });
+    });
+});

@@ -5,5 +5,6 @@
  * Add your module with one import and one entry.
  */
 import { createRocket } from './rocket.js';
+import { createParade } from './parade.js';
 
-export const REGISTRY = [createRocket];
+export const REGISTRY = [createRocket, createParade];
