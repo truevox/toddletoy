@@ -4,4 +4,6 @@
  * Order is priority: the first module that says yes wins (fits/drop, fling, tap, pointerDown).
  * Add your module with one import and one entry.
  */
-export const REGISTRY = [];
+import { createBubbles } from './bubbles.js';
+
+export const REGISTRY = [createBubbles];
