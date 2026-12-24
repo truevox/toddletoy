@@ -83,7 +83,7 @@ export function nameOf(item, ctx) {
 
 /**
  * What to say when telling what is there, one entry per spoken step.
- * English groups like with like in first-seen order ("two apples", "one duck").
+ * English groups like with like in first-seen order ("two apples", "one duck"); numbers stand alone ("five", "five").
  * @returns {{text:string, indices:number[]}[]} indices into `items`, to hop what is named
  */
 export function listPhrases(items, ctx) {
@@ -91,10 +91,14 @@ export function listPhrases(items, ctx) {
     if (languageOf(ctx) !== 'en') return list.map((data, i) => ({ text: nameOf(data, ctx), indices: [i] }));
     const groups = new Map();
     list.forEach((data, i) => {
-        const key = englishForms(data)[0];
+        // "one five" is a riddle: a number is only itself, and is never counted
+        const key = (data.type || detectKind(data)) === 'number' ? i : englishForms(data)[0];
         const group = groups.get(key) || { data, indices: [] };
         group.indices.push(i);
         groups.set(key, group);
     });
-    return [...groups.values()].map(g => ({ text: countPhrase(g.indices.length, g.data, ctx), indices: g.indices }));
+    return [...groups].map(([key, g]) => ({
+        text: typeof key === 'number' ? numberWord(g.data.value, ctx) : countPhrase(g.indices.length, g.data, ctx),
+        indices: g.indices
+    }));
 }
