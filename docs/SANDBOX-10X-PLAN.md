@@ -82,11 +82,19 @@ before merging. Order is by impact per unit of risk.
 - Gamepad: all connected pads, with a visible friendly cursor.
 - Object cap with graceful recycling (oldest pops) so a mashing session never slows down.
 
-### Stage 5 — Something to discover (v2.5.0)
-- Calm numbers: a number shows the numeral and its caption; tapping it again cycles through the other ways of showing it (counting objects, hearts, Kaktovik, Cistercian), one at a time, counted aloud. Existing settings are respected; only the default changes, through a config migration.
-- Little surprises: two of the same thing touching celebrate; a letter dropped on a matching emoji ("B" on a bear) gets a cheer; shaking the device or a long idle gently scatters things.
-- Attract mode: after 8 quiet seconds, one object drifts in and waves.
-- Content: emoji from 57 to about 250 across the six categories, all 13 languages, with a no-recent-repeats picker; wire up the weight fields that exist but are ignored.
+### Stage 5 — Something to discover, for longer than toddling (v2.11.0 onwards)
+Widened 2026-12-24 at the owner's request: the toy should stay fun past the toddler years. Full design in
+[COMBINING.md](COMBINING.md).
+- **5a Combining (first).** Drag one thing onto another: colours mix, numbers add, letters spell, a letter finds
+  its animal, a few emoji pairs surprise. A discovery book remembers what the child has found. This replaces the
+  earlier "little surprises" (same things touching, a letter dropped on a matching emoji).
+- **5b Calm numbers.** Tapping a number again cycles through the other ways of showing it (counting objects,
+  hearts, Kaktovik, Cistercian), one at a time, counted aloud. Existing settings are respected.
+- **5c Attract mode.** After 8 quiet seconds, one object drifts in and waves; a long idle gently scatters things.
+- **5d Content.** Emoji to about 250 across the six categories, all 13 languages, with a no-recent-repeats picker;
+  wire up the weight fields that exist but are ignored.
+- **Check before going further:** watch a child of five to eight play with 5a. If it holds them, a number-systems
+  toy (Numeral Lab) and sharable child-made puzzles come next.
 
 ### Stage 6 — Parents (v2.6.0)
 - Three one-tap presets above the settings: **Baby** (big, slow, emoji and shapes, no captions), **Toddler** (default), **Preschool** (letters, numbers, both languages, number exploring).
