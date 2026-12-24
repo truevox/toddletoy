@@ -121,3 +121,85 @@ test.describe('Solar System comets', () => {
         await expect(page.locator(`${ROOT} .orr-tray`)).toBeVisible();
     });
 });
+
+test.describe('Solar System ball', () => {
+    let errors;
+    test.beforeEach(async ({ page, context }) => {
+        errors = collectErrors(page);
+        await open(page, context);
+        await page.locator(`${ROOT} button[aria-label="Pause"]`).click();
+    });
+    test.afterEach(() => expect(errors.all()).toEqual([]));
+
+    /** Go to a planet, then let the ball go just above the middle of the view. */
+    async function dropOn(page, name) {
+        await page.locator(`${ROOT} button[aria-label="${name}"]`).click();
+        await page.waitForTimeout(900); // the camera and the card
+        const s = await sun(page);
+        await throwIt(page, 'Ball', { x: s.x, y: s.y - 30 });
+    }
+
+    const fallTime = async (page) => {
+        await expect.poll(() => attr(page, 'data-ball-fall'), { timeout: 12000 }).not.toBe('');
+        return Number(await attr(page, 'data-ball-fall'));
+    };
+
+    test('falls quickly on Jupiter, in step on Earth and slowly on Mars', async ({ page }) => {
+        await dropOn(page, 'Mars');
+        expect(await attr(page, 'data-ball-body')).toBe('mars');
+        const mars = await fallTime(page);
+        await dropOn(page, 'Earth');
+        const earth = await fallTime(page);
+        await dropOn(page, 'Jupiter');
+        const jupiter = await fallTime(page);
+        expect(mars).toBeGreaterThan(earth * 1.4);
+        expect(jupiter).toBeLessThan(earth * 0.75);
+    });
+
+    test('bounces, rests, rolls off and is gone on a rocky world', async ({ page }) => {
+        await dropOn(page, 'Earth');
+        for (const phase of ['fall', 'rest', 'roll']) {
+            await expect.poll(() => attr(page, 'data-ball'), { timeout: 12000, intervals: [50] }).toBe(phase);
+        }
+        await expect.poll(() => attr(page, 'data-ball'), { timeout: 8000 }).toBe('');
+    });
+
+    test('let go near the Sun from the whole-system view, the camera goes there', async ({ page }) => {
+        const s = await sun(page);
+        await throwIt(page, 'Ball', { x: s.x, y: s.y - 4 });
+        expect(await attr(page, 'data-ball-body')).toBe('sun');
+        await expect(page.locator(`${ROOT} .orr-card`)).toContainText('Sun');
+        await expect.poll(() => attr(page, 'data-ball'), { timeout: 12000 }).toBe('');
+    });
+
+    test('let go in empty space it drifts away and nothing is selected', async ({ page }) => {
+        const vp = page.viewportSize();
+        await throwIt(page, 'Ball', { x: vp.width * 0.06 + 10, y: 120 });
+        expect(await attr(page, 'data-ball')).toBe('drift');
+        await expect(page.locator(`${ROOT} .orr-card`)).toBeHidden();
+        await expect.poll(() => attr(page, 'data-ball'), { timeout: 12000 }).toBe('');
+    });
+
+    test('taking the ball back to the tray puts it away', async ({ page }) => {
+        const t = await centre(page, 'Ball');
+        await page.mouse.move(t.x, t.y);
+        await page.mouse.down();
+        await page.mouse.move(t.x + 90, t.y - 90, { steps: 5 });
+        await page.mouse.move(t.x, t.y, { steps: 5 });
+        await page.mouse.up();
+        expect(await attr(page, 'data-ball')).toBe('');
+        await expect(page.locator(`${ROOT} .orr-card`)).toBeHidden();
+    });
+});
+
+test('with reduced motion a comet still flies and a ball still falls', async ({ page, context }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = collectErrors(page);
+    await open(page, context);
+    const s = await sun(page);
+    await throwIt(page, 'Comet', { x: s.x + 90, y: s.y });
+    await expect.poll(() => attr(page, 'data-comet-end'), { timeout: 12000 }).toBe('sun');
+    await throwIt(page, 'Ball', { x: s.x, y: s.y - 4 });
+    await expect.poll(() => attr(page, 'data-ball-fall'), { timeout: 12000 }).not.toBe('');
+    expect(errors.all()).toEqual([]);
+});

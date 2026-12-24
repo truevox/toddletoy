@@ -1,6 +1,5 @@
 /**
- * The little tray of things to throw, and everything that has been thrown:
- * comets fly under the Sun's gravity in world coordinates, so the camera's
+ * The little tray of things to throw. Balls are handed to orrery-drop; comets fly under the Sun's gravity in world coordinates, so the camera's
  * zoom, pan and follow all work on them. They ignore the time controls.
  * The tray takes its own pointers, so picking something up never scrubs time
  * (another finger on the sky still can).
@@ -11,6 +10,8 @@ import {
 } from './orrery-comet.js';
 import { drawCometAt, tailLength, cometRadius, drawFlare, paintTrayIcon } from './orrery-throw-draw.js';
 import { burst } from './orrery-sky.js';
+import { BallDrops } from './orrery-drop.js';
+import { drawBallAt } from './orrery-ball-draw.js';
 
 const SLOP = 9, ITEM = 52, FLARE_S = 0.55, OFF = 160;
 const _v = { x: 0, y: 0 }, _w = { x: 0, y: 0 };
@@ -24,6 +25,7 @@ export class ThrowTray {
     this.el = null;
     this.items = {};
     this._shown = -1;
+    this.drops = new BallDrops(toy);
   }
 
   build(root) {
@@ -33,8 +35,10 @@ export class ThrowTray {
     el.setAttribute('aria-label', 'Things to throw');
     this.el = el;
     this._addItem('comet', 'Comet');
+    this._addItem('ball', 'Ball');
     root.appendChild(el);
     this._publish();
+    this.drops._publish();
   }
 
   _addItem(kind, label) {
@@ -112,6 +116,7 @@ export class ThrowTray {
   }
 
   _release(h, v) {
+    if (h.kind === 'ball') { this.drops.release(h.x, h.y, v); return; }
     const { view, cam } = this.t;
     screenToWorld(view, cam, h.x, h.y, _w);
     flickToWorld(v.x, v.y, view.base, cam.z, _v);
@@ -129,6 +134,7 @@ export class ThrowTray {
 
   // ── frame ─────────────────────────────────────────────────────────────────
   step(dt) {
+    this.drops.step(dt);
     const { view, cam } = this.t, s = scaleOf(view, cam), list = this.comets;
     let kept = 0, ended = null;
     for (let i = 0; i < list.length; i++) {
@@ -163,7 +169,12 @@ export class ThrowTray {
       drawCometAt(ctx, view.cx + (c.x - cam.fx) * s, view.cy + (c.y - cam.fy) * s, r,
         c.x / d, c.y / d, tailLength(d, s), 1 - c.fade);
     }
-    for (const h of this.held.values()) if (h.out) this._drawHeld(ctx, h, s);
+    this.drops.draw(ctx);
+    for (const h of this.held.values()) {
+      if (!h.out) continue;
+      if (h.kind === 'ball') drawBallAt(ctx, h.x, h.y, this.drops.radius() + 2);
+      else this._drawHeld(ctx, h, s);
+    }
   }
 
   _drawHeld(ctx, h, s) {
@@ -180,6 +191,7 @@ export class ThrowTray {
     this.comets.length = 0;
     this.held.clear();
     this.flare.age = -1;
+    this.drops.clear();
     this._publish();
   }
 }

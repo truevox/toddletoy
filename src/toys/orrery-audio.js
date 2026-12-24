@@ -131,6 +131,29 @@ export class Chimes {
     return this._noise(1100, 0, 0.45, 0.22 * v);
   }
 
+  /** A ball landing on rock; strength 0..1. */
+  boop(strength = 1) {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    return this._note(150 + 110 * strength, 0, 0.16, v * (0.05 + 0.2 * strength));
+  }
+
+  /** A ball going deep into a giant's clouds. */
+  thump() {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    this._noise(260, 0, 0.5, 0.2 * v);
+    return this._note(62, 0, 0.55, 0.32 * v);
+  }
+
+  /** A ball in the Sun. */
+  fizz() {
+    const v = audioLevel(this.cfg);
+    if (v <= 0) return false;
+    this._noise(5200, 0.12, 0.5, 0.08 * v, 'highpass');
+    return this._noise(3800, 0, 0.6, 0.13 * v, 'highpass');
+  }
+
   close() {
     this.live.forEach(o => { try { o.stop(); } catch (_) { /* ignore */ } });
     this.live.clear();

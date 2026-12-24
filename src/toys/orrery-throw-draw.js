@@ -4,6 +4,7 @@
  * and tail are baked once; a frame is a couple of drawImage calls.
  */
 import { makeLayer } from './orrery-paint.js';
+import { drawBallAt } from './orrery-ball-draw.js';
 
 const TAU = Math.PI * 2;
 let sprites = null;
@@ -69,5 +70,6 @@ export function paintTrayIcon(canvas, kind, size = 44) {
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (kind === 'comet') drawCometAt(g, size * 0.34, size * 0.66, 7, 0.72, -0.69, size * 0.78);
+    else drawBallAt(g, size / 2, size / 2, size * 0.34, -0.35);
   } catch (_) { /* decoration */ }
 }
