@@ -45,7 +45,10 @@ export const createBasket = (play) => {
         const side = thing.x < basket.x ? -1 : 1;
         const physics = play.scene.softPhysics;
         if (physics && !play.reduced) physics.fling(thing, side * 650, -300);
-        else play.moveTo(thing, basket.x + side * glyph() * 1.2, thing.y);
+        else {
+            play.moveTo(thing, basket.x + side * glyph() * 1.2, thing.y);
+            play.scene.keepObjectInBounds(thing);
+        }
         play.cue('stick', basket);
         play.react(basket);
     }

@@ -106,3 +106,15 @@ describe('with "Things react" off, or grid mode on', () => {
         expect(play.fits({ itemData: { emoji: '🚗' } }, basket)).toBe(false);
     });
 });
+
+test('with reduced motion a thing bounced off a full basket stays on the screen', () => {
+    const calls = [];
+    const scene = { keepObjectInBounds: (o) => calls.push(o) };
+    const basket = createBasket({
+        scene, reduced: true, moveTo: () => {}, cue: () => {}, react: () => {}
+    });
+    const full = { x: 990, y: 400, itemData: { type: 'emoji', emoji: BASKET }, basketItems: Array(MAX_ITEMS).fill({}) };
+    const thing = { x: 1000, y: 400, itemData: { type: 'emoji', emoji: '🚗' } };
+    expect(basket.drop(thing, full)).toBe(true);
+    expect(calls).toEqual([thing]);
+});
