@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { canvasPoint, waitForScene } from './helpers/app.js';
+import { canvasPoint, enterSandbox } from './helpers/app.js';
 import { FAKE_SPEECH } from './helpers/fakeSpeech.js';
 import { place, dragOnto, dragTo, settle, at } from './helpers/combining.js';
 import { waitForMoveReady } from './helpers/scene.js';
@@ -77,8 +77,7 @@ test.describe('In a bubble', () => {
 test.describe('Read aloud', () => {
     test.beforeEach(async ({ page }) => {
         await page.addInitScript(FAKE_SPEECH);
-        await page.reload();
-        await waitForScene(page);
+        await enterSandbox(page); // load again, now with voices
         await listen(page);
     });
     const voiced = (page) => page.evaluate(() => window.__speech.utterances.map((u) => u.text));
