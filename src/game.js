@@ -28,6 +28,7 @@ import { viewSize, sizes, renderKey, syncCamera, installTextResolution } from '.
 import { rebuildObjectsForResize } from './game/systems/ResizeRebuild.js'
 import { Backdrop } from './game/systems/Backdrop.js'
 import { SoftPhysics } from './game/systems/SoftPhysics.js'
+import { installDiscoveryBook } from './game/discovery/installDiscoveryBook.js'
 
 class GameScene extends Phaser.Scene {
     constructor() {
@@ -140,6 +141,7 @@ class GameScene extends Phaser.Scene {
 
         // Initialize Grid Mode if enabled in configuration
         this.initializeGridMode();
+        installDiscoveryBook(this); // book button, under the exit button
     }
 
     /**
@@ -420,6 +422,7 @@ class GameScene extends Phaser.Scene {
 
     destroy() {
         // Clean up all managers
+        this.discoveryBook?.destroy();
         if (this.audioManager) this.audioManager.destroy();
         if (this.particleManager) this.particleManager.destroy();
         if (this.renderManager) this.renderManager.destroy();

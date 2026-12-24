@@ -127,6 +127,7 @@ export class AppRoutes {
             this.resetToyState();
             // Pick up settings changed since the toy was last entered
             if (scene && scene.autoCleanupManager) scene.autoCleanupManager.updateAutoCleanupConfig();
+            if (scene && scene.discoveryBook) scene.discoveryBook.enter();
             return;
         }
 
@@ -237,6 +238,8 @@ export class AppRoutes {
                     // Stop speech/tones and freeze the scene while another screen is on top
                     const scene = this.getGameScene();
                     if (scene) {
+                        // Close the discovery book and take its button away first
+                        if (scene.discoveryBook) scene.discoveryBook.leave();
                         if (scene.speechManager) scene.speechManager.cancelSpeech();
                         if (scene.audioManager && scene.audioManager.stopAllTones) scene.audioManager.stopAllTones();
                         if (scene.inputManager && scene.inputManager.setInputPaused) scene.inputManager.setInputPaused(true);
