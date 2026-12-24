@@ -1,12 +1,12 @@
 # ToddleToy architecture
 
-This describes how the app is built today: the routes and screens, the sandbox engine and its modules, configuration, the two canvas toys, the PWA layer and the test layers. Paths are relative to the repository root. For product behaviour see [../README.md](../README.md); for setup and conventions see [../CONTRIBUTING.md](../CONTRIBUTING.md); for every settings option see [CONFIG-GUIDE.md](./CONFIG-GUIDE.md).
+This describes how the app is built today: the routes and screens, the sandbox engine and its modules, configuration, the three canvas toys, the PWA layer and the test layers. Paths are relative to the repository root. For product behaviour see [../README.md](../README.md); for setup and conventions see [../CONTRIBUTING.md](../CONTRIBUTING.md); for every settings option see [CONFIG-GUIDE.md](./CONFIG-GUIDE.md).
 
 ## Stack
 
 - Vite 5 with `vite-plugin-pwa` (injectManifest strategy) and plain JavaScript ES modules.
 - Phaser 3 for the sandbox (`phaser` in `package.json` is `^3.70.0`; the lockfile resolves 3.90).
-- Web Audio, Web Speech API (`speechSynthesis`) and DOM/Canvas 2D for the two canvas toys.
+- Web Audio, Web Speech API (`speechSynthesis`) and DOM/Canvas 2D for the three canvas toys (Solar System, World Globe and Atoms).
 - `topojson-client` and `world-atlas` for the globe's country outlines (bundled, not fetched).
 - No backend, no runtime network requests. The Kaktovik font is served from `fonts/`.
 
@@ -21,6 +21,7 @@ This describes how the app is built today: the routes and screens, the sandbox e
 | `/toy` | Sandbox (Phaser) | Locked. Reachable only after `/config` or the selector grants access; otherwise redirects to `/`. |
 | `/orrery` | `OrreryToy` | Lazy-loaded. |
 | `/globe` | `GlobeToy` | Lazy-loaded. |
+| `/atoms` | `AtomsToy` (`src/toys/atoms/AtomsToy.js`) | Lazy-loaded. Its own card on the selector. Plain canvas, no Phaser. |
 | `/admin` | `ConfigScreen` (admin) | Always shows the settings screen, even when skip-config is on. |
 
 ### Screen lifecycle
@@ -28,7 +29,7 @@ This describes how the app is built today: the routes and screens, the sandbox e
 - Each screen has `show()` and `hide()`. `AppRoutes.hideCurrentScreen()` hides whatever `currentScreen` is before a new one shows.
 - Leaving the sandbox stops speech and tones, then pauses the Phaser scene. Returning resumes the scene and resets toy state.
 - The sandbox's hold-to-exit control (`src/ui/ParentExitButton.js`) is shown only on `/toy`. Holding it for 2 seconds calls `exitToy()`, which clears the scene and navigates to `/`.
-- Lazy loading: the game bundle (`src/game.js`) is imported on first open of the sandbox and warmed while the settings screen is open. `OrreryToy.js` and `GlobeToy.js` are loaded with dynamic `import()` the first time their routes are visited. Keeping them out of the entry chunk keeps first load small.
+- Lazy loading: the game bundle (`src/game.js`) is imported on first open of the sandbox and warmed while the settings screen is open. `OrreryToy.js`, `GlobeToy.js` and `atoms/AtomsToy.js` are loaded with dynamic `import()` the first time their routes are visited. Keeping them out of the entry chunk keeps first load small.
 
 ### Router lock
 
@@ -88,6 +89,12 @@ Other paths: `handleScaleResize` (orientation or window change) remaps positions
 
 `game/combine/` holds the pure rules and `CombineController`, which joins two things on a gentle drop. It emits `combined` with `{ from, item }`; `game/scrapbook/` listens and shows what was made this visit, in memory only. See [COMBINING.md](COMBINING.md).
 
+### Things that react (playthings)
+
+`src/game/playthings/` holds the sandbox things that react. `Playthings.js` is the host. It asks each module in `registry.js` in turn (bubbles, rocket, basket, pizza, feed, parade); the first that answers true wins. A module is a factory `(play) => module`, and the hooks it may implement are listed in the comment at the top of `Playthings.js`. `Attachments.js` draws the small pieces that ride on an object (pizza toppings, pieces of food, basket peeks, the rocket's flame). `words.js` builds the spoken counts and lists, and `actions.js` spawns, absorbs and moves things for the modules. Each module keeps its pure rules in its own file (`feedRules.js`, `pizzaRules.js`, `basketRules.js`, `rocketMath.js`, `paradeRules.js`, `bubbleMath.js`), with no Phaser or DOM.
+
+Combining rules (`game/combine/`) take priority over the modules. The parent switch `advanced.combining.enabled` turns both off, and so does grid mode. With either on, the modules receive only removal, reset, resize and save/restore calls. Each module's saved data is kept under its id in the object's `play` field of `toddleToyGameState`.
+
 ### Saved sandbox state
 
 `GameStateStore` writes `toddleToyGameState` as `{ objects: [{ id, x, y, text, itemData, type, lastTouchedTime }], timestamp }`. It removes the key when there are no objects. `create()` restores it through `restoreObject`.
@@ -112,6 +119,14 @@ Other paths: `handleScaleResize` (orientation or window change) remaps positions
 `src/toys/GlobeToy.js` is the class. `globe-play.js` is the play layer (Surprise me, passport, hints, keyboard), `globe-ui.js` the DOM and `globe-style.js` the scoped CSS. `globe-data.js` decodes the Natural Earth 1:110m outlines lazily and memoises them. Pure maths and logic: `globe-math.js` (spherical projection), `globe-anim.js` (easing, fly-to, zoom clamps), `globe-input.js` (drag, pinch, tap, double-tap), `globe-pick.js` (tap to country, with snapping for small islands), `globe-surprise.js` (weighted country pick), `globe-labels.js` (non-overlapping labels), `globe-layout.js` (portrait and landscape). Presentation: `globe-render.js` (canvas), `globe-fx.js` (particle pool), `globe-audio.js`, `globe-names.js` (flags and ISO codes), `globe-intl.js` (localised names through `Intl.DisplayNames` with English fallback), `globe-meta.js` (continent and capital), `globe-passport.js`.
 
 Globe storage: only `toddletoy_globe_learned_v1` (the gesture hint was understood), through `safeStorage`. The passport is kept in memory and starts blank on every visit. (Versions before 2.12.0 saved it as `toddletoy_globe_passport_v1`; that key is no longer read.)
+
+### Atoms (`/atoms`)
+
+`src/toys/atoms/AtomsToy.js` is the class (`show`, `hide`, `destroy`). `world.js` holds the balls, their hands and the clasps; `physics.js` moves them, with springy links inside a molecule. `rules.js` decides which hands are free and which pairs may join, and `molecules.js` recognises the known molecules by structure, not by counting atoms. `names.js` has the element and molecule names. `draw.js` and `sprites.js` draw; `labels.js` places each molecule's name; `fx.js` makes the effects for each molecule; `audio.js` makes the clicks and the sounds; `layout.js` sets the tray and the soft limit of 24 balls. Speech goes through `toy-speech.js`.
+
+## Parent summary
+
+The sandbox has things that react (bubbles, feeding, pizza, basket, rocket and parade). The World Globe has day and night and animals where they live. The Solar System has comets and balls. There is also an Atoms toy at `/atoms`. For the parent-facing description, see [../README.md](../README.md#what-is-new). The settings switch for the sandbox things is in [CONFIG-GUIDE.md](./CONFIG-GUIDE.md#-let-things-combine).
 
 ## PWA and service worker
 

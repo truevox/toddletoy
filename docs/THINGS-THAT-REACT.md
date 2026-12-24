@@ -1,7 +1,7 @@
 # Things that react: design and build plan
 
-STATUS: planned 2026-12-24, nothing built yet.
-NEXT STEP: foundation (track F), then the sandbox tracks; the globe, solar system and atoms tracks start at once.
+STATUS: built and merged on the working branch.
+NEXT STEP: real-device check, a play test with a child and native-speaker check of names still to do.
 
 ## The rule everything here obeys
 

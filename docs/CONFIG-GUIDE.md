@@ -646,7 +646,14 @@ On by default, under Advanced. When your child drags one thing onto another and 
 
 Once something has been made, a small book appears in the top-right corner. It shows what your child made this time and what they made it from, so they can show you. There is nothing to complete: it never lists what has not been made, and it starts empty each time the sandbox is opened. Things a child makes stay on screen for at least a minute.
 
-Turn this off for the simplest tap-and-see play. It does not apply in Grid Mode.
+**The switch: "Things react to each other".** It is under Advanced, and it is **on by default**. Turn it off for the simplest tap-and-see play. It turns off:
+
+- drag-to-combine (the colour, sum, spelling, letter and surprise pairs above), and
+- the things that react in the sandbox: bubbles, feeding, pizza, the basket, the rocket and the parade.
+
+With the switch off, the things already on screen stay where they are. A bubble on screen goes, but anything inside it stays on screen. A rocket that is counting down or flying stops, and a parade stops marching. A basket keeps what is in it, and a pizza keeps its toppings; both work again when the switch is back on. A tap on a basket or pizza is then an ordinary tap. The change takes effect the next time the sandbox is used.
+
+The switch does not affect the World Globe, the Solar System or Atoms, which always react to touch. In Grid Mode these sandbox things are always off, whatever the switch says.
 
 ---
 
