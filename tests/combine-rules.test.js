@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { findCombination, wantedLetters } from '../src/game/combine/CombineRules.js';
+import { buildColorizedLabel } from '../src/game/utils/localization.js';
 import { wordBook } from '../src/game/combine/WordBook.js';
 
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../public', f), 'utf8'));
@@ -135,6 +136,18 @@ describe('spelling', () => {
         expect(wordBook({ ...ctx, languages: ['zh', 'ru'] }).words.size).toBe(0);
         const clash = [{ emoji: 'a', en: 'Pan' }, { emoji: 'b', es: 'Pan' }];
         expect(wordBook({ languages: ['es', 'en'], emojis: clash }).words.get('PAN').emoji).toBe('b');
+    });
+});
+
+describe('spoken items', () => {
+    test('source colours, counted numbers and letters all read as themselves', () => {
+        const mix = findCombination(shape('Circle', 'Red'), shape('Star', 'Blue'), ctx);
+        expect(mix.say.map(s => buildColorizedLabel(s, 'en'))).toEqual(['Red', 'Blue']);
+        expect(mix.say.map(s => buildColorizedLabel(s, 'es'))).toEqual(['Rojo', 'Azul']);
+        const sum = findCombination(number(1), number(1), ctx);
+        expect(sum.say.map(s => buildColorizedLabel(s, 'es'))).toEqual(['Uno', 'Dos']);
+        const word = findCombination(letter('T'), chunk('CA'), ctx);
+        expect(word.say.map(s => buildColorizedLabel(s, 'en'))).toEqual(['C', 'A', 'T']);
     });
 });
 

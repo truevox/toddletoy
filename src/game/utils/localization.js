@@ -81,6 +81,11 @@ export function buildColorizedLabel(itemData, languageCode) {
         return '';
     }
 
+    // A letter chunk ("CA") is just itself: no colour word
+    if (itemData.chunk) {
+        return coerceString(itemData.value);
+    }
+
     const baseLabel = getLocalizedString(itemData, languageCode) ||
         getLocalizedString(itemData, 'en') ||
         coerceString(itemData.value);
