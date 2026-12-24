@@ -18,6 +18,7 @@ import { drawCompareScene } from './orrery-render-compare.js';
 import { getSprites } from './orrery-sprites.js';
 import { buildUI, layoutStrip, setSpeedUi } from './orrery-ui.js';
 import { GestureTracker } from './orrery-gesture.js';
+import { ThrowTray } from './orrery-throw.js';
 import { Chimes } from './orrery-audio.js';
 import { cancelSpeech } from './toy-speech.js';
 import { actions } from './orrery-actions.js';
@@ -67,6 +68,7 @@ export class OrreryToy {
       onPinch: p => this._pinch(p),
     });
     this._lastDragT = 0;
+    this.tray = new ThrowTray(this);
   }
 
   static get PLANETS() {
@@ -90,6 +92,7 @@ export class OrreryToy {
       this.ctx = this.canvas.getContext('2d');
       this.infoPanel = this.ui.card;
       this._bindCanvas();
+      this.tray.build(this.container);
       document.body.appendChild(this.container);
     }
     this.container.style.display = 'block';
@@ -164,6 +167,7 @@ export class OrreryToy {
     if (snap || this.view.base === 1) Object.assign(this.view, { cx: this.viewTarget.cx, cy: this.viewTarget.cy, base: this.viewTarget.base });
     if (this.mode === 'compare') this._compareSetup(false);
     this._refollow();
+    this.tray.layout();
   }
 
   _safeTop() {
@@ -207,6 +211,8 @@ export class OrreryToy {
     } else {
       this._computePositions();
       drawOrbitScene(this.ctx, S, dt);
+      this.tray.step(dt);
+      this.tray.draw(this.ctx);
     }
   }
 

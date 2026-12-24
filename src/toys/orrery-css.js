@@ -49,6 +49,13 @@ export const ORRERY_CSS = `
   display:flex;align-items:center;justify-content:center;transition:transform .2s,border-color .2s,box-shadow .2s}
 #orrery-toy .orr-pb canvas{width:38px;height:38px;display:block;pointer-events:none}
 #orrery-toy .orr-pb[aria-pressed="true"]{border-color:#ffd54f;box-shadow:0 0 14px rgba(255,213,79,.8);transform:scale(1.08);background:rgba(50,44,90,.95)}
+#orrery-toy .orr-tray{position:absolute;display:flex;gap:4px;z-index:11;padding:0;margin:0}
+#orrery-toy .orr-tray[hidden]{display:none}
+#orrery-toy .orr-toss{width:52px;height:52px;padding:0;border-radius:16px;background:rgba(20,28,64,.62);border:1px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#orrery-toy .orr-toss canvas{width:44px;height:44px;display:block;pointer-events:none}
+#orrery-toy .orr-wobble{animation:orr-wobble .45s ease-in-out}
+@keyframes orr-wobble{25%{transform:rotate(-13deg)}55%{transform:rotate(10deg)}80%{transform:rotate(-5deg)}}
 #orrery-toy .orr-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #orrery-toy[data-mode="landscape"] .orr-dock{display:contents}
 #orrery-toy[data-mode="landscape"] .orr-side{display:flex;flex-direction:column;gap:8px;position:absolute;top:calc(64px + var(--sat));right:max(8px,var(--sar));
@@ -61,5 +68,5 @@ export const ORRERY_CSS = `
 @media (max-width:540px),(max-height:520px){#orrery-toy .orr-title{display:none}}
 @media (orientation:portrait) and (max-height:700px){#orrery-toy .orr-expand{max-height:max(90px,19vh)}}
 @media (max-width:360px){#orrery-toy .orr-name{font-size:1.25rem}#orrery-toy .orr-line{font-size:.92rem}}
-@media (prefers-reduced-motion:reduce){#orrery-toy *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#orrery-toy *{transition:none!important;animation:none!important}}
 `;
