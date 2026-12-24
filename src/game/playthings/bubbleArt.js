@@ -7,9 +7,9 @@ import { dpr } from '../systems/DisplayScale.js';
 const TIERS = [64, 128, 256, 512, 1024];
 export const BUBBLE_DEPTH = 6;
 const TAU = Math.PI * 2;
-const DROPS = 11;
+const DROPS = 13;
 const POP_S = 0.4;
-const FLASH_S = 0.13;
+const FLASH_S = 0.16;
 const FADE_S = 0.28;
 
 function makeCanvas(scene, key, size, draw) {
@@ -35,39 +35,53 @@ function drawBubble(c, size) {
     c.beginPath(); c.arc(m, m, R, 0, TAU); c.fill();
 
     // soft oily colours just inside the rim, then the thin rim itself
+    const colour = (u, turn, alpha) => {
+        const a = u * TAU;
+        const hue = 250 + 110 * Math.sin(a * 2 + turn) + 50 * Math.sin(a * 3 + turn * 2);
+        return `hsla(${hue},95%,77%,${alpha})`;
+    };
     const ring = (radius, width, alpha, turn) => {
         c.lineWidth = width;
-        const n = 90;
-        for (let i = 0; i < n; i++) {
-            const a = (i / n) * TAU;
-            const hue = 250 + 110 * Math.sin(a * 2 + turn) + 50 * Math.sin(a * 3 + turn * 2);
-            c.strokeStyle = `hsla(${hue},95%,76%,${alpha})`;
-            c.beginPath(); c.arc(m, m, radius, a, a + TAU / n * (c.lineWidth > 4 ? 1.02 : 1.15)); c.stroke();
+        const conic = c.createConicGradient ? c.createConicGradient(0, m, m) : null;
+        if (conic) {
+            for (let i = 0; i <= 48; i++) conic.addColorStop(i / 48, colour(i / 48, turn, alpha));
+            c.strokeStyle = conic;
+            c.beginPath(); c.arc(m, m, radius, 0, TAU); c.stroke();
+            return;
+        }
+        for (let i = 0; i < 90; i++) { // older browsers: the same colours in short arcs
+            c.strokeStyle = colour(i / 90, turn, alpha);
+            c.beginPath(); c.arc(m, m, radius, (i / 90) * TAU, ((i + 1.05) / 90) * TAU); c.stroke();
         }
     };
-    c.lineCap = 'butt';
-    ring(R - lw * 3.2, lw * 3, 0.13, 2.4);
-    ring(R - lw * 1.6, lw * 1.4, 0.3, 4.1);
+    ring(R - lw * 3.2, lw * 3, 0.09, 2.4);
+    ring(R - lw * 1.5, lw * 1.3, 0.2, 4.1);
     ring(R - lw * 0.5, lw, 0.95, 0.6);
     c.lineWidth = Math.max(1, lw * 0.35);
     c.strokeStyle = 'rgba(255,255,255,0.6)';
     c.beginPath(); c.arc(m, m, R - 0.5, 0, TAU); c.stroke();
 
-    // window shine: a curved pane upper left, split by its frame
-    const pane = (from, to, outer, inner, alpha) => {
-        c.fillStyle = `rgba(255,255,255,${alpha})`;
+    // window shine: a curved pane upper left, split by its frame, fading away downwards
+    const d = Math.PI / 180;
+    const light = c.createLinearGradient(m - R * 0.35, m - R * 0.8, m - R * 0.8, m - R * 0.15);
+    light.addColorStop(0, 'rgba(255,255,255,0.9)');
+    light.addColorStop(1, 'rgba(255,255,255,0.3)');
+    c.fillStyle = c.strokeStyle = light;
+    c.lineJoin = 'round';
+    c.lineWidth = R * 0.03; // rounds the corners
+    const pane = (from, to, outer, inner) => {
         c.beginPath();
         c.arc(m, m, R * outer, from, to);
         c.arc(m, m, R * inner, to, from, true);
         c.closePath();
-        c.lineJoin = 'round';
-        c.lineWidth = R * 0.035;
-        c.strokeStyle = `rgba(255,255,255,${alpha * 0.55})`;
-        c.stroke(); c.fill();
+        c.globalAlpha = 0.7;
+        c.fill();
+        c.globalAlpha = 0.25;
+        c.stroke();
+        c.globalAlpha = 1;
     };
-    const d = Math.PI / 180;
-    pane(198 * d, 222 * d, 0.83, 0.67, 0.72);
-    pane(228 * d, 250 * d, 0.83, 0.68, 0.8);
+    pane(199 * d, 222 * d, 0.8, 0.68);
+    pane(227 * d, 249 * d, 0.8, 0.69);
 
     // the small glint lower right
     c.lineCap = 'round';
@@ -131,7 +145,7 @@ export class BubbleArt {
             for (let i = 0; i < DROPS; i++) {
                 const a = turn + (i / DROPS) * TAU + (Math.random() - 0.5) * 0.3;
                 const go = this.drop();
-                const size = Math.max(4, Math.min(13, r * 0.13)) * (0.6 + 0.6 * Math.random());
+                const size = Math.max(7, Math.min(22, r * 0.14)) * (0.6 + 0.6 * Math.random());
                 pop.drops.push({ go, dx: Math.cos(a), dy: Math.sin(a), size, speed: 0.55 + 0.3 * Math.random() });
             }
         }
