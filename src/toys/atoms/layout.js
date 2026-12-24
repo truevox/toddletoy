@@ -3,9 +3,9 @@ import { ELEMENTS } from './rules.js';
 
 export const SOFT_LIMIT = 24;
 
-/** Ball radius in CSS px: phones about 26, tablets about 44. */
+/** Ball radius in CSS px: phones about 26, tablets and desktops 40. */
 export function ballRadius(w, h) {
-  return Math.round(Math.max(24, Math.min(46, Math.min(w, h) * 0.066)));
+  return Math.round(Math.max(24, Math.min(40, Math.min(w, h) * 0.066)));
 }
 
 /**

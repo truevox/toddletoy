@@ -128,39 +128,40 @@ const DRAW = {
       ctx.stroke();
     }
   },
-  n2(ctx, e, p, r, n) {
+  n2(ctx, e, p, r, n, t, box) {
+    // Puffs start around the outside of the pair.
+    const rx = (box.right - box.left) / 2 + r * (1.2 + p * 1.6), ry = (box.bottom - box.top) / 2 + r * (1 + p);
     for (let i = 0; i < n; i++) {
-      const a = i / n * TAU, d = r * (1.2 + p * 2);
-      circle(ctx, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d * 0.7, r * (0.45 + p * 0.45), 'rgba(150,165,225,0.34)', 'rgba(110,125,195,0.5)');
+      const a = i / n * TAU;
+      circle(ctx, e.x + Math.cos(a) * rx, e.y + Math.sin(a) * ry, r * (0.45 + p * 0.45), 'rgba(150,165,225,0.34)', 'rgba(110,125,195,0.5)');
     }
   },
   ch4(ctx, e, p, r, n, t, box) {
-    const flick = Math.sin(t * 9) * 0.06, base = box.top - r * 1.1;
+    // Above the molecule; beside it when the top of the screen is in the way.
+    const flick = Math.sin(t * 9) * 0.06, room = box.top - r * 1.1 >= r * 2.6;
+    const x = room ? e.x : box.right + r * 2.2 < ctx.canvas.clientWidth ? box.right + r * 1.9 : box.left - r * 1.9;
+    const base = room ? box.top - r * 1.1 : Math.max(r * 2.8, e.y);
     const flame = (h, w, fill) => {
       ctx.beginPath();
-      ctx.moveTo(e.x + flick * r * 3, base - h);
-      ctx.bezierCurveTo(e.x + w * 0.4, base - h * 0.55, e.x + w, base - h * 0.3, e.x + w * 0.7, base);
-      ctx.quadraticCurveTo(e.x, base + w * 0.6, e.x - w * 0.7, base);
-      ctx.bezierCurveTo(e.x - w, base - h * 0.3, e.x - w * 0.4, base - h * 0.55, e.x + flick * r * 3, base - h);
+      ctx.moveTo(x + flick * r * 3, base - h);
+      ctx.bezierCurveTo(x + w * 0.4, base - h * 0.55, x + w, base - h * 0.3, x + w * 0.7, base);
+      ctx.quadraticCurveTo(x, base + w * 0.6, x - w * 0.7, base);
+      ctx.bezierCurveTo(x - w, base - h * 0.3, x - w * 0.4, base - h * 0.55, x + flick * r * 3, base - h);
       ctx.fillStyle = fill; ctx.fill();
     };
-    // Keep the flame on screen when the molecule is near the top.
-    ctx.save();
-    ctx.translate(0, Math.max(0, r * 2.6 - base));
     flame(r * (2.3 + flick * 2), r * 0.95, 'rgba(40,110,255,0.8)');
     flame(r * (1.4 - flick), r * 0.55, 'rgba(120,200,255,0.9)');
     flame(r * 0.65, r * 0.28, 'rgba(230,250,255,0.95)');
-    ctx.restore();
   },
-  nh3(ctx, e, p, r, n, t) {
+  nh3(ctx, e, p, r, n, t, box) {
     ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(125,155,40,0.8)';
     for (let i = 0; i < n; i++) {
-      const x = e.x + (i - (n - 1) / 2) * r * 0.9, y = e.y - r * 1.2 - p * r * 2.2 - (i % 2) * r * 0.4;
+      const x = e.x + (i - (n - 1) / 2) * r * 0.9, y = box.top - r * 0.6 - p * r * 1.4 - (i % 2) * r * 0.4;
       ctx.beginPath();
       for (let k = 0; k <= 8; k++) ctx.lineTo(x + Math.sin(k * 0.9 + t * 5 + i) * r * 0.2, y - k * r * 0.18);
       ctx.stroke();
     }
-    for (let i = -1; i <= 1; i++) circle(ctx, e.x + i * r * (1 + p), e.y - r * 0.8 - p * r, r * (0.5 + p * 0.3), 'rgba(205,220,110,0.3)');
+    for (let i = -1; i <= 1; i++) circle(ctx, e.x + i * r * (1.4 + p), box.top - r * 0.4 - p * r, r * (0.5 + p * 0.3), 'rgba(205,220,110,0.3)');
   },
   c2h4(ctx, e, p, r, n, t, box) {
     // Ethylene is the gas that ripens fruit: a banana turns from green to yellow.

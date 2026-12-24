@@ -49,12 +49,21 @@ export class World {
     return id;
   }
 
-  /** The oldest loose atom floats away (the oldest molecule if none is loose). */
+  /**
+   * The oldest loose atom floats away; the oldest molecule if none is loose; and
+   * if fingers are on every molecule, an end atom lets go and leaves.
+   */
   _driftOff() {
     const free = ids => ids.every(i => !this.bodies.get(i).held);
     const mols = this.molecules().filter(free);
-    const ids = mols.find(m => m.length === 1) || mols[0];
-    if (!ids) return;
+    let ids = mols.find(m => m.length === 1) || mols[0];
+    if (!ids) {
+      const atoms = [...this.graph.atoms.values()].filter(a => !this.bodies.get(a.id).held);
+      const end = atoms.find(a => a.bonds.size <= 1) || atoms[0];
+      if (!end) return;
+      for (const other of [...end.bonds.keys()]) breakBond(this.graph, end.id, other);
+      ids = [end.id];
+    }
     for (const id of ids) {
       const b = this.bodies.get(id);
       this.leaving.push({ el: this.graph.atoms.get(id).el, x: b.x, y: b.y, age: 0 });

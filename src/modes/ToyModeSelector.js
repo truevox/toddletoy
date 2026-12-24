@@ -1,3 +1,24 @@
+// Phones, either way up: smaller cards with the picture beside the words, so
+// all four toys are on screen at once. (!important beats the inline styles.)
+const COMPACT_CSS = `
+@media (max-width: 600px), (max-height: 500px) {
+  #toy-mode-selector { padding: 10px !important; }
+  #toy-mode-selector .toy-selector-header { margin-bottom: 12px !important; }
+  #toy-mode-selector h1 { font-size: 1.6rem !important; margin-bottom: 2px !important; }
+  #toy-mode-selector .toy-grid { gap: 10px !important; }
+  #toy-mode-selector .toy-card { display: grid; grid-template-columns: auto 1fr; column-gap: 12px;
+    align-content: center; align-items: center; text-align: left !important;
+    padding: 12px !important; border-radius: 14px !important; }
+  #toy-mode-selector .toy-card-emoji { grid-row: 1 / span 2; font-size: 2.4rem !important; margin: 0 !important; }
+  #toy-mode-selector .toy-card-title { font-size: 1.1rem !important; margin-bottom: 3px !important; }
+  #toy-mode-selector .toy-card-desc { font-size: 0.82rem !important; line-height: 1.35 !important; }
+  #toy-mode-selector .toy-version { margin: 8px 0 0 !important; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  #toy-mode-selector .toy-grid { grid-template-columns: 1fr 1fr !important; }
+}
+`;
+
 /**
  * ToyModeSelector - Entry screen for choosing a toy mode
  * Shown before the configuration page
@@ -52,7 +73,12 @@ export class ToyModeSelector {
             display: flex; flex-direction: column; align-items: center;
         `;
 
+        const style = document.createElement('style');
+        style.textContent = COMPACT_CSS;
+        el.appendChild(style);
+
         const header = document.createElement('div');
+        header.className = 'toy-selector-header';
         header.style.cssText = 'text-align:center; margin-bottom: 32px;';
         header.innerHTML = `
             <h1 style="
@@ -68,6 +94,7 @@ export class ToyModeSelector {
         inner.appendChild(header);
 
         const grid = document.createElement('div');
+        grid.className = 'toy-grid';
         // Four cards: two by two where there is room, else one column.
         grid.style.cssText = `
             display: grid;
@@ -120,6 +147,7 @@ export class ToyModeSelector {
         inner.appendChild(grid);
 
         const version = document.createElement('p');
+        version.className = 'toy-version';
         version.textContent = `v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}`;
         version.style.cssText = 'color:rgba(255,255,255,0.25); margin-top:40px; font-size:0.75rem;';
         inner.appendChild(version);
@@ -130,6 +158,7 @@ export class ToyModeSelector {
 
     _buildCard(emoji, title, desc, borderColor, bgColor) {
         const card = document.createElement('div');
+        card.className = 'toy-card';
         card.style.cssText = `
             background: linear-gradient(145deg, ${bgColor} 0%, ${bgColor}cc 100%);
             border: 2px solid ${borderColor};
@@ -142,14 +171,17 @@ export class ToyModeSelector {
         `;
 
         const emojiEl = document.createElement('div');
+        emojiEl.className = 'toy-card-emoji';
         emojiEl.style.cssText = 'font-size: clamp(2.5rem,8vw,4rem); margin-bottom: 14px; line-height:1;';
         emojiEl.textContent = emoji;
 
         const titleEl = document.createElement('div');
+        titleEl.className = 'toy-card-title';
         titleEl.style.cssText = 'color:#fff; font-size:clamp(1.1rem,3vw,1.4rem); font-weight:700; margin-bottom:10px;';
         titleEl.textContent = title;
 
         const descEl = document.createElement('div');
+        descEl.className = 'toy-card-desc';
         descEl.style.cssText = 'color:rgba(255,255,255,0.68); font-size:clamp(0.8rem,2vw,0.95rem); line-height:1.55;';
         descEl.textContent = desc;
 

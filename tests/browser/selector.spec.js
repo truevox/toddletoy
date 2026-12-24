@@ -48,10 +48,6 @@ test.describe('Toy selector', () => {
 
                 const scroller = page.locator('#toy-mode-selector');
                 const m = await scroller.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
-                if (viewport.height < 600) {
-                    // Four cards cannot fit in a landscape phone: it must scroll.
-                    expect(m.sh).toBeGreaterThan(m.ch);
-                }
                 await scroller.evaluate((el) => { el.scrollTop = el.scrollHeight; });
                 if (m.sh > m.ch) {
                     expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
@@ -66,6 +62,16 @@ test.describe('Toy selector', () => {
                 // No horizontal page scroll.
                 const hs = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
                 expect(hs).toBeLessThanOrEqual(1);
+            });
+
+            test('all four cards are on screen at once, without scrolling', async ({ page }) => {
+                await gotoSelector(page);
+                for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD]) {
+                    const box = await page.locator(sel).boundingBox();
+                    expect(box.y).toBeGreaterThanOrEqual(0);
+                    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+                }
+                expect(await page.locator('#toy-mode-selector').evaluate(el => el.scrollTop)).toBe(0);
             });
 
             test('every card is tappable at this size', async ({ page }) => {

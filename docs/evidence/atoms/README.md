@@ -1,6 +1,6 @@
 # Atoms toy (track A)
 
-STATUS: built to the "Atoms" section of `docs/THINGS-THAT-REACT.md`, at `/atoms` with its own selector card. Jest and browser tests pass (chromium and Mobile Chrome). Not played by a person and not tried on a real device.
+STATUS: lead review fixes applied (2.19.6). Built to the "Atoms" section of `docs/THINGS-THAT-REACT.md`, at `/atoms` with its own selector card. Jest and browser tests pass (chromium and Mobile Chrome). Not played by a person and not tried on a real device.
 NEXT STEP: play it on a real tablet and phone (hand size, clasp distance, how hard a "firm pull" is, sounds, speech); have the names checked by native speakers.
 
 ## Names need a native check
@@ -11,8 +11,8 @@ Klingon and Lojban have no speech voice, so English is spoken for them.
 
 ## Choices worth knowing
 - Atoms in the same molecule never join each other, so there are no rings.
-- Carbon brought to an O=O follows the "loosen" rule (C-O-O). Pulling the two oxygens apart then lets carbon
-  take a second hand, and the freed oxygen brought back makes carbon dioxide.
+- A lone carbon brought to O=O takes both oxygens (carbon dioxide). A carbon already holding something
+  only loosens the pair.
 - After a pull, neighbours left with a spare hand each take it up (hydrogen peroxide with both hydrogens pulled
   off becomes oxygen again).
 - A tap on a lone or unfinished atom says its element name.
@@ -20,4 +20,4 @@ Klingon and Lojban have no speech voice, so English is spoken for them.
 
 ## Pictures
 Effects in the screenshots were set up by placing finished molecules directly, not by dragging them together.
-`tablet-*` are 1024x768, `phone-*` are 393x851. `*-reach` shows real drags: hands reaching and clasping.
+`tablet-*` are 1024x768, `phone-*` are 393x851, `wide-*` 851x393. `*-reach` shows real drags: hands reaching and clasping.

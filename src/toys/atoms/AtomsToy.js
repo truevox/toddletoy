@@ -6,11 +6,11 @@
 import { World } from './world.js';
 import { computeLayout, trayHit } from './layout.js';
 import { makeSprites } from './sprites.js';
-import { drawBackground, drawTray, drawAtoms, drawName, boundsOf } from './draw.js';
+import { drawBackground, drawTray, drawAtoms, drawNames, boundsOf } from './draw.js';
 import { Effects, drawGlow } from './fx.js';
 import { AtomAudio } from './audio.js';
 import { buildUI } from './ui.js';
-import { labelFor, nameOf, spokenNames } from './names.js';
+import { labelFor, spokenNames } from './names.js';
 import { enabledLanguages } from '../globe-intl.js';
 import { speakText, cancelSpeech } from '../toy-speech.js';
 
@@ -33,6 +33,7 @@ export class AtomsToy {
     this.audio = new AtomAudio(configManager);
     this.pointers = new Map();   // pointer id -> { sx, sy, dx, dy, t, moved, tray }
     this._box = { left: 0, top: 0, right: 0, bottom: 0 };
+    this._placed = [];
     this._loop = now => this._tick(now);
     this._resize = () => this._relayout();
   }
@@ -120,11 +121,10 @@ export class AtomsToy {
     for (const m of world.done.values()) {
       if (!m.key && m.wait <= 0 && boundsOf(world, m.ids, this._box)) drawGlow(ctx, this._box, L.r, this._wall, reduced);
     }
-    drawAtoms(ctx, world, this.sprites, this._wall, reduced);
+    // Effects go behind the balls, so they never hide a letter.
     this.effects.draw(ctx, world, boundsOf, reduced);
-    for (const m of world.done.values()) {
-      if (m.key && m.wait <= 0 && boundsOf(world, m.ids, this._box)) drawName(ctx, L, this._box, nameOf(m.key, this._lang));
-    }
+    drawAtoms(ctx, world, this.sprites, this._wall, reduced);
+    drawNames(ctx, world, L, this._lang, this._placed, this._box);
     drawTray(ctx, L, this.sprites, this._wall, reduced);
   }
 

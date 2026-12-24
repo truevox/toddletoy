@@ -1,6 +1,8 @@
 /** Draws the scene: background, tray, arms and hands, balls and names. */
 import { COLOURS } from './sprites.js';
 import { VALENCE } from './rules.js';
+import { placeLabel } from './labels.js';
+import { nameOf } from './names.js';
 
 const TAU = Math.PI * 2;
 const REACH_RANGE = 5.2;      // radii
@@ -167,27 +169,35 @@ export function drawAtoms(ctx, world, sprites, wall, reduced) {
   }
 }
 
-/** The name of a finished molecule, small, just under it (or over it). */
-export function drawName(ctx, layout, box, text) {
-  const size = Math.round(Math.max(15, layout.r * 0.52));
+const at = { x: 0, y: 0 };
+
+/**
+ * The names of the finished molecules, small, each clear of the balls if it can
+ * be. `placed` is a scratch list of rectangles, reused from frame to frame.
+ */
+export function drawNames(ctx, world, layout, lang, placed, box) {
+  const size = Math.round(Math.max(15, layout.r * 0.52)), h = size * 1.7, c = h / 2;
   ctx.font = `bold ${size}px 'Trebuchet MS', 'Segoe UI', Arial, sans-serif`;
-  const w = ctx.measureText(text).width + size * 1.4, h = size * 1.7;
-  const x = Math.max(4, Math.min(layout.w - w - 4, (box.left + box.right) / 2 - w / 2));
-  let y = box.bottom + layout.r * 1.15;
-  if (y + h > layout.trayTop) y = box.top - layout.r * 1.15 - h;
-  if (x < layout.back.w && y < layout.back.h) y = layout.back.h;
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.beginPath();
-  const c = h / 2;
-  ctx.moveTo(x + c, y);
-  ctx.arcTo(x + w, y, x + w, y + h, c);
-  ctx.arcTo(x + w, y + h, x, y + h, c);
-  ctx.arcTo(x, y + h, x, y, c);
-  ctx.arcTo(x, y, x + w, y, c);
-  ctx.fill();
-  ctx.fillStyle = '#2c2f5e';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+  let count = 0;
+  for (const m of world.done.values()) {
+    if (!m.key || m.wait > 0 || !boundsOf(world, m.ids, box)) continue;
+    const text = nameOf(m.key, lang), w = ctx.measureText(text).width + size * 1.4;
+    m.slot = placeLabel(at, layout, box, w, h, world.sim.list, placed, count, m.slot);
+    const rect = placed[count] || (placed[count] = { x: 0, y: 0, w: 0, h: 0 });
+    rect.x = at.x; rect.y = at.y; rect.w = w; rect.h = h;
+    count++;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(at.x + c, at.y);
+    ctx.arcTo(at.x + w, at.y, at.x + w, at.y + h, c);
+    ctx.arcTo(at.x + w, at.y + h, at.x, at.y + h, c);
+    ctx.arcTo(at.x, at.y + h, at.x, at.y, c);
+    ctx.arcTo(at.x, at.y, at.x + w, at.y, c);
+    ctx.fill();
+    ctx.fillStyle = '#2c2f5e';
+    ctx.fillText(text, at.x + w / 2, at.y + h / 2 + 1);
+  }
 }
 
 /** Bounding box of some atoms, written into `box`; false if they are gone. */

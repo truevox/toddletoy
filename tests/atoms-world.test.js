@@ -180,6 +180,21 @@ describe('balloons and the soft limit', () => {
     expect(Math.abs(w.bodies.get(id).y - up)).toBeLessThan(L.r);
   });
 
+  test('even with a finger on the only molecule, the limit holds', () => {
+    const L = computeLayout(1024, 768), w = new World(L);
+    const ids = [];
+    for (let i = 0; i < SOFT_LIMIT; i++) ids.push(w.add('C', 80 + (i % 8) * 110, 100 + Math.floor(i / 8) * 150));
+    for (let i = 1; i < SOFT_LIMIT; i++) {
+      w.graph.atoms.get(ids[i - 1]).bonds.set(ids[i], 1);
+      w.graph.atoms.get(ids[i]).bonds.set(ids[i - 1], 1);
+    }
+    w.graph.version++;
+    w.grab(1, ids[0]);
+    w.add('H', 500, 400);
+    expect(w.count).toBe(SOFT_LIMIT);
+    expect(w.bodies.has(ids[0])).toBe(true);
+  });
+
   test('a molecule drifting off takes its celebration with it', () => {
     const L = computeLayout(1024, 768), w = new World(L);
     const ids = [];

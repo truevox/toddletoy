@@ -47,6 +47,29 @@ describe('joining hands', () => {
     expect(identify(g, component(g, o))).toBe('h2o');
   });
 
+  test('carbon meeting oxygen gas takes both: carbon dioxide', () => {
+    for (const first of [0, 1]) {
+      const [g, [c, o1, o2]] = make('COO');
+      meet(g, o1, o2);
+      expect(meet(g, ...(first ? [o2, c] : [c, o1])).kind).toBe('share');
+      expect(identify(g, component(g, c))).toBe('co2');
+      expect(orderBetween(g, o1, o2)).toBe(0);
+    }
+  });
+
+  test('too few hands only loosen a closed pair, and nothing takes N≡N apart', () => {
+    const [g, [o1, o2, o3]] = make('OOO');
+    meet(g, o1, o2);
+    expect(meet(g, o3, o1).kind).toBe('loosen');
+    const [g2, [n1, n2, c]] = make('NNC');
+    meet(g2, n1, n2);
+    expect(meet(g2, c, n1).kind).toBe('loosen');
+    expect(orderBetween(g2, n1, n2)).toBe(2);
+    const [g3, [c2, o4, o5, h]] = make('COOH');
+    meet(g3, c2, h); meet(g3, o4, o5);
+    expect(meet(g3, c2, o4).kind).toBe('loosen');
+  });
+
   test('one free hand is not enough to take H-H', () => {
     const [g, [h1, h2, o, h3]] = make('HHOH');
     meet(g, o, h3); meet(g, h1, h2);
@@ -154,10 +177,8 @@ describe('every molecule can be built in every order of joining', () => {
     expect(reach('ch4', [m(1, 2), m(3, 4), m(0, 1), m(0, 3)])).toBe('ch4');
   });
 
-  test('carbon meeting oxygen gas is not stuck: pull an oxygen off and bring it back', () => {
-    // [C, O, O]: O=O first, then carbon loosens it
-    const got = reach('co2', [m(1, 2), m(0, 1), ['pull', 1, 2], m(0, 2)]);
-    expect(got).toBe('co2');
+  test('carbon dioxide from an oxygen molecule', () => {
+    expect(reach('co2', [m(1, 2), m(0, 1)])).toBe('co2');
   });
 });
 

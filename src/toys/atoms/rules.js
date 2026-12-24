@@ -69,12 +69,17 @@ export function components(g) {
 /** Every hand in the molecule is holding something. */
 export const isComplete = (g, ids) => ids.length > 1 && ids.every(i => freeHands(g, i) === 0);
 
-/** The partner H if `id` is one half of an H-H pair, else 0. */
-function h2Partner(g, id) {
+/**
+ * The partner if `id` is half of a closed pair (two atoms holding only each
+ * other, no hand to spare: H-H, O=O, N≡N) that `x` has hands enough to take
+ * both of, each with the same hold. Else 0. (N≡N would need six.)
+ */
+function sharable(g, x, id) {
   const a = g.atoms.get(id);
-  if (a.el !== 'H' || a.bonds.size !== 1) return 0;
-  const other = a.bonds.keys().next().value;
-  return g.atoms.get(other).el === 'H' ? other : 0;
+  if (a.bonds.size !== 1 || freeHands(g, id)) return 0;
+  const [other, order] = a.bonds.entries().next().value;
+  if (g.atoms.get(other).bonds.size !== 1 || freeHands(g, other)) return 0;
+  return freeHands(g, x) >= order * 2 ? other : 0;
 }
 
 /** The double or triple hold to loosen: the fullest one, same element first. */
@@ -98,8 +103,8 @@ export function meeting(g, a, b) {
   const fa = freeHands(g, a), fb = freeHands(g, b);
   let plan = null;
   if (fa > 0 && fb > 0) plan = { kind: 'join', a, b, order: Math.min(fa, fb, 3) };
-  else if (fa >= 2 && h2Partner(g, b)) plan = { kind: 'share', x: a, h: b, h2: h2Partner(g, b) };
-  else if (fb >= 2 && h2Partner(g, a)) plan = { kind: 'share', x: b, h: a, h2: h2Partner(g, a) };
+  else if (fb === 0 && sharable(g, a, b)) plan = { kind: 'share', x: a, h: b, h2: sharable(g, a, b) };
+  else if (fa === 0 && sharable(g, b, a)) plan = { kind: 'share', x: b, h: a, h2: sharable(g, b, a) };
   else if (fa > 0 && fb === 0 && looseningPartner(g, b)) plan = { kind: 'loosen', x: a, t: b, from: looseningPartner(g, b) };
   else if (fb > 0 && fa === 0 && looseningPartner(g, a)) plan = { kind: 'loosen', x: b, t: a, from: looseningPartner(g, a) };
   // Atoms already in the same molecule keep their shape (no rings).
@@ -113,9 +118,10 @@ export function meet(g, a, b) {
   if (!p) return null;
   if (p.kind === 'join') setOrder(g, p.a, p.b, p.order);
   else if (p.kind === 'share') {
+    const order = orderBetween(g, p.h, p.h2);
     setOrder(g, p.h, p.h2, 0);
-    setOrder(g, p.x, p.h, 1);
-    setOrder(g, p.x, p.h2, 1);
+    setOrder(g, p.x, p.h, order);
+    setOrder(g, p.x, p.h2, order);
   } else {
     setOrder(g, p.t, p.from, orderBetween(g, p.t, p.from) - 1);
     setOrder(g, p.x, p.t, 1);
