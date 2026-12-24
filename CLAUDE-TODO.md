@@ -40,7 +40,7 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 - [ ] Stage 5 — Something to discover, for longer than toddling (design: docs/COMBINING.md)
   - [x] 5a Combining (colours, sums, spelling, letter matches, surprises) (v2.11.0); the scrapbook, which replaced the discovery book, and "Find it" removed from both toys (v2.12.0). Open: play test with a 5-8 year old; native-speaker check of the 42 new emoji names; real-tablet feel of the 600 px/s drop limit
   - [ ] 5b Tap a number to cycle its displays (calm default done in v2.3)
-  - [ ] 5c Attract mode
+  - 5c Attract mode: dropped 2026-12-24 (a toy does not call a child back)
   - [ ] 5d ~250 emoji, no recent repeats, weights honoured
 - [ ] Stage 6 — Parents: presets, live preview, docs
 - [ ] Stage 7 — Family voices: voice packs (record; clone on a computer; clone on the phone if a real-device trial works), review screen, top-ups for new words
@@ -312,133 +312,19 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 - **Enhanced Immersion**: Combined with existing features creates a truly interactive learning environment
 - **Accessibility**: Voice recognition provides alternative interaction method for users with motor difficulties
 
-### Phase 21: Multi-Mode Game System Architecture (High Priority)
+### Phases 21–24: replaced by "Things that react" (2026-12-24)
 
-**Goal**: Create an extensible game mode system that transforms ToddleToy from a single sandbox experience into a comprehensive collection of educational mini-games.
+The multi-mode architecture, the six educational game modes, achievements, progress tracking, adaptive difficulty
+and learning analytics were dropped by the owner: ToddleToy is a toy, not a game. Their good ideas live on as things
+that react to what the child does. Design and plan: docs/THINGS-THAT-REACT.md. (The old text is in git history.)
 
-#### Phase 21.1: Core Mode Registry System
-- [ ] Create `src/modes/index.js` with extensible mode registry exporting array of mode objects `{ id, name, initFn }`
-- [ ] Add "Game Mode" selector to admin configuration panel
-- [ ] Implement persistent game mode selection with settings storage
-- [ ] Create hot-swap system to switch between modes without page reload
-- [ ] Add `settings.enableStretchModes` toggle to show/hide advanced modes
-- [ ] Ensure current "Sandbox" free-play remains as default mode (`id: 'sandbox'`)
-
-#### Phase 21.2: Mode Lifecycle Management
-- [ ] Implement mode initialization system with `initFn(game)` interface
-- [ ] Create mode disposal system to clean up listeners/sprites when switching modes
-- [ ] Add mode state management to prevent conflicts between different game modes
-- [ ] Ensure all modes respect current language settings and numeral systems
-- [ ] Maintain compatibility with existing input systems (touch, keyboard, gamepad)
-
-### Phase 22: Six Educational Game Modes (High Priority)
-
-**Implementation Order**: Build in exact priority order for optimal learning progression.
-
-#### Phase 22.1: Find & Pop Mode (`id: 'findPop'`)
-**Concept**: Voice-guided object identification with positive reinforcement
-- [ ] Write failing test for Find & Pop game loop
-- [ ] Implement object spawning system (6-10 random objects respecting content filters)
-- [ ] Create target selection and voice prompt system ("Find the blue circle!")
-- [ ] Add correct tap detection with "pop" animation and celebration
-- [ ] Implement gentle feedback for wrong taps (speak object name, continue waiting)
-- [ ] Support all input methods (touch, mouse, controller "A" button)
-- [ ] Add self-correction mechanics with no penalties - child retries until success
-
-#### Phase 22.2: Animal Parade Mode (`id: 'animalParade'`)
-**Concept**: Sequential memory game with drag-and-drop animal ordering
-- [ ] Write failing test for Animal Parade sequence verification
-- [ ] Create side-tray system with 6+ animal emoji selection
-- [ ] Implement voice ordering system (e.g., "Cat, Dog, Monkey")
-- [ ] Add drag-and-drop mechanics for parade line positioning
-- [ ] Create sequence verification system that checks order after each drop
-- [ ] Implement gentle correction hints for wrong order placement
-- [ ] Add victory celebration with confetti effects and new order generation
-
-#### Phase 22.3: Emoji Countdown Mission (`id: 'countdown'`)
-**Concept**: Number sequence learning with rocket launch reward
-- [ ] Write failing test for countdown sequence validation
-- [ ] Create rocket sprite display system at top-center
-- [ ] Implement shuffled number display (1-10 or user-configurable max)
-- [ ] Add descending tap sequence detection and validation
-- [ ] Create voice feedback for each number tap with fueling bar animation
-- [ ] Implement rocket launch sequence with fireworks when reaching "0"
-- [ ] Add automatic restart cycle for continuous play
-
-#### Phase 22.4: Counting Adventure - Feed the Animal (`id: 'feedAnimal'`)
-**Concept**: Quantity matching with drag-and-drop food counting
-- [ ] Write failing test for food counting validation
-- [ ] Create friendly animal emoji positioning system (left side)
-- [ ] Implement random count (1-10) and food emoji selection
-- [ ] Add voice prompting ("Feed the monkey 5 bananas!") with numeral display
-- [ ] Create drag-and-drop food item system with mouth hit-box detection
-- [ ] Implement live counting feedback ("one... two...") during dragging
-- [ ] Add exact match detection with happy animal animation and celebration
-- [ ] Provide continuous counting feedback until correct amount reached
-
-#### Phase 22.5: Emoji Pizza Kitchen (`id: 'pizzaKitchen'`)
-**Concept**: Multi-ingredient counting with visual recipe completion
-- [ ] Write failing test for pizza order completion validation
-- [ ] Create pizza crust canvas system in center area
-- [ ] Implement side-tray topping selection (🍄,🫑,🧀, etc.)
-- [ ] Add order generation system (up to 3 toppings, 1-6 units each)
-- [ ] Create voice ordering ("Two mushrooms, three peppers!")
-- [ ] Implement drag-and-drop topping placement with live counters
-- [ ] Add order completion detection with "Perfect pizza!" celebration
-- [ ] Create pizza slice animation and automatic new order generation
-
-#### Phase 22.6: Emoji Orchard Mode (`id: 'emojiOrchard'`)
-**Concept**: Category sorting and counting with fruit collection
-- [ ] Write failing test for fruit collection validation
-- [ ] Create fruit tree system (🍎,🍌,🍇) with random fruit quantities
-- [ ] Implement labeled basket system for each fruit type
-- [ ] Add Goal Variant A: Category sorting ("Pick all the apples")
-- [ ] Add Goal Variant B: Quantity collection ("Collect 4 bananas")
-- [ ] Create drag-and-drop mechanics from trees to appropriate baskets
-- [ ] Implement basket glow effects and count voicing on completion
-- [ ] Add automatic new layout generation for continuous play
-
-### Phase 23: Advanced Mode Features (Medium Priority)
-
-#### Phase 23.1: Mode Persistence & Settings
-- [ ] Implement mode selection persistence across browser sessions
-- [ ] Add mode-specific configuration options (difficulty levels, content filters)
-- [ ] Create mode progress tracking and achievements system
-- [ ] Add parental controls for mode accessibility
-
-#### Phase 23.2: Cross-Mode Compatibility
-- [ ] Ensure all modes work with existing multilingual speech system
-- [ ] Test all modes with different numeral display systems (Cistercian, Binary, etc.)
-- [ ] Verify controller, keyboard, and touch input compatibility across all modes
-- [ ] Add accessibility features for each mode (screen reader support, motor assistance)
-
-#### Phase 23.3: Mode Analytics & Learning
-- [ ] Add learning analytics for each mode (completion rates, error patterns)
-- [ ] Implement adaptive difficulty based on child's performance
-- [ ] Create progress visualization for parents/educators
-- [ ] Add educational value documentation for each mode
-
-### Phase 24: Future Mode Extensibility (Low Priority)
-
-#### Phase 24.1: Mode Development Framework
-- [ ] Create mode development template and documentation
-- [ ] Add hot-reload support for mode development
-- [ ] Create mode testing utilities and helpers
-- [ ] Implement mode validation system for quality assurance
-
-#### Phase 24.2: Community & Expansion
-- [ ] Design API for community-contributed modes
-- [ ] Create mode sharing and import system
-- [ ] Add mode rating and review system
-- [ ] Implement age-appropriate mode recommendations
-
-**Expected Outcomes**:
-- **Comprehensive Learning Platform**: Transform single sandbox into 7 distinct educational experiences
-- **Progressive Skill Development**: Modes ordered by complexity for optimal learning progression  
-- **Extensible Architecture**: Easy addition of new modes through registry system
-- **Maintained Compatibility**: All existing features (multilingual, numerals, inputs) work across all modes
-- **Educational Value**: Each mode targets specific learning objectives (identification, sequencing, counting, categorization)
-- **Positive Reinforcement**: All modes use encouragement-based learning with no penalties
+- [ ] F Foundation: playthings hooks, attachments, step speech, cues
+- [ ] S1 Feed the animal, pizza, basket
+- [ ] S2 Rocket, animal parade
+- [ ] S3 Bubbles
+- [ ] G Globe: the Sun and city lights, animals, boat
+- [ ] O Solar System: comet, ball
+- [ ] A Atoms toy
 
 ### Phase 25: Family Photo Mode & Custom Emoji Features (Medium Priority)
 

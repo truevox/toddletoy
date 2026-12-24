@@ -6,6 +6,10 @@ My name is Marvin Bentley II.
 ## 🎯 Purpose
 This file configures Claude Code to follow a structured, TDD-first workflow tailored for the toddler-toy PWA. It ensures Claude works as a disciplined partner: reading docs, planning, writing failing tests first, implementing to pass, and committing in small, verifiable steps.
 
+## 🧸 A toy, not a game (Marvin, 2026-12-24)
+ToddleToy is a toy, not a game. No goals, scores, streaks, collections or progress, and nothing that calls a child
+back. The toy describes what the child does; it never tells them what to do. Getting bored after ten minutes is success.
+
 ## FYI
 - FYI, use CLAUDE-TODO.md as your personal todo file.
 - Use @.claude/CGEM.md to implement a sub-agent named Gemini.

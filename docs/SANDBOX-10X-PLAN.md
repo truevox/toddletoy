@@ -90,11 +90,11 @@ Widened 2026-12-24 at the owner's request: the toy should stay fun past the todd
   earlier "little surprises" (same things touching, a letter dropped on a matching emoji).
 - **5b Calm numbers.** Tapping a number again cycles through the other ways of showing it (counting objects,
   hearts, Kaktovik, Cistercian), one at a time, counted aloud. Existing settings are respected.
-- **5c Attract mode.** After 8 quiet seconds, one object drifts in and waves; a long idle gently scatters things.
+- **5c Attract mode.** Dropped 2026-12-24: a toy does not call a child back.
 - **5d Content.** Emoji to about 250 across the six categories, all 13 languages, with a no-recent-repeats picker;
   wire up the weight fields that exist but are ignored.
-- **Check before going further:** watch a child of five to eight play with 5a. If it holds them, a number-systems
-  toy (Numeral Lab) and sharable child-made puzzles come next.
+- **Check before going further:** watch a child of five to eight play with 5a. A number-systems
+  toy (Numeral Lab) is an idea for later.
 
 ### Stage 6 — Parents (v2.6.0)
 - Three one-tap presets above the settings: **Baby** (big, slow, emoji and shapes, no captions), **Toddler** (default), **Preschool** (letters, numbers, both languages, number exploring).
@@ -145,7 +145,7 @@ Stage 5 (so the emoji set is at its full size before anyone records) and Stage 6
   account, a cost and a network dependency to an offline toy with no backend.
 
 ### Deliberately not in this plan
-Game modes (Phases 21–24), voice recognition, accelerometer gravity, family photos, analytics.
+Game modes (dropped; see [THINGS-THAT-REACT.md](THINGS-THAT-REACT.md) for what replaced them), voice recognition, accelerometer gravity, family photos, analytics.
 (Family voice recording from Phase 25.3 is now Stage 7 above.) They
 build on a sandbox that already feels great; they do not make it feel great.
 
@@ -161,7 +161,7 @@ merge the working branch first, commit each verified stage, and never share a fi
 | 2 | A: motion and reactions (Sonnet) · B: throw/settle/separation (Sonnet) · C: particles (Haiku) | A: new `ObjectMotion` · B: new `SoftPhysics`, `MovementManager` · C: `ParticleManager`, `EffectRenderer` |
 | 3 | A: sound engine (Sonnet) · B: speech queue, voices, word order (Sonnet) | A: `AudioManager` + new `audio/` · B: `SpeechManager`, `localization` |
 | 4 | A: multi-touch (Sonnet) · B: keyboard and gamepad (Haiku) | A: `SceneInputHandler`, pointer state · B: `InputManager` |
-| 5 | A: number exploring + migration (Sonnet) · B: surprises and attract mode (Sonnet) · C: content expansion and translations (Sonnet, reviewed by a second agent) | A: `NumberMode*`, `ConfigMigration` · B: new `Surprises`, `AttractMode` · C: `public/*.json`, `ContentSelector` |
+| 5 | A: number exploring + migration (Sonnet) · B: surprises (Sonnet) · C: content expansion and translations (Sonnet, reviewed by a second agent) | A: `NumberMode*`, `ConfigMigration` · B: new `Surprises` · C: `public/*.json`, `ContentSelector` |
 | 6 | A: presets and preview (Sonnet) · B: docs (Haiku) | A: `src/config/ui/*` · B: docs |
 
 Every stage ends with: unit tests, lint, build, the full browser suite on desktop and phone

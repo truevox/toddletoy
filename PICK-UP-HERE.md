@@ -6,8 +6,8 @@
 - **What ToddleToy is (Marvin, 2026-12-24):** a toy, not a game. It should not pull children back to a screen; getting bored after ten minutes is fine. One toy for all ages, no tiers. It may be fun past toddling because of what the things *do*, not because of goals.
 - **Done on this branch, not merged to `main`:** combining (Stage 5a, [docs/COMBINING.md](docs/COMBINING.md)). v2.12.0 turned the discovery book into a scrapbook with no totals or blanks, gave the Globe passport the same treatment (no count, not saved), and removed "Find it" from the Globe and Solar System.
 - **Checks at v2.12.0:** 1,719 unit tests, lint and build pass; Playwright on desktop Chromium and emulated Pixel 5 passes (456, plus the 24 speed and cleanup tests run alone). Not run: real devices, Firefox, WebKit, audible speech.
-- **Waiting on Marvin:** play test, ideally with a 5-8 year old; large numbers off by default for new users?; drop the game-mode plans (CLAUDE-TODO Phases 21-24) and attract mode (Stage 5c), which clash with the point above?; merge to `main`.
-- **Next:** Stage 5b (tap a number to see it other ways), 5d more emoji. Do not build Phases 21-24 or 5c before Marvin answers.
+- **Waiting on Marvin:** play test, ideally with a 5-8 year old; large numbers off by default for new users?; merge to `main`.
+- **Next (approved by Marvin 2026-12-24):** build everything in [docs/THINGS-THAT-REACT.md](docs/THINGS-THAT-REACT.md): feed, pizza, basket, rocket, parade, bubbles, globe Sun/animals/boat, comet and ball, atoms. Attract mode and the old game modes are dropped. Track branches (`r-foundation`, `r-food`, `r-movers`, `r-bubbles`, `r-globe`, `r-orrery`, `r-atoms`) are local worktrees until merged here. After that: Stage 5b, 5d.
 - **Known:** the 42 new emoji names need native-speaker checks (Klingon and Lojban most). On a tablet in landscape the Globe card is narrow enough to split a name like "Canada" (older than this branch). `npm test` runs its own `vite build`, so do not build at the same time.
 
 ## 🕰️ STATUS AT v2.0.1 (branch `claude/optimistic-brown-xmf2t5`)
