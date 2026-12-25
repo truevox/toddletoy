@@ -4,6 +4,7 @@ import {
     canvasPoint, savedConfig, START_BUTTON,
 } from './helpers/app.js';
 import { place, items, dragOnto, dragTo, settle, at, state } from './helpers/combining.js';
+import { flick } from './helpers/scene.js';
 
 /** Combining: drag one thing onto another and they become something new (docs/COMBINING.md). */
 const CONFIG = { advanced: { autoCleanup: { enabled: false }, maxObjects: 40 } };
@@ -128,8 +129,9 @@ test.describe('Combining', () => {
 
     test('a fast throw across a fitting thing does not combine', async ({ page }) => {
         const [a, b] = await place(page, [items.number(2, 0.2, 0.55), items.number(3, 0.55, 0.55)]);
-        const to = await at(page, b);
-        await dragTo(page, a, to, { steps: 3, hold: 0 });
+        const from = await at(page, a), to = await at(page, b);
+        await flick(page, from, to);
+        expect(await page.evaluate(() => window.appRoutes.getGameScene().isDragging)).toBe(false);
         await settle(page, 1500);
         expect((await state(page)).objects.map((o) => o.value).sort()).toEqual([2, 3]);
     });

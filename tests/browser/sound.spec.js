@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
     seedConfig, enterSandbox, gotoSelector, canvasPoint, tapSpawn, waitForSpawnReady, sceneSize,
 } from './helpers/app.js';
-import { waitForMoveReady } from './helpers/scene.js';
+import { waitForMoveReady, flick } from './helpers/scene.js';
 import { collectErrors } from './helpers/app.js';
 
 /**
@@ -14,7 +14,8 @@ import { collectErrors } from './helpers/app.js';
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28].map((s) => 261.6256 * Math.pow(2, s / 12));
 const inScale = (f) => SCALE.some((s) => Math.abs(s - f) < 0.05);
 
-const CONFIG = { advanced: { autoCleanup: { enabled: false } } };
+// playthings off: a random emoji can be the rocket, which takes a flick for itself (no throw sound)
+const CONFIG = { advanced: { autoCleanup: { enabled: false }, combining: { enabled: false } } };
 const log = (page, event) => page.evaluate((event) => {
     const l = window.appRoutes.getGameScene().audioManager.debugLog();
     return event ? l.filter((e) => e.event === event) : l;
@@ -133,11 +134,7 @@ test.describe('sound', () => {
         const { width } = await sceneSize(page);
         const o = await spawnAt(page, 0.5, 0.5);
         const dx = width * 0.04;
-        const p = await canvasPoint(page, 0, 0);
-        await page.mouse.move(p.x + o.x, p.y + o.y);
-        await page.mouse.down();
-        for (let i = 1; i <= 5; i++) { await page.mouse.move(p.x + o.x + i * dx, p.y + o.y); await page.waitForTimeout(12); }
-        await page.mouse.up();
+        await flick(page, o, { x: o.x + 5 * dx, y: o.y }, { steps: 5 });
         await expect.poll(async () => (await log(page, 'throw')).length).toBe(1);
         expect((await log(page, 'drop')).length).toBe(0);
         expect(c.pageErrors).toEqual([]);

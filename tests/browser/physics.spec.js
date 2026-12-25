@@ -83,7 +83,8 @@ test.describe('throw, bounce and restore', () => {
     test.use(PROFILES['desktop 1280x800']);
 
     test.beforeEach(async ({ context, page }) => {
-        await seedConfig(context, CONFIG);
+        // playthings off: a random emoji can be the rocket, which a flick sends off the screen
+        await seedConfig(context, { advanced: { ...CONFIG.advanced, combining: { enabled: false } } });
         await enterSandbox(page);
         // a calm, emoji-only toy keeps geometry predictable
         await page.evaluate(() => {

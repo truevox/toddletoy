@@ -1,6 +1,6 @@
 /** Scene-level helpers: dragging, attachment geometry, pixel presence. */
 import { expect } from '@playwright/test';
-import { canvasPoint, waitForSpawnReady, objectCount, waitForObjectCount, lastObject } from './app.js';
+import { canvasPoint, waitForSpawnReady, lastObject } from './app.js';
 
 /** Wait until the scene accepts drags (post-spawn lock released). */
 export async function waitForMoveReady(page) {
@@ -93,7 +93,8 @@ export async function forceNumberValue(page, value) {
 /**
  * Tap on empty canvas space that no existing object covers (objects are large
  * on phones, so fixed fractions can land on a previous object and start a
- * drag instead of spawning). Returns the new object's summary.
+ * drag instead of spawning). Returns the new object's summary. Watches for a new id,
+ * not a higher count: on a full screen the oldest goes as the new one arrives.
  */
 export async function tapFreeSpot(page) {
     await waitForSpawnReady(page);
@@ -112,18 +113,18 @@ export async function tapFreeSpot(page) {
         return best;
     });
     if (!spot) throw new Error('no free spot left on the canvas');
-    const before = await objectCount(page);
+    const before = await page.evaluate(() => window.appRoutes.getGameScene().objects.map((o) => o.id));
     const o = await canvasPoint(page, 0, 0);
     await page.mouse.click(o.x + spot.x, o.y + spot.y);
     try {
-        await waitForObjectCount(page, before + 1, 6000);
+        await page.waitForFunction((before) => window.appRoutes.getGameScene().objects.some((o) => !before.includes(o.id)), before, { timeout: 6000 });
     } catch (e) {
         const st = await page.evaluate(() => {
             const s = window.appRoutes.getGameScene();
             return { n: s.objects.length, speaking: s.speechManager.getIsSpeaking(), dragging: s.isDragging,
                 paused: s.scene.isPaused(), size: s.debugSnapshot().width + 'x' + s.debugSnapshot().height };
         });
-        throw new Error(`free-spot tap at ${JSON.stringify(spot)} did not spawn (had ${before}): ${JSON.stringify(st)}`);
+        throw new Error(`free-spot tap at ${JSON.stringify(spot)} did not spawn (had ${before.length}): ${JSON.stringify(st)}`);
     }
     return lastObject(page);
 }
@@ -147,4 +148,22 @@ export async function expectDraggedTo(page, after, to) {
     const keepOut = bounds.y < 61 && bounds.x + bounds.w >= width - 61;
     if (!clampedX && !keepOut) expect(Math.abs(after.x - to.x), `x: ${JSON.stringify({ after, to, bounds, width, height })}`).toBeLessThan(1.5);
     if (!clampedY && !keepOut) expect(Math.abs(after.y - to.y), `y: ${JSON.stringify({ after, to, bounds, width, height })}`).toBeLessThan(1.5);
+}
+
+/**
+ * A throw at a known speed, however loaded the machine is: the whole press, move and release is
+ * sent to the scene in one task, `stepMs` apart, so no slow frame or slow driver can stretch it.
+ */
+export async function flick(page, from, to, { steps = 3, stepMs = 15 } = {}) {
+    await waitForMoveReady(page);
+    await page.evaluate(([from, to, steps, stepMs]) => {
+        const s = window.appRoutes.getGameScene();
+        const wait = () => { const t = performance.now(); while (performance.now() - t < stepMs); };
+        s.events.emit('input:pointerDown', { x: from.x, y: from.y, id: 0 });
+        for (let i = 1; i <= steps; i++) {
+            wait();
+            s.events.emit('input:pointerMove', { x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps, id: 0 });
+        }
+        s.events.emit('input:pointerUp', { x: to.x, y: to.y, id: 0 });
+    }, [from, to, steps, stepMs]);
 }

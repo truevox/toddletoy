@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { collectErrors, skipOnboarding, enterSandbox } from './helpers/app.js';
 import { dragTo, at, settle } from './helpers/combining.js';
-import { tapFreeSpot } from './helpers/scene.js';
+import { tapFreeSpot, flick } from './helpers/scene.js';
 
 /** With default settings and nothing but taps, a child meets a thing that reacts, and can use it. */
 const TOYS = ['🍕', '🚀', '🧺'];
@@ -32,7 +32,8 @@ for (const seed of [3, 11]) {
 
         if (toy.emoji === '🚀') {
             const from = await at(page, toy.id);
-            await dragTo(page, toy.id, { x: from.x, y: Math.max(80, from.y - 220) }, { steps: 3, hold: 0 });
+            // towards the middle of the screen, so the edge cannot shorten the flick
+            await flick(page, from, { x: from.x, y: from.y > 300 ? from.y - 220 : from.y + 220 });
             await expect.poll(() => page.evaluate((id) => {
                 const s = window.appRoutes.getGameScene();
                 return s.playthings.owns(s.objects.find((o) => o.id === id));

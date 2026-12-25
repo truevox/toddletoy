@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { waitForScene } from './helpers/app.js';
+import { waitForScene, canvasPoint } from './helpers/app.js';
+import { waitForMoveReady } from './helpers/scene.js';
 import { place, items, dragOnto, dragTo, settle, at } from './helpers/combining.js';
 import { sandbox, emoji, things, one, names, said, tap, give, shot } from './helpers/food.js';
 
@@ -153,6 +154,28 @@ test.describe('Pizza', () => {
         expect((await one(page, pizza)).toppings).toHaveLength(8);
         const a = all.find((o) => o.name === 'Apple'), p = all.find((o) => o.name === 'Pizza');
         expect(Math.hypot(a.x - p.x, a.y - p.y)).toBeGreaterThan(100);
+    });
+
+    test('a letter carried slowly past a pizza to a basket: the basket waits for it', async ({ page }) => {
+        const [pizza] = await place(page, [emoji('pizza', 0.5, 0.5)]);
+        const [basket] = await place(page, [emoji('basket', 0.2, 0.75)]);
+        const [b] = await place(page, [items.letter('B', 0.2, 0.15)]);
+        const from = await at(page, basket);
+        await waitForMoveReady(page);
+        const start = await at(page, b), o = await canvasPoint(page, 0, 0);
+        await page.mouse.move(o.x + start.x, o.y + start.y);
+        await page.mouse.down();
+        for (let i = 1; i <= 30; i++) { // at a child's pace: the screen keeps up with every step
+            await page.mouse.move(o.x + start.x + (from.x + 12 - start.x) * i / 30, o.y + start.y + (from.y - start.y) * i / 30);
+            await page.waitForTimeout(40);
+        }
+        const now = await at(page, basket);
+        expect(Math.hypot(now.x - from.x, now.y - from.y)).toBeLessThan(5);
+        await page.waitForTimeout(250);
+        await page.mouse.up();
+        await settle(page);
+        expect((await one(page, basket)).basket).toEqual(['B']);
+        expect((await one(page, pizza)).toppings).toEqual([]);
     });
 
     test('letters and numbers are toppings too, and a number is named as itself', async ({ page }) => {
