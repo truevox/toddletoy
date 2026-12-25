@@ -216,11 +216,17 @@ test.describe('moving the boat', () => {
         test.setTimeout(90000);
         const route = [[-35, 0], [-30, -20], [-45, -42], [-58, -57], [-70, -59], [-82, -55], [-88, -35], [-92, -5]];
         for (const [lon, lat] of route) {
-            // one short drag per leg: the globe may turn under it, so aim again if need be
+            const left = async () => { const [bl, bt] = await boatPos(page); return Math.hypot(bl - lon, bt - lat); };
+            // the boat sails at its own speed, so hold until it is there; the globe may turn under
+            // the finger, so aim again if need be
             for (let go = 0; go < 4; go++) {
-                const [bl, bt] = await boatPos(page);
-                if (Math.hypot(bl - lon, bt - lat) < 4) break;
-                await drag(page, await point(page, 'data-boat'), await screenOf(page, lon, lat), 3);
+                if (await left() < 4) break;
+                const from = await point(page, 'data-boat'), to = await screenOf(page, lon, lat);
+                await page.mouse.move(from.x, from.y);
+                await page.mouse.down();
+                await page.mouse.move(to.x, to.y, { steps: 3 });
+                for (let i = 0; i < 15 && await left() >= 4; i++) await page.waitForTimeout(100);
+                await page.mouse.up();
                 await page.waitForTimeout(150);
                 await expect(root(page)).toHaveAttribute('data-boat-land', '0');
             }
@@ -256,9 +262,9 @@ test('two hundred random gestures: no errors, the boat stays wet, the Sun stays 
         count[kind] = (count[kind] || 0) + 1;
         const steps = 1 + Math.floor(rnd() * 5);
         if (kind === 'sun') await drag(page, await point(page, 'data-sun'), anywhere(), steps);
-        else if (kind === 'boat' && await root(page).getAttribute('data-boat')) {
-            const boat = await point(page, 'data-boat');
-            if (await onCanvas(boat)) await drag(page, boat, anywhere(), steps);
+        else if (kind === 'boat') {
+            const boat = await point(page, 'data-boat'); // read once: empty when it is round the back
+            if (Number.isFinite(boat.y) && await onCanvas(boat)) await drag(page, boat, anywhere(), steps);
         } else if (kind === 'animal') {
             const list = Object.values(await animals(page));
             const a = list[Math.floor(rnd() * list.length)];

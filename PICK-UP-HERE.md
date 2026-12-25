@@ -1,14 +1,17 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
-## 🟢 CURRENT STATUS (v2.12.0, branch `cc-friday/inspiring-johnson-j8qncw`, 2026-12-24)
+## 🟢 CURRENT STATUS (v2.25.27, 2026-12-25)
 
-- **What ToddleToy is (Marvin, 2026-12-24):** a toy, not a game. It should not pull children back to a screen; getting bored after ten minutes is fine. One toy for all ages, no tiers. It may be fun past toddling because of what the things *do*, not because of goals.
-- **Done on this branch, not merged to `main`:** combining (Stage 5a, [docs/COMBINING.md](docs/COMBINING.md)). v2.12.0 turned the discovery book into a scrapbook with no totals or blanks, gave the Globe passport the same treatment (no count, not saved), and removed "Find it" from the Globe and Solar System.
-- **Checks at v2.12.0:** 1,719 unit tests, lint and build pass; Playwright on desktop Chromium and emulated Pixel 5 passes (456, plus the 24 speed and cleanup tests run alone). Not run: real devices, Firefox, WebKit, audible speech.
-- **Waiting on Marvin:** play test, ideally with a 5-8 year old; large numbers off by default for new users?; merge to `main`.
-- **Next (approved by Marvin 2026-12-24):** build everything in [docs/THINGS-THAT-REACT.md](docs/THINGS-THAT-REACT.md): feed, pizza, basket, rocket, parade, bubbles, globe Sun/animals/boat, comet and ball, atoms. Attract mode and the old game modes are dropped. Track branches (`r-foundation`, `r-food`, `r-movers`, `r-bubbles`, `r-globe`, `r-orrery`, `r-atoms`) are local worktrees until merged here. After that: Stage 5b, 5d.
-- **Known:** the 42 new emoji names need native-speaker checks (Klingon and Lojban most). On a tablet in landscape the Globe card is narrow enough to split a name like "Canada" (older than this branch). `npm test` runs its own `vite build`, so do not build at the same time.
+- **What ToddleToy is (Marvin, 2026-12-24):** a toy, not a game. It should not pull children back to a screen; getting bored after ten minutes is fine. One toy for all ages, no tiers.
+- **Built since v2.12.0:** everything in [docs/THINGS-THAT-REACT.md](docs/THINGS-THAT-REACT.md): bubbles, feeding, pizza, basket, rocket, parade, the globe's Sun/animals/boat, the Solar System's comet and ball, and the Atoms toy.
+- **One new thing at a time (Marvin, 2026-12-24):** nothing else can appear until the new thing has finished saying its name. Meanwhile a tap on empty space, or a key, makes it jump there (not in grid mode). See `src/game/input/SpawnTurn.js`.
+- **Merge:** Marvin approved merging to `main` once testing finished (2026-12-25). Check `git log origin/main` to see whether it is in.
+- **Not tested:** real devices, Firefox, WebKit, audible speech and sound, play by real children.
+- **Seen once, never reproduced:** `motion.spec.js` "a drag moves" moved 0 px in one full run (180 later runs clean); an unread console error in `spawn-turn.spec.js` (run with `PW_LOG_ERRORS=1` to print errors as they happen).
+- **Waiting on Marvin:** play test, ideally with a 5-8 year old on a tablet; large numbers off by default for new users?; native-speaker check of the new names (Klingon and Lojban most); `X-Frame-Options` if Bitstream Bluffs will embed it.
+- **Next:** Stage 5b (tap a number to cycle its displays), 5d (about 250 emoji).
+- **Known:** on a tablet in landscape the Globe card is narrow enough to split a name like "Canada". `npm test` runs its own `vite build`, so do not build at the same time.
 
 ## 🕰️ STATUS AT v2.0.1 (branch `claude/optimistic-brown-xmf2t5`)
 
