@@ -153,7 +153,8 @@ test.describe('Resource management', () => {
     });
 
     test('auto-cleanup removes idle objects and releases their resources', async ({ page, context }) => {
-        await seedConfig(context, { advanced: { autoCleanup: { enabled: true, timeoutSeconds: 5 } } });
+        // playthings off: a random pizza, rocket or basket is kept longer than this test waits
+        await seedConfig(context, { advanced: { autoCleanup: { enabled: true, timeoutSeconds: 5 }, combining: { enabled: false } } });
         await enterSandbox(page);
         await tapSpawn(page, 0.3, 0.5);
         await tapSpawn(page, 0.7, 0.5);
