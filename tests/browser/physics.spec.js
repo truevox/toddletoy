@@ -173,7 +173,8 @@ test.describe('reduced motion', () => {
     test.use({ ...PROFILES['desktop 1280x800'], reducedMotion: 'reduce' });
 
     test('a fast release stops where it is released', async ({ context, page }) => {
-        await seedConfig(context, CONFIG);
+        // playthings off, as above: a flicked rocket launches even with reduced motion
+        await seedConfig(context, { advanced: { ...CONFIG.advanced, combining: { enabled: false } } });
         await enterSandbox(page);
         await spawnAll(page, [[500, 400, 'emoji']]);
         await waitAsleep(page);

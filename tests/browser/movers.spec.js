@@ -442,14 +442,18 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
     expect(bubbled).toBeGreaterThan(0);
     const end = await page.evaluate(() => {
         const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
-        return s.objects.map((o) => ({ en: o.itemData.en, type: o.type, visible: o.visible && o.alpha > 0.9,
+        return s.objects.map((o) => ({ en: o.itemData.en, type: o.type,
+            // a topped pizza hides its own slice and is drawn from parts instead
+            visible: !!o.pizzaParts?.length || (o.visible && o.alpha > 0.9),
+            holds: [...(o.basketItems || []), ...(o.pizzaToppings || [])].map((p) => p.item.en),
             inside: o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height }));
     });
     // (a press that just misses a moving animal makes something new: extras are fine, losses are not)
     const floated = (await page.evaluate(() => sessionStorage.getItem('floated') || '')).split(',');
-    const there = [...end.map((x) => x.en), ...floated].map((x) => String(x).toLowerCase());
+    // (a missed press can make a pizza or a basket, and what is on or in one is still here)
+    const there = [...end.flatMap((x) => [x.en, ...x.holds]), ...floated].map((x) => String(x).toLowerCase());
     for (const name of new Set(cast)) {
-        expect(there.filter((x) => x === name).length, name).toBeGreaterThanOrEqual(cast.filter((x) => x === name).length);
+        expect(there.filter((x) => x === name).length, `${name}: ${JSON.stringify({ end, floated })}`).toBeGreaterThanOrEqual(cast.filter((x) => x === name).length);
     }
     expect(end.filter((x) => !x.visible || !x.inside)).toEqual([]);
     expect(notNoise(errors.all())).toEqual([]);
