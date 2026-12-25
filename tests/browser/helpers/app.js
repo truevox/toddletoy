@@ -26,16 +26,19 @@ export const CONFIG_KEY = 'toddleToyConfig';
 /**
  * Record page errors and console errors (minus known environment noise).
  * `logs` holds console.log lines (used to assert the game stays quiet).
+ * With PW_LOG_ERRORS set, each error is also printed as it happens, so a one-off is not lost.
  */
 export function collectErrors(page) {
     const errors = [];
     const pageErrors = [];
     const logs = [];
-    page.on('pageerror', (e) => pageErrors.push(String(e && e.message ? e.message : e)));
+    const note = (kind, text) => { if (process.env.PW_LOG_ERRORS) console.log(`[browser ${kind}] ${text}`); };
+    page.on('pageerror', (e) => { const text = String(e && e.message ? e.message : e); note('page error', text); pageErrors.push(text); });
     page.on('console', (msg) => {
         const text = msg.text();
         if (msg.type() === 'error') {
             if (KNOWN_NOISE.some((re) => re.test(text))) return;
+            note('console error', `${text} @ ${msg.location()?.url}:${msg.location()?.lineNumber}`);
             errors.push(text);
         } else if (msg.type() === 'log') {
             logs.push(text);
