@@ -2,8 +2,9 @@
  * CombineController (scene.combine) - drag one thing onto another and, if the rules
  * say they fit, they become something new.
  *
- *  offer:  while an object is truly dragged, the nearest fitting neighbour is held
- *          still (SoftPhysics treats it as fixed) and glows.
+ *  offer:  while an object is truly dragged, fitting neighbours it is about to touch are
+ *          held still (SoftPhysics treats them as fixed, so none is shoved out of reach)
+ *          and the nearest one glows.
  *  commit: SoftPhysics.release asks tryCombine(); a slow, uncancelled drop with the
  *          glyphs overlapping combines, all in one synchronous step.
  * The rules themselves (CombineRules.js) are pure and know nothing of this.
@@ -50,6 +51,7 @@ export class CombineController {
         this.rules = rules;
         this.random = random;
         this.offers = new Map();      // dragged object -> { target, halo }
+        this.brushed = new Set();     // other fitting things in touching distance this tick
         this.pairs = new WeakMap();   // itemData -> WeakMap(itemData -> fits)
         this.ctx = null;
         this.codes = [];
@@ -115,6 +117,7 @@ export class CombineController {
 
     /** Is this object standing still because it is offered to a finger? */
     holds(obj) {
+        if (this.brushed.has(obj)) return true;
         for (const offer of this.offers.values()) if (offer.target === obj) return true;
         return false;
     }
@@ -141,6 +144,7 @@ export class CombineController {
         const scene = this.scene;
         const reg = scene.pointerRegistry;
         const on = this.enabled() && !!reg;
+        this.brushed.clear();
         for (const [dragged, offer] of this.offers) {
             if (!on || !this.isPickedUp(dragged) || dragged.active === false) this.withdraw(dragged);
             else offer.halo.update(delta);
@@ -171,8 +175,10 @@ export class CombineController {
         for (let i = 0; i < objs.length; i++) {
             const o = objs[i];
             if (o === keep || !this.available(o, dragged) || !near(dragged, o, ENTER_GAP)) continue;
+            if (!this.fits(dragged, o)) continue;
+            this.brushed.add(o);
             const d = glyphDistance(dragged, o);
-            if (d < bestDist && this.fits(dragged, o)) { best = o; bestDist = d; }
+            if (d < bestDist) { best = o; bestDist = d; }
         }
         if (current && current.target === best) return;
         if (current) this.withdraw(dragged);
@@ -204,12 +210,14 @@ export class CombineController {
     }
 
     objectRemoved(obj) {
+        this.brushed.delete(obj);
         for (const [dragged, offer] of this.offers) {
             if (dragged === obj || offer.target === obj) this.withdraw(dragged);
         }
     }
 
     reset() {
+        this.brushed.clear();
         for (const dragged of [...this.offers.keys()]) this.withdraw(dragged);
     }
 

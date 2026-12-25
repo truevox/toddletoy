@@ -91,6 +91,23 @@ describe('CombineController offers', () => {
         expect(target.offered).toBe(false);
     });
 
+    test('a second fitting thing being brushed holds still too, though the first keeps the glow', () => {
+        const first = thing(scene, 300, 300, item('a'));
+        const second = thing(scene, 500, 300, item('a'));
+        const dragged = thing(scene, 100, 300, item('a'));
+        const rec = drag(scene, dragged, 390, 300);
+        combine.update(0, 16);
+        expect(combine.offeredTo(dragged)).toBe(first);
+        dragged.x = rec.x = 397;          // touching the second now, still nearer the first
+        combine.update(0, 16);
+        expect(combine.offeredTo(dragged)).toBe(first);
+        expect(combine.holds(second)).toBe(true);
+        expect(second.offered).toBeFalsy(); // only one glows
+        release(scene);
+        combine.update(0, 16);
+        expect(combine.holds(second)).toBe(false);
+    });
+
     test('two fingers never share a target, and a dragged thing is no target', () => {
         const target = thing(scene, 300, 300, item('a'));
         const one = thing(scene, 200, 300, item('a'));
