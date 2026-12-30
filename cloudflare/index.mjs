@@ -6,6 +6,7 @@ export default {
   async fetch(request) {
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
     const incoming = new URL(request.url);
+    if (incoming.protocol !== 'https:') return Response.redirect(PUBLIC + incoming.pathname + incoming.search, 308);
     const target = new URL(ORIGIN);
     target.pathname = incoming.pathname;
     // Static app: no need to disclose visitor query strings to the upstream.

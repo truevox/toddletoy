@@ -29,3 +29,8 @@ test('redirects stay on the new hostname and external redirects are rejected', a
     assert.equal((await worker.fetch(new Request(host))).status,502);
   } finally {globalThis.fetch=saved;}
 });
+
+test('insecure navigation redirects to HTTPS', async () => {
+  const r = await worker.fetch(new Request('http://toddletoy.bitstreambluffs.com/atoms?x=1'));
+  assert.equal(r.status,308); assert.equal(r.headers.get('location'),host+'/atoms?x=1');
+});
