@@ -34,3 +34,8 @@ test('insecure navigation redirects to HTTPS', async () => {
   const r = await worker.fetch(new Request('http://toddletoy.bitstreambluffs.com/atoms?x=1'));
   assert.equal(r.status,308); assert.equal(r.headers.get('location'),host+'/atoms?x=1');
 });
+
+test('Cloudflare visitor protocol preserves HTTPS enforcement behind edge normalization', async () => {
+  const r = await worker.fetch(new Request(host+'/atoms', {headers:{'cf-visitor':'{"scheme":"http"}'}}));
+  assert.equal(r.status,308); assert.equal(r.headers.get('location'),host+'/atoms');
+});
