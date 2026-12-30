@@ -27,6 +27,9 @@ export default {
     result.delete('nel');
     result.delete('report-to');
     result.delete('reporting-endpoints');
+    // Edge analytics may still inject markup even when no-transform is set.
+    // Restrict executable script and network connections to our own origin.
+    result.set('content-security-policy', "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'self'");
     if (result.has('link')) result.set('link', result.get('link').replaceAll(ORIGIN, PUBLIC).replaceAll('https://toddletoy.netlify.app', PUBLIC));
     if (upstream.status >= 300 && upstream.status < 400 && result.has('location')) {
       const location = new URL(result.get('location'), target);

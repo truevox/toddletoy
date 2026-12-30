@@ -16,7 +16,7 @@ test('fixed origin, method, privacy and manifest forwarding', async () => {
   };
   try {
     const r = await worker.fetch(new Request(host+'//example.net/manifest.json?private=1', {headers:{cookie:'private=1', authorization:'Bearer test', referer:'https://example.net', range:'bytes=0-10'}}));
-    assert.equal(r.status, 200); assert.equal(r.headers.get('set-cookie'), null); assert.match(r.headers.get('cache-control'), /no-transform/); assert.equal(r.headers.get('content-type'),'application/manifest+json');
+    assert.equal(r.status, 200); assert.equal(r.headers.get('set-cookie'), null); assert.match(r.headers.get('cache-control'), /no-transform/); assert.match(r.headers.get('content-security-policy'), /connect-src 'self'/); assert.equal(r.headers.get('content-type'),'application/manifest+json');
     assert.equal((await worker.fetch(new Request(host,{method:'POST'}))).status,405);
   } finally {globalThis.fetch = saved;}
 });
