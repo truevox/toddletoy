@@ -21,6 +21,12 @@ export default {
     result.delete('set-cookie');
     result.delete('set-cookie2');
     result.set('referrer-policy', 'no-referrer');
+    // Prevent the zone-wide Cloudflare Web Analytics beacon from being injected.
+    const cache = result.get('cache-control') || 'public, max-age=0';
+    if (!/(?:^|,)\s*no-transform\s*(?:,|$)/i.test(cache)) result.set('cache-control', cache + ', no-transform');
+    result.delete('nel');
+    result.delete('report-to');
+    result.delete('reporting-endpoints');
     if (result.has('link')) result.set('link', result.get('link').replaceAll(ORIGIN, PUBLIC).replaceAll('https://toddletoy.netlify.app', PUBLIC));
     if (upstream.status >= 300 && upstream.status < 400 && result.has('location')) {
       const location = new URL(result.get('location'), target);
