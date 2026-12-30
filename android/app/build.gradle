@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.bitstreambluffs.toddletoy'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.bitstreambluffs.toddletoy'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '2.25.27'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
