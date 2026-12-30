@@ -1,0 +1,9 @@
+{
+  "name": "toddletoy-softlaunch",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "routes": [{"pattern": "toddletoy.bitstreambluffs.com/*", "zone_name": "bitstreambluffs.com"}]
+}
