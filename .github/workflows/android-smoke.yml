@@ -30,6 +30,8 @@ jobs:
           set -e
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee android-permissions.txt
           if grep -Eq 'AD_ID|ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION|RECORD_AUDIO|CAMERA|READ_CONTACTS|READ_PHONE_STATE|POST_NOTIFICATIONS' android-permissions.txt; then exit 1; fi
+      - name: Exercise release signing with a disposable test key
+        run: android/scripts/test-signing.sh android/app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: toddletoy-android-test-only
