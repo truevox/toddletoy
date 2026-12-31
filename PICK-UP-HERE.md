@@ -1,6 +1,12 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
+## Commercial release direction (Marvin, 2026-12-30)
+
+- Product name remains ToddleToy; endorsement: Part of the Bitstream Family.
+- The complete original Sandbox stays free, not internally tiered. Separate extra toys may be paid (Solar System, World Globe, Atoms and future additions). This supersedes the previous no-tiers wording only for separate toys. No child-directed upsell, ads, streaks or scoring.
+- v2.26.0 adds a tested UI catalog boundary; preview remains open to all four. No actual paywall or purchase provider yet. See docs/release/COMMERCE.md and issue #22. Android package work stays on PR #21.
+
 ## 🟢 CURRENT STATUS (v2.25.27, 2026-12-25)
 
 - **What ToddleToy is (Marvin, 2026-12-24):** a toy, not a game. It should not pull children back to a screen; getting bored after ten minutes is fine. One toy for all ages, no tiers.

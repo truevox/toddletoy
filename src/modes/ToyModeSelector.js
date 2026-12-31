@@ -1,3 +1,5 @@
+import { createToyAccess } from './ToyAccess.js';
+
 // Phones, either way up: smaller cards with the picture beside the words, so
 // all four toys are on screen at once. (!important beats the inline styles.)
 const COMPACT_CSS = `
@@ -24,9 +26,10 @@ const COMPACT_CSS = `
  * Shown before the configuration page
  */
 export class ToyModeSelector {
-    constructor(router, configManager) {
+    constructor(router, configManager, toyAccess = createToyAccess()) {
         this.router = router;
         this.configManager = configManager;
+        this.toyAccess = toyAccess;
         this.container = null;
     }
 
@@ -86,9 +89,9 @@ export class ToyModeSelector {
                 font-size: clamp(1.8rem, 5vw, 3.2rem);
                 text-shadow: 0 0 40px rgba(100,180,255,0.5);
                 letter-spacing: -0.5px;
-            ">🧸 Choose Your Toy</h1>
+            ">🧸 ToddleToy</h1>
             <p style="color: rgba(255,255,255,0.6); margin: 0; font-size: clamp(0.9rem,2.5vw,1.15rem);">
-                Pick a world to explore!
+                Part of the Bitstream Family
             </p>
         `;
         inner.appendChild(header);
@@ -117,7 +120,7 @@ export class ToyModeSelector {
               borderColor: '#B46CE0', bgColor: '#35154a' },
         ];
 
-        cards.forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
+        cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
             const card = this._buildCard(emoji, title, desc, borderColor, bgColor);
 
             // Accessibility: keyboard and screen-reader support
@@ -209,6 +212,7 @@ export class ToyModeSelector {
     }
 
     _selectMode(mode) {
+        if (!this.toyAccess.canOpen(mode)) return;
         switch (mode) {
             case 'sandbox':
                 if (this.configManager && this.configManager.shouldSkipConfig()) {

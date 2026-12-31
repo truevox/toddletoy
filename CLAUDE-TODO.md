@@ -10,6 +10,13 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 
 ## 🎯 ACTIVE TASKS
 
+### Commercial release preparation (Marvin, 2026-12-30)
+
+- [x] Add Bitstream Family endorsement and tested toy catalog/availability boundary. Keep all four web preview toys accessible until billing and a deliberate release transition are ready.
+- [ ] Parent-only purchase/restore, offline ownership, refunds and privacy review. Full existing Sandbox stays free; other independent toys may be paid. No tier within the Sandbox and no prompts to children.
+- [ ] Android signed release, DAL, physical QA, store declarations and closed test (issue #22).
+
+
 ### ✅ Phase 13: Grid Mode Implementation (COMPLETED v1.0.35)
 
 **Status**: Core functionality complete! Grid mode is fully integrated and functional.
@@ -45,7 +52,9 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 - [ ] Stage 6 — Parents: presets, live preview, docs
 - [ ] Stage 7 — Family voices: voice packs (record; clone on a computer; clone on the phone if a real-device trial works), review screen, top-ups for new words
 
-### Phase 13.999: Implement some kind of analytics
+### Phase 13.999: Analytics idea (historical; not active for ToddleToy release)
+
+**Commercial-release guard:** Do not introduce child-facing analytics or tracking. Any proposed adult-side aggregate metrics require independent privacy review. The old idea below is retained for history.
 
 **Problem**
 - We need insight on who is using ToddleToy, and for what.
