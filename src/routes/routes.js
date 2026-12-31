@@ -6,10 +6,12 @@ import { safeStorage } from '../utils/safeStorage.js';
 import { ConfigManager } from '../config/ConfigManager.js';
 import { ConfigScreen } from '../config/ConfigScreen.js';
 import { ToyModeSelector } from '../modes/ToyModeSelector.js';
+import { createToyAccess } from '../modes/ToyAccess.js';
 import { ParentExitButton } from '../ui/ParentExitButton.js';
 
 export class AppRoutes {
-    constructor() {
+    constructor(toyAccess = createToyAccess()) {
+        this.toyAccess = toyAccess;
         this.router = new Router();
         this.configManager = new ConfigManager();
 
@@ -56,16 +58,28 @@ export class AppRoutes {
 
         // Orrery solar-system toy
         this.router.addRoute('/orrery', () => {
+            if (!this.toyAccess.canOpen('orrery')) {
+                this.router.replace('/');
+                return;
+            }
             this.showOrreryScreen();
         });
 
         // Globe toy
         this.router.addRoute('/globe', () => {
+            if (!this.toyAccess.canOpen('globe')) {
+                this.router.replace('/');
+                return;
+            }
             this.showGlobeScreen();
         });
 
         // Atoms toy
         this.router.addRoute('/atoms', () => {
+            if (!this.toyAccess.canOpen('atoms')) {
+                this.router.replace('/');
+                return;
+            }
             this.showAtomsScreen();
         });
 
@@ -80,7 +94,7 @@ export class AppRoutes {
         this.hideCurrentScreen();
 
         if (!this.modeSelector) {
-            this.modeSelector = new ToyModeSelector(this.router, this.configManager);
+            this.modeSelector = new ToyModeSelector(this.router, this.configManager, this.toyAccess);
         }
 
         this.modeSelector.show();
