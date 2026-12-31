@@ -1,0 +1,28 @@
+# ToddleToy Android release gate — 2026-12-30
+
+Status: web soft launch live at https://toddletoy.bitstreambluffs.com/. Android package not built or submitted. ToddleToy remains a toy box, not a game; no scoring, streaks, ads, tracking SDKs or accounts. No Plus feature required for v1.
+
+## Packaging plan
+
+- Prefer a Trusted Web Activity using Bubblewrap against `https://toddletoy.bitstreambluffs.com/manifest.json`; proposed stable application ID `com.bitstreambluffs.toddletoy` (confirm availability in Play Console before signing/registration). Preserve current browser engine and existing speech synthesis rather than assuming WebView parity. Test full-screen mode, external parent-help navigation, cold/offline startup and system Back/exit behavior on real hardware. If first offline launch without initial download is required, evaluate bundled native assets separately.
+- The local Android SDK contains API 35 only and no usable JDK/Gradle/Bubblewrap was found in the inspected locations; use isolated CI or a provisioned build runner, not the nearly full CT223 root. Target API 36 or higher per current Play requirements; verify against Play Console at submission. Pin tested CLI/SDK/toolchain versions; do not upload credentials or signing keys to Git.
+- Once tooling is installed, initialize with `bubblewrap init --manifest=https://toddletoy.bitstreambluffs.com/manifest.json`, review generated manifest/package/permissions/SDK settings and dependency disclosures, build signed AAB with `bubblewrap build`. No AD_ID, ad SDKs, unnecessary permissions, notifications, background tracking or browser-based billing. Use Play App Signing and securely retain upload-key backup. Verify signature and exact package ID before any upload.
+- Publish Digital Asset Links at `/.well-known/assetlinks.json` with the **actual** package name and SHA-256 app-signing certificate fingerprint from Play Console (upload/debug signatures are separate). Verify response is JSON over HTTPS, no SPA fallback/redirect, and actual Play-installed app opens without a browser bar. Do not publish dummy fingerprints.
+
+## Privacy and policy gates
+
+- Source inspection: local storage and service-worker caching, no application telemetry found in scoped source search. Browser audit before fix found zone-wide Cloudflare beacon injection; targeted Worker hardening is in PR #20. Fresh Chromium retest after hardening saw zero external page requests during selector, all four toy entries and a sandbox click. Cloudflare may still attach network error reporting headers and records edge traffic; arrange explicit hostname Web Analytics exclusion, check NEL/hosting retention and old cached copies. Do not claim no data processing or no tracking until release-specific verification.
+- System voice picker prefers local voices within locale tier but can choose a remote voice or platform default. Headless Chromium returned zero voices; no actual Android TTS privacy/availability determination. Decide local-only speech with graceful silent/caption fallback or document/validate remote provider processing against Families policy; do not assert fully offline speech before device QA.
+- Review and publish separate ToddleToy privacy notice with verified adult privacy contact, accessible from parent area and store listing. Draft is `PRIVACY-DRAFT.md`, not live. No changes to Bitstream Bluffs privacy policy.
+- Complete target audience (ages 1–6; likely 5 and under plus 6–8 band, review actual intended audience), Families, Data safety, IARC rating, no ads, app access, and regional requirements. Inspect resulting Android manifest, merged permissions, libraries and actual device traffic before signing declarations. Avoid external links in child play surfaces; assess parent controls and adult action rules before purchases or outbound actions.
+- For qualifying new personal Play accounts, recruit 20 adult testers as a buffer for at least 12 continuously opted-in for 14 days. Use closed testing and actual feedback, not dummy accounts. Verify exact account requirements; no production submission until review.
+
+## Physical QA checklist
+
+- Phone and tablet, both orientations; first-launch speech and offline speech; no network after warm install except expected hosting/update traffic; screen lock/unlock; slow/offline recovery; touch, gamepad if available, parent exit, all four toys; text scaling/accessibility, battery and memory; Play-installed TWA/DAL verification. Record device/OS/browser/build, no children's names or behavioral analytics.
+
+References: https://support.google.com/googleplay/android-developer/answer/11926878 ; https://support.google.com/googleplay/android-developer/answer/14151465 ; https://support.google.com/googleplay/android-developer/answer/9893335 ; https://developer.chrome.com/docs/android/trusted-web-activity/quick-start/ ; https://developers.cloudflare.com/web-analytics/faq/ .
+
+## Test-only scaffold
+
+`android/` is a minimal native TWA wrapper using pinned Android Browser Helper 2.8.0 and Android Gradle Plugin 8.13.2, rather than running interactive Bubblewrap initialization on CT223. The dedicated Android smoke workflow builds a debug APK and an unsigned release AAB on a hosted runner, checks sensitive permissions and archives the artifacts. This is a compile/package check, not device certification or a Play-ready signed bundle. Package ID is provisional pending Console confirmation; no signing keys or DAL statements for Android certificates have been generated. No browser verification bypass. No billing or notifications in this first wrapper. The app uses the browser for its actual rendering, storage and network activity; test those paths separately.
