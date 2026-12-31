@@ -11,3 +11,8 @@ When a device loads or updates ToddleToy, hosting and content delivery providers
 ToddleToy uses device/browser speech synthesis to speak toy labels. The current browser can select a local or non-local voice. The speech provider may process the label text to produce speech. Confirm release behavior and any provider disclosures before publication; no microphone access is requested by the application. Speech availability depends on the device and installed languages.
 
 Adults who contact support should not include children's personal information. Add verified privacy contact and handling/retention details here. No child-directed contact form or external advertising links in toy play. Any future paid features, family photographs, custom audio or cloud services require a new privacy review before release.
+
+
+## Separate review page (v2.26.2)
+
+`public/privacy.html` is a static, script-free web-preview notice with a parent settings link, explicitly marked review draft. No payment collection or policy change on other products. The established adult feedback service returned enabled=true on 2026-12-30; it is a proposed contact channel, not a verified privacy-request service-level commitment. Owner must confirm operator/contact details, data handling and retention and review final notice for applicable child-directed privacy and store requirements. Cloudflare network-error-reporting headers remain present despite application CSP; do not claim no hosting telemetry. Current speech implementation may use network voices. Do not silently disable languages or claim local-only speech without owner decision and device evidence. This PR does not publish the final store privacy policy.

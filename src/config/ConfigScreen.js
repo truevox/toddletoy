@@ -105,6 +105,7 @@ export class ConfigScreen {
                         </label>
                     </div>
                     <button class="reset-undo-button" id="reset-undo-btn">Reset to Defaults</button>
+                    <p><a href="/privacy.html">Privacy notice for parents (review draft)</a></p>
                 </footer>
             </div>
         `;

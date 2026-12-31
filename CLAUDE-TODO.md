@@ -14,7 +14,8 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 
 - [x] Add Bitstream Family endorsement and tested toy catalog/availability boundary. Keep all four web preview toys accessible until billing and a deliberate release transition are ready.
 - [x] Isolated, mock-tested Play purchase/restore adapter and manual signed-candidate workflow source (v2.26.1; hosted signer test pending).
-- [ ] Parent-only purchase/restore, offline ownership, refunds and privacy review. Full existing Sandbox stays free; other independent toys may be paid. No tier within the Sandbox and no prompts to children.
+- [x] Server-only mocked Publisher verification/acknowledgement boundary and separate privacy review page (v2.26.2).
+- [ ] Real authenticated fulfillment, replay/revocation handling, signed offline entitlement, adult purchase UI and final privacy review. Full existing Sandbox stays free; other independent toys may be paid. No tier within the Sandbox and no prompts to children.
 - [ ] Android signed release, DAL, physical QA, store declarations and closed test (issue #22).
 
 

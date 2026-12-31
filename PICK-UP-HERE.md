@@ -5,7 +5,7 @@
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.
 - The complete original Sandbox stays free, not internally tiered. Separate extra toys may be paid (Solar System, World Globe, Atoms and future additions). This supersedes the previous no-tiers wording only for separate toys. No child-directed upsell, ads, streaks or scoring.
-- v2.26.0 adds a tested UI catalog boundary; preview remains open to all four. No actual paywall or purchase provider yet. See docs/release/COMMERCE.md and issue #22. Android package work stays on PR #21.
+- v2.26.0 adds a tested UI catalog boundary; preview remains open to all four. No actual paywall or purchase provider yet. See docs/release/COMMERCE.md and issue #22. Android packaging (#21), brand/catalog (#23), and signing + billing adapter (#24) are merged; disposable-key signing and full CI passed. v2.26.2 adds the server verification seam and a privacy review page. Real Play setup and deployment remain outstanding.
 
 ## 🟢 CURRENT STATUS (v2.25.27, 2026-12-25)
 
