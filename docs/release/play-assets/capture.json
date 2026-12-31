@@ -1,0 +1,8 @@
+{
+  "source": "https://toddletoy.bitstreambluffs.com/",
+  "appVersion": "v2.26.1",
+  "captureMethod": "Headless Chromium actual web preview, phone and tablet viewport emulation; synthetic toy interactions, no UI edits or fake purchases.",
+  "phone": "1080x1920",
+  "tablet": "1920x1080",
+  "featureGraphic": "1024x500"
+}
