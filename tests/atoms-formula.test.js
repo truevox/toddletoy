@@ -21,6 +21,6 @@ test('Hill formulas count actual connected atoms; isomers have same composition 
     expect(displayFormula('C12H22O11')).toBe('C₁₂H₂₂O₁₁');
 });
 test('unrecognized complete structure keeps its formula without inventing a name',()=>{
-    const [g,ids]=build('NNHHHH',[[0,1,1],[0,2,1],[0,3,1],[1,4,1],[1,5,1]]);
-    expect(identify(g,ids)).toBeNull();expect(formulaFor(g,ids)).toBe('H4N2');
+    const [g,ids]=build('H'+'O'.repeat(21)+'H',Array.from({length:22},(_,i)=>[i,i+1,1]));
+    expect(identify(g,ids)).toBeNull();expect(formulaFor(g,ids)).toBe('H2O21');
 });

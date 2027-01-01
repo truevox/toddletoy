@@ -121,7 +121,7 @@ describe('recognition is by structure', () => {
 
   test('a free hand means not yet; other complete shapes have no name', () => {
     expect(build('OH', [[0, 1, 1]])).toBeNull();
-    expect(build('NNHHHH', [[0,1,1],[0,2,1],[0,3,1],[1,4,1],[1,5,1]])).toBeNull();
+    expect(build('H' + 'O'.repeat(21) + 'H', Array.from({length:22},(_,i)=>[i,i+1,1]))).toBeNull();
   });
 });
 

@@ -105,6 +105,7 @@ export class ConfigScreen {
                         </label>
                     </div>
                     <button class="reset-undo-button" id="reset-undo-btn">Reset to Defaults</button>
+                    <p class="config-data-credit"><a href="/atomic-catalog-notice.txt" target="_blank" rel="noopener">Atomic molecule data: ChEBI (CC BY 4.0)</a></p>
                 </footer>
             </div>
         `;

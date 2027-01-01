@@ -3,7 +3,9 @@
  * many hands), not just by counting atoms. Molecules here are trees: the
  * rules never close a ring.
  */
-import { isComplete } from './rules.js';
+import { isComplete, component } from './rules.js';
+import { catalogIdentify } from './catalog.js';
+import { SOFT_LIMIT } from './layout.js';
 
 /** Example build of each known molecule: atoms, then [i, j, order] holds. */
 export const KNOWN = {
@@ -26,7 +28,7 @@ export const KNOWN = {
 };
 
 /** Canonical text for a tree of `nodes` = Map id -> { el, bonds: Map id -> order }. */
-function signature(nodes, ids) {
+export function signature(nodes, ids) {
   const walk = (id, parent) => {
     const kids = [];
     for (const [next, order] of nodes.get(id).bonds) {
@@ -53,8 +55,12 @@ const BY_SIGNATURE = new Map(Object.entries(KNOWN).map(([key, [els, holds]]) => 
 
 /** Key of the known molecule made by these atoms, or null. */
 export function identify(g, ids) {
-  if (!isComplete(g, ids) || ids.length > 9) return null;
-  return BY_SIGNATURE.get(signature(g.atoms, ids)) || null;
+  if (ids.length < 2 || ids.length > SOFT_LIMIT || ids.some(id => !g.atoms.has(id)) || !isComplete(g, ids)) return null;
+  // Guard the tree-only canonicalizer, even if a future caller constructs a ring.
+  if (new Set(ids).size !== ids.length || component(g, ids[0]).length !== ids.length ||
+      ids.reduce((n, id) => n + g.atoms.get(id).bonds.size, 0) !== 2*(ids.length-1)) return null;
+  const sig = signature(g.atoms, ids);
+  return BY_SIGNATURE.get(sig) || catalogIdentify(sig);
 }
 
 /** Hill-system formula for the connected atoms, regardless of identification.

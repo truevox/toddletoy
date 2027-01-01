@@ -78,7 +78,7 @@ Build a side-view marble run with movable and rotatable ramps, curved tracks, fu
 
 ### Molecule identification
 
-Atomic Table recognizes 16 exact connected bond structures, including water, methane, ethane, acetylene, methanol, formaldehyde, methylamine and dimethyl ether. Finished structures show their name and chemical formula; unfamiliar ones show Unidentified and their composition, not a guessed chemical identity. Ethanol and dimethyl ether share C₂H₆O but are distinguished by their bonds. The six new names currently use English fallback in other languages. The valence-based toy does not model chemical reaction conditions or stability.
+Atomic Table recognizes 564 distinct exact connected bond structures using a generated, offline ChEBI catalog, with 16 built-in matches taking priority, including water, methane, ethane, acetylene, methanol, formaldehyde, methylamine and dimethyl ether. Finished structures show their name and chemical formula; unfamiliar ones show Unidentified and their composition, not a guessed chemical identity. Ethanol and dimethyl ether share C₂H₆O but are distinguished by their bonds. Imported names use English fallback in other languages. ChEBI catalog data is attributed under CC BY 4.0; see the catalog notice and generation documentation. The valence-based toy does not model chemical reaction conditions or stability.
 
 ## Preview access
 

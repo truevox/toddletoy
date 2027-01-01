@@ -4,6 +4,7 @@
  * words we are sure of; anything missing falls back to English.
  */
 import { enabledLanguages, speakableLanguages, SPEECH_LANG } from '../globe-intl.js';
+import { catalogName } from './catalog.js';
 
 const CODES = ['en', 'es', 'zh', 'hi', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'eo'];
 const row = (list, tlh, jbo) => {
@@ -46,7 +47,7 @@ Object.assign(NAMES, {
   methylamine: { en: 'Methylamine' },
 });
 
-export const nameOf = (key, code) => NAMES[key]?.[code] || NAMES[key]?.en || '';
+export const nameOf = (key, code) => NAMES[key]?.[code] || NAMES[key]?.en || catalogName(key);
 
 /** The name to show: in the first enabled language. */
 export const labelFor = (key, configManager) => nameOf(key, enabledLanguages(configManager)[0]);

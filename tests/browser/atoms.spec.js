@@ -194,3 +194,29 @@ test.describe('Atoms toy', () => {
         expect((await atom(page, rested.id)).y).toBeLessThan(rested.y - 40);
     });
 });
+
+test('imported urea graph renders its name and formula without a network connection',async({page,context})=>{
+    await open(page,context);
+    await context.setOffline(true);
+    try{
+        // Fixture sets a complete graph in the live world; this verifies the
+        // offline lookup/render/speech path, not a manual assembly sequence.
+        await page.evaluate(()=>{
+            const toy=window.appRoutes.atomsToy,w=toy.world;
+            const ctx=toy.ctx,fill=ctx.fillText.bind(ctx);
+            window.__catalogLabels=[];
+            ctx.fillText=(text,...args)=>{if(window.__catalogLabels.length<20000)window.__catalogLabels.push(String(text));return fill(text,...args);};
+            const x=toy.layout.w/2,y=toy.layout.trayTop*.43,r=toy.layout.r;
+            const ids=[... 'CONNHHHH'].map((el,i)=>w.add(el,x+Math.cos(i*Math.PI/4)*r*1.8,y+Math.sin(i*Math.PI/4)*r*1.8));
+            for(const [a,b,n] of [[0,1,2],[0,2,1],[0,3,1],[2,4,1],[2,5,1],[3,6,1],[3,7,1]]){
+                w.graph.atoms.get(ids[a]).bonds.set(ids[b],n);
+                w.graph.atoms.get(ids[b]).bonds.set(ids[a],n);
+            }
+            w.graph.version++;w._refresh();toy._wake();
+        });
+        await expect.poll(async ()=>(await snap(page)).identified).toEqual([{key:'chebi:16199',formula:'CH4N2O',text:'CH₄N₂O'}]);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('urea — CH4N2O');
+        await expect.poll(()=>page.evaluate(()=>window.__catalogLabels.includes('CH₄N₂O'))).toBe(true);
+        expect((await said(page)).filter(t=>t==='urea')).toHaveLength(1);
+    }finally{await context.setOffline(false);}
+});
