@@ -138,6 +138,9 @@ export class ToyModeSelector {
             { mode: 'building', emoji: '🧱', title: 'Building Table',
               desc: 'Stack colorful blocks, build towers and bridges, then knock them down!',
               borderColor: '#AECFBA', bgColor: '#354e57' },
+            { mode: 'water', emoji: '🌊', title: 'Water Table',
+              desc: 'Pour water, dig channels, build dams and float boats and ducks!',
+              borderColor: '#8DD9ED', bgColor: '#284e66' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -282,6 +285,9 @@ export class ToyModeSelector {
                 break;
             case 'building':
                 this.router.navigate('/building');
+                break;
+            case 'water':
+                this.router.navigate('/water');
                 break;
         }
     }

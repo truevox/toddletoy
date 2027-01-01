@@ -28,6 +28,7 @@ export class AppRoutes {
         this.marbleToy = null;
         this.sandToy = null;
         this.buildingToy = null;
+        this.waterToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -117,6 +118,11 @@ export class AppRoutes {
         this.router.addRoute('/building', () => {
             if (!this.toyAccess.canOpen('building')) { this.router.replace('/'); return; }
             this.showBuildingScreen();
+        });
+
+        this.router.addRoute('/water', () => {
+            if (!this.toyAccess.canOpen('water')) { this.router.replace('/'); return; }
+            this.showWaterScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -407,6 +413,23 @@ export class AppRoutes {
         }
     }
 
+    async showWaterScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'water';
+        document.title = 'ToddleToy – Water Table';
+        try {
+            if (!this.waterToy) {
+                const { WaterTable } = await import('../toys/water/WaterTable.js');
+                if (this.router.getCurrentRoute() !== '/water') return;
+                if (!this.waterToy) this.waterToy = new WaterTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/water') this.waterToy.show();
+        } catch (err) {
+            console.error('Water Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/water') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -457,6 +480,9 @@ export class AppRoutes {
                 break;
             case 'building':
                 if (this.buildingToy) this.buildingToy.hide();
+                break;
+            case 'water':
+                if (this.waterToy) this.waterToy.hide();
                 break;
         }
     }
