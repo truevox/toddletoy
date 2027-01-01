@@ -24,3 +24,16 @@ test('beam misses glass cleanly and remains a single straight ray',()=>{
     const r=tracePrism({x:30,y:30},{x:100,y:30},prismVertices(300,200,80),1.5,600);
     expect(r).toHaveLength(1);expect(r[0].glass).toBe(false);expect(r[0].to.y).toBe(30);
 });
+test('default flashlight shows all six exiting colors across common board aspect ratios',()=>{
+    for(const [w,h] of [[936,390],[360,600],[815,205]]){
+        const r=Math.max(16,Math.min(180,Math.min(w,h)*.24));
+        const v=prismVertices(.57*w,.49*h,r*.92),source={x:.14*w,y:.47*h},aim={x:.40*w,y:.47*h};
+        for(const [,n] of SPECTRUM){
+            const segments=tracePrism(source,aim,v,n,Math.hypot(w,h)*2);
+            expect(segments).toHaveLength(3);
+            expect(segments[1].glass).toBe(true);
+            expect(segments[2].glass).toBe(false);
+            expect(segments[2].to.x).toBeGreaterThan(segments[2].from.x);
+        }
+    }
+});

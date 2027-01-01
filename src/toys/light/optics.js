@@ -9,7 +9,7 @@ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 const unit=v=>{const d=Math.hypot(v.x,v.y);return d>1e-8?{x:v.x/d,y:v.y/d}:{x:1,y:0};};
 const advance=(p,d,t)=>({x:p.x+d.x*t,y:p.y+d.y*t});
 export function prismVertices(x,y,r){
-    return [{x,y:y-r},{x:x+r*.866,y:y+r*.5},{x:x-r*.866,y:y+r*.5}];
+    return [{x,y:y-r},{x:x+r*.70,y:y+r*.5},{x:x-r*.70,y:y+r*.5}];
 }
 export function rayHit(origin,dir,vertices){
     let best=null;
