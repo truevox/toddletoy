@@ -80,9 +80,13 @@ Build a side-view marble run with movable and rotatable ramps, curved tracks, fu
 
 Atomic Table recognizes 3,204 distinct exact connected bond structures using a generated, offline ChEBI catalog, with 16 built-in matches taking priority, including water, methane, ethane, acetylene, methanol, formaldehyde, methylamine and dimethyl ether. Finished structures show their name and chemical formula; unfamiliar ones show Unidentified and their composition, not a guessed chemical identity. Ethanol and dimethyl ether share C₂H₆O but are distinguished by their bonds. Imported names use English fallback in other languages. ChEBI catalog data is attributed under CC BY 4.0; see the catalog notice and generation documentation. Tap Bond, then two atoms with free hands to add one hand-hold: create a bond, strengthen an existing bond, or close a ring. Aromatic names appear for validated equivalent alternating-bond drawings. The valence-based toy does not model chemical reaction conditions or stability. Aromatic structures are drawn as alternating integer bonds, not a model of delocalized electrons. Molecules with possible stereochemistry are recognized by connectivity only and marked “stereo unspecified”; a source-specific stereoisomer is shown only as a connectivity example. No 3D stereochemistry is inferred.
 
+### Sand Table
+
+Draw trenches, pile hills and smooth a deformable sand surface. Place or move colored balls and watch them roll downhill, collide and settle. Terrain is a bounded 96×64 heightfield, not individual grains; no score, goals, timer or network service. Sand joins Play and Globe as a permanent free table.
+
 ## Preview access
 
-All eight tables are currently playable without payment. Play and Globe are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+All nine tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
 
 ## Design principles
 

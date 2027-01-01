@@ -132,6 +132,9 @@ export class ToyModeSelector {
             { mode: 'marble', emoji: '🔴', title: 'Marble Table',
               desc: 'Build curved tracks, ramps and funnels. Keep marbles rolling!',
               borderColor: '#F7C773', bgColor: '#4b4032' },
+            { mode: 'sand', emoji: '🏖️', title: 'Sand Table',
+              desc: 'Draw in the sand, make hills and valleys, and roll balls down your slopes!',
+              borderColor: '#E3B77F', bgColor: '#5a493d' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -270,6 +273,9 @@ export class ToyModeSelector {
                 break;
             case 'marble':
                 this.router.navigate('/marble');
+                break;
+            case 'sand':
+                this.router.navigate('/sand');
                 break;
         }
     }
