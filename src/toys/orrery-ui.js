@@ -61,7 +61,7 @@ export function buildUI(h) {
   back.style.minWidth = '48px';
   root.appendChild(back);
 
-  const title = el('div', 'orr-title', '☀️ Solar System');
+  const title = el('div', 'orr-title', '☀️ Space Table');
   root.appendChild(title);
 
   const tools = el('div', 'orr-tools');

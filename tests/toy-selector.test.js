@@ -24,6 +24,12 @@ describe('ToyModeSelector', () => {
         expect(inner.contains(root.querySelector('h1'))).toBe(true);
     });
 
+    test('the existing four toys have coherent table names', () => {
+        expect([...cards].map(c => c.getAttribute('aria-label').split('.')[0])).toEqual([
+            'Play Table', 'Space Table', 'Globe Table', 'Atomic Table'
+        ]);
+    });
+
     test('a click activates exactly once', () => {
         cards[0].click();
         expect(router.navigate).toHaveBeenCalledTimes(1);

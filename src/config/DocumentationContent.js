@@ -366,13 +366,13 @@ export const documentationSections = [
 
   {
     id: 'other-toys',
-    title: 'Globe, Solar System and Atoms',
+    title: 'Globe Table, Space Table and Atomic Table',
     icon: '🌍',
     content: `
-      <h2>Globe, Solar System and Atoms</h2>
-      <p><strong>World Globe:</strong> Drag the Sun to make day and night, with city lights on the dark side. Tap an animal to hear its name. Drag the little boat across the water; it stays on the water.</p>
-      <p><strong>Solar System:</strong> Drag a comet out of its tray and flick it, and the Sun's pull bends its path. Drop a ball near a planet and it falls at that planet's gravity.</p>
-      <p><strong>Atoms:</strong> Balls with hands. Hydrogen has one hand, oxygen two, nitrogen three and carbon four. Bring two together and they clasp. When every hand is holding a known molecule, such as water, it turns into that molecule and its name is said.</p>
+      <h2>Globe Table, Space Table and Atomic Table</h2>
+      <p><strong>Globe Table:</strong> Drag the Sun to make day and night, with city lights on the dark side. Tap an animal to hear its name. Drag the little boat across the water; it stays on the water.</p>
+      <p><strong>Space Table:</strong> Drag a comet out of its tray and flick it, and the Sun's pull bends its path. Drop a ball near a planet and it falls at that planet's gravity.</p>
+      <p><strong>Atomic Table:</strong> Balls with hands. Hydrogen has one hand, oxygen two, nitrogen three and carbon four. Bring two together and they clasp. When every hand is holding a known molecule, such as water, it turns into that molecule and its name is said.</p>
     `
   },
 

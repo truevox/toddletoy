@@ -4,7 +4,7 @@ Owner direction (2026-12-30): complete basic Play Table remains free; independen
 
 ## Offer
 
-Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Includes Solar System, World Globe and Atoms. Additional toys and expanded parent customization are proposed, not a promise of unlimited future content. Music Box, Train Set, Blocks, Water Table, Magnet Table, Garden, Machines, Light Table, Weather Box, and Family Album remain later proposals. Family photos/voice data require separate privacy and safety review.
+Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Includes Space Table, Globe Table and Atomic Table. Additional toys and expanded parent customization are proposed, not a promise of unlimited future content. Music Box, Train Set, Blocks, Water Table, Magnet Table, Garden, Machines, Light Table, Weather Box, and Family Album remain later proposals. Family photos/voice data require separate privacy and safety review.
 
 ## Current state
 
@@ -23,7 +23,7 @@ All four toys remain available on the public web preview. The catalog and router
 
 ToddleToy — Little fingers. Big discoveries. Part of the Bitstream Family.
 
-A toy box, not a game. Explore shapes, letters, numbers, the Solar System, the World Globe and atoms in our free web preview. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. The complete Play Table will stay free; additional toys will become optional paid expansions after launch.
+A toy box, not a game. Explore shapes, letters, numbers, the Space Table, Globe Table and Atomic Table in our free web preview. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. The complete Play Table will stay free; additional toys will become optional paid expansions after launch.
 
 https://toddletoy.bitstreambluffs.com/
 

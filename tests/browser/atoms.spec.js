@@ -68,7 +68,7 @@ test.describe('Atoms toy', () => {
         await gotoSelector(page);
         await page.locator(ATOMS_CARD).click();
         await expect(page).toHaveURL(/\/atoms$/);
-        await expect(page).toHaveTitle(/Atoms/);
+        await expect(page).toHaveTitle(/Atomic Table/);
         await expect(page.locator('#atoms-toy canvas')).toBeVisible();
         await page.waitForFunction(() => !!window.appRoutes.atomsToy?.snapshot());
         const s = await snap(page);

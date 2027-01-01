@@ -20,18 +20,18 @@ Parents choose what appears, how often, and in which languages on a settings scr
 
 ![Settings](./docs/screenshots/settings.png)
 
-### 🌞 Solar System
+### 🌞 Space Table
 
 A living model of the eight planets. Drag around the Sun to spin time forwards or backwards, tap a planet (or its button in the strip) to fly alongside it and hear its name, open the card for a few facts, or compare the planets at their true relative sizes. Orbital speeds are in the right proportion; sizes and distances in the orbit view are not to scale, and the toy says so.
 
-![Solar System](./docs/screenshots/solar-system.png)
+![Space Table](./docs/screenshots/solar-system.png)
 ![Comparing planet sizes](./docs/screenshots/solar-system-sizes.png)
 
-### 🌍 World Globe
+### 🌍 Globe Table
 
 A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or scroll to zoom, tap a country to fly to it and hear its name; the card shows its flag and continent and expands to its capital and its name in your other enabled languages. **Surprise me** jumps somewhere random, and the **passport** shows the flags of the countries visited this time.
 
-![World Globe](./docs/screenshots/globe.png)
+![Globe Table](./docs/screenshots/globe.png)
 
 ## What is new
 
@@ -48,15 +48,15 @@ Some things in the Play Table respond to what a child does with them. Nothing is
 
 Parents can turn these off under Advanced settings, with "Things react to each other". In Grid Mode they are always off.
 
-### World Globe: day, night and animals
+### Globe Table: day, night and animals
 
 Drag the Sun around the globe to make day and night. City lights show on the dark side. Tap an animal to see where it lives: it hops, makes a small sound and says its name. Drag the little boat across the water. It sails along coasts and does not go onto land.
 
-### Solar System: comets and balls
+### Space Table: comets and balls
 
 Throw a comet: drag one out of its tray and flick it. The Sun's pull bends its path, so it may loop round, fall in, or fly off. Drop a ball near a planet and the camera goes to that planet. The ball falls at that planet's real gravity: slowly on Mars and Mercury, quickly on Jupiter. On the giant planets it drops into the clouds. In empty space it drifts away.
 
-### Atoms
+### Atomic Table
 
 A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit along the bottom: hydrogen, with one hand; oxygen, with two; nitrogen, with three; and carbon, with four. Drag balls out and bring two together. Free hands reach out and clasp with a click. When every hand is holding and the group is a known molecule, such as water, carbon dioxide or methane, it turns into that molecule and its name is said. Pull an atom away firmly and its hands let go.
 
@@ -79,7 +79,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Solar System · `/globe` World Globe · `/atoms` Atoms · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
@@ -109,8 +109,8 @@ Current Chrome, Edge, Safari and Firefox on desktop, Android and iOS/iPadOS. Aut
 
 - Flag emoji are drawn by the device; desktop Windows shows two-letter codes instead of flags.
 - Country outlines are the 1:110m Natural Earth set: very small countries and islands are simplified or missing.
-- Card text in the Solar System and continent/ocean labels on the globe are English only.
-- Some newer names (the extra animals on the globe, and the element and molecule names in Atoms) have not yet been checked by native speakers. Where a name is missing, English is used.
+- Card text in the Space Table and continent/ocean labels on the globe are English only.
+- Some newer names (the extra animals on the globe, and the element and molecule names in the Atomic Table) have not yet been checked by native speakers. Where a name is missing, English is used.
 - The new toys have been tested in a headless browser only, not yet on a tablet or phone with a child.
 - Remaining `npm audit` advisories are all in development tooling and need major upgrades of Vite and Jest.
 

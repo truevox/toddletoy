@@ -11,9 +11,9 @@
 import { expect } from '@playwright/test';
 
 export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Play Table"]';
-export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Solar System"]';
-export const GLOBE_CARD = '#toy-mode-selector [aria-label*="World Globe"]';
-export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atoms"]';
+export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Space Table"]';
+export const GLOBE_CARD = '#toy-mode-selector [aria-label*="Globe Table"]';
+export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atomic Table"]';
 export const START_BUTTON = 'button:has-text("START PLAYING")';
 
 // Headless Chromium has no speech voices, so every utterance errors instantly.

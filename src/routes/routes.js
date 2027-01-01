@@ -138,7 +138,7 @@ export class AppRoutes {
         this.hideCurrentScreen();
 
         this.currentScreen = 'toy';
-        document.title = 'ToddleToy – Play';
+        document.title = 'ToddleToy – Play Table';
         this.showParentExit();
 
         if (this.game) {
@@ -195,7 +195,7 @@ export class AppRoutes {
         this.hideCurrentScreen();
         // Set immediately so a quick navigation away is handled correctly
         this.currentScreen = 'orrery';
-        document.title = 'ToddleToy – Solar System';
+        document.title = 'ToddleToy – Space Table';
 
         if (!this.orreryToy) {
             // Lazy-load: keeps the toy's code out of the entry chunk
@@ -241,14 +241,14 @@ export class AppRoutes {
 
         this.globeToy.show();
         this.currentScreen = 'globe';
-        document.title = 'ToddleToy – World Globe';
+        document.title = 'ToddleToy – Globe Table';
     }
 
     // ── Atoms ────────────────────────────────────────────────────────────────
     async showAtomsScreen() {
         this.hideCurrentScreen();
         this.currentScreen = 'atoms';
-        document.title = 'ToddleToy – Atoms';
+        document.title = 'ToddleToy – Atomic Table';
 
         if (!this.atomsToy) {
             if (!this._AtomsToyClass) {

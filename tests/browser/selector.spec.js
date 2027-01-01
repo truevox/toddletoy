@@ -91,9 +91,9 @@ test.describe('Toy selector', () => {
 
     const targets = [
         ['Play Table', SANDBOX_CARD, /\/config$/],
-        ['Solar System', ORRERY_CARD, /\/orrery$/],
-        ['World Globe', GLOBE_CARD, /\/globe$/],
-        ['Atoms', ATOMS_CARD, /\/atoms$/],
+        ['Space Table', ORRERY_CARD, /\/orrery$/],
+        ['Globe Table', GLOBE_CARD, /\/globe$/],
+        ['Atomic Table', ATOMS_CARD, /\/atoms$/],
     ];
     for (const [name, sel, url] of targets) {
         test(`${name} card activates by click`, async ({ page }) => {
