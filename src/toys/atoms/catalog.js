@@ -10,11 +10,18 @@ export const catalogName = key => byName.get(key) || '';
 
 export const cyclicRows = catalog.rings;
 const buckets = new Map();
-for(const [els,edges,id,name,n] of cyclicRows){
+export const aromaticRows = catalog.aromatic;
+const aromaticKeys=new Set(aromaticRows.map(([, ,id])=>'chebi:'+id));
+export const isAromatic = key => aromaticKeys.has(key);
+function register(els,edges,id,name,n){
     const graph=heavyGraph(els,edges);
     const entries=buckets.get(graph.key)||[];
     entries.push({graph,id,n});buckets.set(graph.key,entries);
     byName.set('chebi:'+id,name);
+}
+for(const row of cyclicRows)register(...row);
+for(const [els,variants,id,name,n] of aromaticRows){
+    for(const edges of variants)register(els,edges,id,name,n);
 }
 export function cyclicIdentify(g,ids){
     const query=fromAtoms(g,ids);

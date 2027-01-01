@@ -4,7 +4,7 @@
  * and input; the rules, motion, drawing and sound live beside it.
  */
 import { World } from './world.js';
-import { canCloseRing, freeHands } from './rules.js';
+import { canAddHand, freeHands } from './rules.js';
 import { computeLayout, trayHit } from './layout.js';
 import { makeSprites } from './sprites.js';
 import { drawBackground, drawTray, drawAtoms, drawNames, boundsOf } from './draw.js';
@@ -165,7 +165,7 @@ export class AtomsToy {
     if(this.ringMode){
       if(this.ringStart&&!world.bodies.has(this.ringStart))this.ringStart=0;
       for(const b of world.bodies.values()){
-        if(b.id!==this.ringStart && (this.ringStart?!canCloseRing(world.graph,this.ringStart,b.id):freeHands(world.graph,b.id)<=0))continue;
+        if(b.id!==this.ringStart && (this.ringStart?!canAddHand(world.graph,this.ringStart,b.id):freeHands(world.graph,b.id)<=0))continue;
         ctx.beginPath();ctx.arc(b.x,b.y,L.r*1.18,0,Math.PI*2);
         ctx.strokeStyle=b.id===this.ringStart?'#b17716':'#6953b6';ctx.lineWidth=3;ctx.stroke();
       }
@@ -203,10 +203,11 @@ export class AtomsToy {
 
   _setRing(active){
     this.ringMode=active;this.ringStart=0;
+    if(this.world)this.world.manualBond=active;
     if(this.ui){
       this.ui.ring.setAttribute('aria-pressed',String(active));
-      this.ui.ring.textContent=active?'◯ Pick two':'◯ Ring';
-      if(active)this.ui.live.textContent='Tap two connected atoms with free hands to close a ring.';
+      this.ui.ring.textContent=active?'● Pick two':'◯ Bond';
+      if(active)this.ui.live.textContent='Tap two atoms with free hands to add one bond or close a ring.';
     }
     this._wake();
   }
@@ -217,14 +218,14 @@ export class AtomsToy {
     if(!this.ringStart||!w.bodies.has(this.ringStart)){this.ringStart=id;return;}
     if(this.ringStart===id){this.ringStart=0;return;}
     const a=this.ringStart;
-    if(w.closeRing(a,id)){
+    if(w.addHand(a,id)){
       const first=w.bodies.get(a),second=w.bodies.get(id);
       this.effects.add('clasp',null,(first.x+second.x)/2,(first.y+second.y)/2);
       this.audio.clasp(w.el(a),w.el(id));
       this._setRing(false);
     }else{
       this.ringStart=id;
-      this.ui.live.textContent='Pick another open hand on the same molecule.';
+      this.ui.live.textContent='Pick another atom with an available hand.';
     }
   }
 

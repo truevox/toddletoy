@@ -168,3 +168,15 @@ export function ringAngle(g,centre,a,b){
   }
   return null;
 }
+
+
+/** Explicit one-hand bond control, including new bonds, ring closure and
+ * increasing an existing bond. No automatic rearrangement or over-valence. */
+export function canAddHand(g,a,b){
+    return a!==b&&g.atoms.has(a)&&g.atoms.has(b)&&
+        freeHands(g,a)>0&&freeHands(g,b)>0&&orderBetween(g,a,b)<3;
+}
+export function addHand(g,a,b){
+    if(!canAddHand(g,a,b))return false;
+    setOrder(g,a,b,orderBetween(g,a,b)+1);return true;
+}

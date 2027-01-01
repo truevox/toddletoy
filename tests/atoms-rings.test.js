@@ -18,7 +18,7 @@ function build(row, reverse=false, skip=-1, world=null){
 }
 test('all cyclic entries survive exact recognition with atom IDs reordered',()=>{
     expect(cyclicRows.length).toBe(catalogMeta.cyclicUnique);
-    expect(cyclicRows.length).toBe(242);
+    expect(cyclicRows.length).toBe(241);
     for(const row of cyclicRows){
         const [, ,cid,name,n]=row;
         const {g,all}=build(row,true);

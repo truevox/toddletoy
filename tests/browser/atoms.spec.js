@@ -248,7 +248,7 @@ test('Ring tool closes an open oxirane structure via two actual taps, identifies
             w.graph.version++;w._refresh();t._wake();return [ids[0],ids[2]];
         });
         await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
-        const ring=page.getByRole('button',{name:'Close a ring',exact:true});
+        const ring=page.getByRole('button',{name:'Make a bond or close a ring',exact:true});
         await ring.click();await expect(ring).toHaveAttribute('aria-pressed','true');
         const a=await atom(page,ends[0]);await page.mouse.click(a.x,a.y);
         expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringStart)).toBe(ends[0]);
@@ -267,4 +267,41 @@ test('Ring tool closes an open oxirane structure via two actual taps, identifies
         expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringMode)).toBe(false);
         expect(errors).toEqual([]);
     }finally{await context.setOffline(false);}
+});
+
+test('Bond control strengthens a bond and completes benzene, with aromatic name and formula',async({page,context})=>{
+    await open(page,context);
+    const errors=collectErrors(page);
+    // Start with one double bond missing. Actual pointer taps add the
+    // final hand-hold; no fixture directly sets the finished structure.
+    const ends=await page.evaluate(()=>{
+        const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r,x=t.layout.w/2,y=t.layout.trayTop*.5;
+        const c=[],h=[];
+        for(let i=0;i<6;i++){
+            const a=i*Math.PI/3;
+            c.push(w.add('C',x+Math.cos(a)*r*3.3,y+Math.sin(a)*r*3.3));
+            h.push(w.add('H',x+Math.cos(a)*r*6.1,y+Math.sin(a)*r*6.1));
+        }
+        for(let i=0;i<6;i++){
+            const j=(i+1)%6,n=i===2||i===4?2:1;
+            w.graph.atoms.get(c[i]).bonds.set(c[j],n);w.graph.atoms.get(c[j]).bonds.set(c[i],n);
+            w.graph.atoms.get(c[i]).bonds.set(h[i],1);w.graph.atoms.get(h[i]).bonds.set(c[i],1);
+        }
+        w.graph.version++;w._refresh();t._wake();
+        const ctx=t.ctx,fill=ctx.fillText.bind(ctx);
+        window.__aromaticLabels=[];
+        ctx.fillText=(text,...args)=>{if(window.__aromaticLabels.length<20000)window.__aromaticLabels.push(String(text));return fill(text,...args);};
+        return [c[0],c[1]];
+    });
+    await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+    const tool=page.getByRole('button',{name:'Make a bond or close a ring',exact:true});
+    await tool.click();
+    const a=await atom(page,ends[0]);await page.mouse.click(a.x,a.y);
+    expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringStart)).toBe(ends[0]);
+    const b=await atom(page,ends[1]);await page.mouse.click(b.x,b.y);
+    await expect(tool).toHaveAttribute('aria-pressed','false');
+    await expect.poll(async()=>(await snap(page)).identified).toEqual([{key:'chebi:16716',formula:'C6H6',text:'C₆H₆'}]);
+    await expect.poll(()=>page.evaluate(()=>window.__aromaticLabels.includes('benzene · aromatic'))).toBe(true);
+    await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('benzene — C6H6');
+    expect(errors.all()).toEqual([]);
 });

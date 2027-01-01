@@ -1,3 +1,4 @@
+import { isAromatic } from './catalog.js';
 /** Draws the scene: background, tray, arms and hands, balls and names. */
 import { COLOURS } from './sprites.js';
 import { VALENCE } from './rules.js';
@@ -183,7 +184,7 @@ export function drawNames(ctx, world, layout, lang, placed, box) {
   let count = 0;
   for (const m of world.done.values()) {
     if (m.wait > 0 || !boundsOf(world, m.ids, box)) continue;
-    const text = m.key ? nameOf(m.key, lang) : 'Unidentified';
+    const text = m.key ? nameOf(m.key, lang) + (isAromatic(m.key) ? ' · aromatic' : '') : 'Unidentified';
     const formula = displayFormula(m.formula);
     const w = Math.min(layout.w - 8, Math.max(ctx.measureText(text).width, ctx.measureText(formula).width) + size * 1.4);
     m.slot = placeLabel(at, layout, box, w, h, world.sim.list, placed, count, m.slot);

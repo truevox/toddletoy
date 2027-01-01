@@ -35,8 +35,8 @@ export function buildUI(onBack, onPop, onRing) {
   back.style.minHeight = '48px';
   back.addEventListener('click', onBack);
   const ring=document.createElement('button');
-  ring.type='button';ring.className='atm-ring';ring.textContent='◯ Ring';
-  ring.setAttribute('aria-label','Close a ring');ring.setAttribute('aria-pressed','false');
+  ring.type='button';ring.className='atm-ring';ring.textContent='◯ Bond';
+  ring.setAttribute('aria-label','Make a bond or close a ring');ring.setAttribute('aria-pressed','false');
   ring.addEventListener('click',onRing);
   const live = document.createElement('div');
   live.className = 'atm-live';
