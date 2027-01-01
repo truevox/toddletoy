@@ -249,6 +249,10 @@ test('Ring tool closes an open oxirane structure via two actual taps, identifies
         await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('oxirane — C2H4O');
         await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
         expect((await snap(page)).holds).toHaveLength(7);
+        // Recognition and settling were offline. Restore connectivity before
+        // navigation, which can lazy-load the other tables' selector assets.
+        expect(errors.all()).toEqual([]);
+        await context.setOffline(false);
         await ring.click();await page.getByRole('button',{name:'Back to the toy menu'}).click();
         expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringMode)).toBe(false);
         expect(errors.all()).toEqual([]);
