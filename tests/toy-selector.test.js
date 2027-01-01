@@ -26,14 +26,14 @@ describe('ToyModeSelector', () => {
 
     test('the existing toys have coherent table names', () => {
         expect([...cards].map(c => c.getAttribute('aria-label').split('.')[0])).toEqual([
-            'Play Table', 'Space Table', 'Globe Table', 'Atomic Table', 'Music Table', 'Light Table', 'Magnet Table', 'Marble Table', 'Sand Table', 'Building Table', 'Water Table'
+            'Play Table', 'Space Table', 'Globe Table', 'Atomic Table', 'Music Table', 'Light Table', 'Magnet Table', 'Marble Table', 'Sand Table', 'Building Table', 'Water Table', 'Machine Table'
         ]);
     });
 
     test('only planned Plus tables have the temporary-free notice, and all remain playable', () => {
-        expect([...root.querySelectorAll('.toy-card-status')].map(b=>b.closest('.toy-card').dataset.mode)).toEqual(['orrery','atoms','music','light','magnet','marble','building','water']);
+        expect([...root.querySelectorAll('.toy-card-status')].map(b=>b.closest('.toy-card').dataset.mode)).toEqual(['orrery','atoms','music','light','magnet','marble','building','water','machine']);
         expect(root.querySelector('.toy-preview-note').textContent).toContain('No payment required');
-        expect(cards.length).toBe(11);
+        expect(cards.length).toBe(12);
     });
 
     test('a click activates exactly once', () => {
@@ -58,6 +58,7 @@ describe('ToyModeSelector', () => {
         cards[8].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[9].dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
         cards[10].dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
-        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe', '/atoms', '/music', '/light', '/magnet', '/marble', '/sand', '/building', '/water']);
+        cards[11].dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe', '/atoms', '/music', '/light', '/magnet', '/marble', '/sand', '/building', '/water', '/machine']);
     });
 });
