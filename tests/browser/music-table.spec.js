@@ -59,3 +59,23 @@ test('parent mute is respected while visual play continues', async ({page})=>{
     await page.locator('.mt-pad').first().click();
     expect(await page.evaluate(()=>window.appRoutes.musicToy.engine.voiceCount())).toBe(0);
 });
+
+test('two real touch contacts can play independently and cancel cleanly', async ({page,context},info)=>{
+    test.skip(info.project.name!=='Mobile Chrome','Chromium touch emulation');
+    await page.goto('/music');
+    await expect(page.locator('#music-table')).toBeVisible();
+    const pads=page.locator('.mt-pad');
+    await pads.first().tap();
+    await page.waitForFunction(()=>window.appRoutes.musicToy.engine?.ctx?.state==='running');
+    const point=async (i,id)=>{const b=await pads.nth(i).boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2,id};};
+    const a=await point(1,11), b=await point(4,12);
+    const session=await context.newCDPSession(page);
+    try{
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]});
+        await expect.poll(()=>page.evaluate(()=>window.appRoutes.musicToy.pointers.size)).toBe(2);
+        expect(await page.evaluate(()=>window.appRoutes.musicToy.engine.voiceCount())).toBeGreaterThanOrEqual(2);
+        await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+        await expect.poll(()=>page.evaluate(()=>window.appRoutes.musicToy.pointers.size)).toBe(0);
+    }finally{await session.detach();}
+});
