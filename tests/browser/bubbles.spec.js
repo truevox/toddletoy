@@ -14,7 +14,9 @@ const info = (page) => page.evaluate(() => {
         width: snap.width, height: snap.height,
         bubbles: m.list.map((b) => ({ x: b.x, y: b.y, r: b.r, thing: b.thing && b.thing.id, growing: b.growing })),
         objects: s.objects.map((o) => ({
-            id: o.id, x: o.x, y: o.y, owned: s.playthings.owns(o), name: o.itemData.en,
+            id: o.id, x: o.x, y: o.y, owned: s.playthings.owns(o),
+            owners: s.playthings.modules.filter((m) => typeof m.owns === 'function' && m.owns(o)).map((m) => m.id),
+            name: o.itemData.en,
             captions: (o.allLanguageWords || []).flatMap((g) => g.words).map((w) => w.alpha),
         })),
         bounds: Object.fromEntries(snap.objects.map((o) => [o.id, o.bounds])),
@@ -371,16 +373,22 @@ test.describe('Bubbles', () => {
             await page.waitForTimeout(rand() * 120);
             if (i % 40 === 39) expect((await info(page)).bubbles.length).toBeLessThanOrEqual(14);
         }
-        // animals dropped on each other march for a while: wait for any parade to stand
+        // Let every transient plaything finish before checking bubble ownership.
+        // A Rocket can still own its object while counting/flying, and a Basket can
+        // own one during a parcel flight. Those are independent of bubble ownership.
         await expect.poll(() => page.evaluate(() => {
-            const s = window.appRoutes.getGameScene(), parade = s.playthings.modules.find((m) => m.id === 'parade');
-            return s.objects.filter((o) => parade.owns(o)).length;
-        }), { timeout: 30000 }).toBe(0);
+            const s = window.appRoutes.getGameScene();
+            const transient = s.playthings.modules.filter((m) => m.id !== 'bubbles' && typeof m.owns === 'function');
+            return s.objects.flatMap((o) => {
+                const owners = transient.filter((m) => m.owns(o)).map((m) => m.id);
+                return owners.length ? [{ name: o.itemData.en, owners }] : [];
+            });
+        }), { timeout: 30000 }).toEqual([]);
         await settle(page, 1500);
         const state = await info(page);
         for (const o of state.objects) {
             const inBubble = state.bubbles.some((b) => b.thing === o.id);
-            expect(o.owned, `${o.name} owned without a bubble`).toBe(inBubble);
+            expect(o.owned, `${o.name} owned without a bubble (owners: ${o.owners.join(', ')})`).toBe(inBubble);
             if (inBubble) continue;
             const b = state.bounds[o.id];
             expect(b.x + b.w, o.name).toBeGreaterThan(0);
