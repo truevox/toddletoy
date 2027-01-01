@@ -69,6 +69,16 @@ test.describe('Performance budgets', () => {
 
     test('the frame loop keeps running with many objects on screen', async ({ page }) => {
         await enterSandbox(page);
+        // The suite normally lifts the object cap to 500 for unrelated load tests.
+        // Restore automatic screen capacity here so this regression actually tests
+        // the same mobile limit children encounter.
+        const configuredMax = await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            s.configManager.config.advanced.maxObjects = 0;
+            s.softPhysics.wake();
+            return s.softPhysics.maxObjects();
+        });
+        expect(configuredMax).toBe(0);
         // The supported object count is screen- and content-dependent. In particular,
         // the phone viewport can reach its calculated capacity before 12 objects.
         // Fill to the live capacity rather than treating a correctly rejected 12th
