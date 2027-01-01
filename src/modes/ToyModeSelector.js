@@ -135,6 +135,9 @@ export class ToyModeSelector {
             { mode: 'sand', emoji: '🏖️', title: 'Sand Table',
               desc: 'Draw in the sand, make hills and valleys, and roll balls down your slopes!',
               borderColor: '#E3B77F', bgColor: '#5a493d' },
+            { mode: 'building', emoji: '🧱', title: 'Building Table',
+              desc: 'Stack colorful blocks, build towers and bridges, then knock them down!',
+              borderColor: '#AECFBA', bgColor: '#354e57' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -276,6 +279,9 @@ export class ToyModeSelector {
                 break;
             case 'sand':
                 this.router.navigate('/sand');
+                break;
+            case 'building':
+                this.router.navigate('/building');
                 break;
         }
     }
