@@ -70,7 +70,7 @@ Drag red, green and blue lights across a dark board, or overlap cyan, magenta an
 
 ### 🧲 Magnet Table
 
-Drag reversible magnetic pucks, flip north and south faces, and explore attraction and repulsion. Steel discs are attracted to either pole and become temporarily polarized; wood is nonmagnetic but can be pushed. Add pieces or reset freely. This is a qualitative tabletop model, not calibrated 3D magnetism. No scores, goals or external assets.
+Drag reversible magnetic pucks, flip north and south faces, and explore attraction and repulsion. Steel discs are attracted to either pole and become temporarily polarized; wood is nonmagnetic but can be pushed. Explore responsive iron filings or directional field arrows, with optional clear view and gentle parent-controlled collision sounds. Add pieces or reset freely. This is a qualitative tabletop model, not calibrated 3D magnetism. No scores, goals or external assets.
 
 ### 🔴 Marble Table
 

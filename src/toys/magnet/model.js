@@ -1,3 +1,4 @@
+import {fieldAt} from './field.js';
 // Qualitative tabletop model of reversible, face-up magnetic pucks.
 // The exposed N/S faces interact; steel becomes temporarily polarized.
 // Not a three-dimensional or calibrated magnetic field solver.
@@ -44,19 +45,12 @@ export class MagnetWorld {
     releaseAll(){for(const p of this.pieces)p.held=false;}
     // Local polarization vector of a steel disc. Falls to zero away from magnets.
     polarize(p) {
-        let x=0,y=0;
-        for(const m of this.pieces){
-            if(m.kind!=='magnet')continue;
-            const dx=p.x-m.x,dy=p.y-m.y,d=Math.max(1,Math.hypot(dx,dy));
-            const f=m.pole*Math.min(1,1600/(d*d))*Math.max(0,1-d/240);
-            x+=dx/d*f;y+=dy/d*f;
-        }
-        const mag=Math.hypot(x,y);
-        return mag>1?[x/mag,y/mag]:[x,y];
+        const {x,y,strength}=fieldAt(this.pieces.filter(m=>m.kind==='magnet'),p.x,p.y);
+        return strength>1?[x/strength,y/strength]:[x,y];
     }
     step(dt=STEP) {
         if(!(dt>0&&dt<=.05))return;
-        const ps=this.pieces,pol=new Map();
+        const ps=this.pieces,pol=new Map();let impact=null;
         for(const p of ps){p.fx=0;p.fy=0;if(p.kind==='steel')pol.set(p,this.polarize(p));}
         for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
             const a=ps[i],b=ps[j];
@@ -91,6 +85,9 @@ export class MagnetWorld {
             if(ia){a.x-=nx*overlap*ia/sum;a.y-=ny*overlap*ia/sum;}
             if(ib){b.x+=nx*overlap*ib/sum;b.y+=ny*overlap*ib/sum;}
             const closing=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+            if(closing<-32&&(!impact||-closing>impact.strength)){
+                impact={id:a.id,x:(a.x+b.x)/2,y:(a.y+b.y)/2,strength:-closing};
+            }
             if(closing<0){
                 const impulse=-closing*1.15/sum;
                 if(ia){a.vx-=nx*impulse;a.vy-=ny*impulse;}
@@ -98,5 +95,6 @@ export class MagnetWorld {
             }
             this.bound(a);this.bound(b);
         }
+        return impact;
     }
 }

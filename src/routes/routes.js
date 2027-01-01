@@ -335,7 +335,7 @@ export class AppRoutes {
             if (!this.magnetToy) {
                 const { MagnetTable } = await import('../toys/magnet/MagnetTable.js');
                 if (this.router.getCurrentRoute() !== '/magnet') return;
-                if (!this.magnetToy) this.magnetToy = new MagnetTable(this.router);
+                if (!this.magnetToy) this.magnetToy = new MagnetTable(this.router, this.configManager);
             }
             if (this.router.getCurrentRoute() === '/magnet') this.magnetToy.show();
         } catch (err) {

@@ -37,3 +37,20 @@ describe('Magnet Table qualitative physics',()=>{
         for(const p of w.pieces){expect(Number.isFinite(p.x+p.y+p.vx+p.vy)).toBe(true);expect(p.x).toBeGreaterThanOrEqual(p.r);expect(p.x).toBeLessThanOrEqual(w.width-p.r);expect(p.y).toBeGreaterThanOrEqual(p.r);expect(p.y).toBeLessThanOrEqual(w.height-p.r);}
     });
 });
+
+describe('Magnet polish field',()=>{
+    test('opposite poles reinforce the field between them; same poles cancel',()=>{
+        const w=empty(),a=w.add('magnet',150,200,1),b=w.add('magnet',250,200,-1);
+        const p={x:200,y:200};expect(w.polarize(p)[0]).toBeGreaterThan(0);
+        w.flip(b);expect(w.polarize(p)).toEqual([0,0]);
+        w.flip(a);expect(w.polarize(p)[0]).toBeLessThan(0);
+    });
+    test('strong collision gives feedback, resting contacts stay quiet',()=>{
+        const w=empty(),a=w.add('wood',200,200),b=w.add('wood',240,200);
+        a.vx=200;b.vx=-200;
+        let hit=null;for(let i=0;i<10;i++)hit=w.step()||hit;
+        expect(hit.strength).toBeGreaterThan(32);
+        let count=0;for(let i=0;i<600;i++)if(w.step())count++;
+        expect(count).toBeLessThan(5);
+    });
+});

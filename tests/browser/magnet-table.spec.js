@@ -57,3 +57,25 @@ test('two touch contacts hold different magnets; cancellation releases them',asy
         await expect.poll(()=>page.evaluate(()=>window.appRoutes.magnetToy.world.pieces.filter(p=>p.held).length)).toBe(0);
     }finally{await cdp.detach();}
 });
+
+test('polish: filings and directional field respond to pole flip; clear removes overlay',async({page})=>{
+    await page.goto('/magnet');const root=page.locator('#magnet-table');await expect(root).toBeVisible();
+    await page.evaluate(()=>window.appRoutes.magnetToy.stopLoop());
+    const canvas=root.locator('canvas.mg-field');
+    const pixels=()=>canvas.evaluate(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let sum=0,hash=0;for(let i=3;i<a.length;i+=4){sum+=a[i];hash=(hash*31+a[i])>>>0;}return {sum,hash};});
+    expect((await pixels()).sum).toBeGreaterThan(0);
+    await root.getByRole('button',{name:'Show field direction'}).click();
+    const before=await pixels();
+    await root.locator('[data-kind=magnet]').first().focus();await page.keyboard.press('Enter');
+    await root.getByRole('button',{name:'Flip selected magnet'}).click();
+    expect((await pixels()).hash).not.toBe(before.hash);
+    await root.getByRole('button',{name:'Hide field'}).click();expect((await pixels()).sum).toBe(0);
+    await root.getByRole('button',{name:'Show iron filings'}).click();expect((await pixels()).sum).toBeGreaterThan(0);
+    await page.waitForFunction(()=>window.appRoutes.magnetToy.engine?.ctx?.state==='running');
+    await page.evaluate(()=>{const t=window.appRoutes.magnetToy;t.gate.reset();t.sound({id:2,strength:180});});
+    expect(await page.evaluate(()=>window.appRoutes.magnetToy.engine.voiceCount())).toBeGreaterThan(0);
+    await page.evaluate(()=>{const t=window.appRoutes.magnetToy;t.configManager.getAudioConfig=()=>({mute:true,volume:10});t.gate.reset();t.sound({id:3,strength:180});});
+    expect(await page.evaluate(()=>window.appRoutes.magnetToy.engine.voiceCount())).toBe(0);
+    await root.getByRole('button',{name:'Back to toy box'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.magnetToy.engine)).toBeNull();
+});

@@ -13,9 +13,9 @@
 
 - Standalone /light toy, RGB light overlap, CMY ideal filters, draggable shadow silhouette, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
 
-## Magnet Table (v2.29.0 candidate)
+## Magnet Table (v2.30.2 polish candidate)
 
-- Standalone /magnet toy, reversible magnetic pucks, steel and nonmagnetic wood, bounded qualitative fixed-step magnetic model, add/reset, keyboard and multi-touch. Open preview, future Plus candidate. No active pricing or free-tier changes.
+- Standalone /magnet toy, reversible magnetic pucks, steel and nonmagnetic wood, bounded qualitative fixed-step magnetic model, filings and directional field overlay, parent-controlled collision sounds, add/reset, keyboard and multi-touch. Open preview, future Plus candidate. No active pricing or free-tier changes.
 
 ## Marble Table (v2.30.1 polish candidate)
 
