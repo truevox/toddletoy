@@ -347,7 +347,7 @@ export const documentationSections = [
     icon: '📦',
     content: `
       <h2>Things That React</h2>
-      <p>Some things in the sandbox respond to what your child does with them. Nothing is scored, and nothing asks for a particular result.</p>
+      <p>Some things in the Play Table respond to what your child does with them. Nothing is scored, and nothing asks for a particular result.</p>
 
       <ul>
         <li><strong>Bubbles:</strong> Press on empty space and keep it still for about half a second: a bubble grows round the new thing. Let go and it floats away, taking what is inside with it. Some bubbles are empty. Touch one to pop it: the thing inside drops out and says its name.</li>

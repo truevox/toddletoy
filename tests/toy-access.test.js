@@ -25,6 +25,7 @@ describe('Free / Plus toy catalog', () => {
         const selector = new ToyModeSelector(router, { shouldSkipConfig: () => false }, createToyAccess({ preview: false }));
         selector.show();
         expect(document.querySelectorAll('.toy-card')).toHaveLength(1);
+        expect(document.querySelector('.toy-card').getAttribute('aria-label')).toMatch(/^Play Table\./);
         expect(document.body.textContent).toContain('Part of the Bitstream Family');
         expect(document.body.textContent).not.toMatch(/buy|unlock|purchase|\$4\.99/i);
         extras.forEach(mode => selector._selectMode(mode));
@@ -49,6 +50,7 @@ describe('Restricted app routes', () => {
         expect(window.location.pathname).toBe('/');
         expect(app.currentScreen).toBe('selector');
         expect(document.querySelectorAll('.toy-card')).toHaveLength(1);
+        expect(document.querySelector('.toy-card').getAttribute('aria-label')).toMatch(/^Play Table\./);
         app.router.navigate('/' + mode);
         expect(window.location.pathname).toBe('/');
         expect(app.currentScreen).toBe('selector');

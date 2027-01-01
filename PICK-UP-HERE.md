@@ -1,6 +1,10 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
+## Play Table naming (Marvin, 2026-12-31)
+
+- The existing Toddler Sandbox is now named Play Table in the UI. Internal sandbox mode key, /toy, /config, /admin, and persisted settings stay unchanged; no new restrictions. Sand Table is a separate future toy (issue #27).
+
 ## Commercial release direction (Marvin, 2026-12-30)
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.

@@ -90,7 +90,7 @@ test.describe('Toy selector', () => {
     }
 
     const targets = [
-        ['Toddler Sandbox', SANDBOX_CARD, /\/config$/],
+        ['Play Table', SANDBOX_CARD, /\/config$/],
         ['Solar System', ORRERY_CARD, /\/orrery$/],
         ['World Globe', GLOBE_CARD, /\/globe$/],
         ['Atoms', ATOMS_CARD, /\/atoms$/],

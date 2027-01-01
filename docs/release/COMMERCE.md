@@ -1,6 +1,6 @@
 # ToddleToy — Part of the Bitstream Family
 
-Owner direction (2026-12-30): complete basic Toddler Sandbox remains free; independent extra toys are optional paid upgrades. No tiers within the original toy. ToddleToy is a toy, not a game. No ads, child accounts, scores, streaks, artificial goals, engagement pressure or child-facing sales prompts.
+Owner direction (2026-12-30): complete basic Play Table remains free; independent extra toys are optional paid upgrades. No tiers within the original toy. ToddleToy is a toy, not a game. No ads, child accounts, scores, streaks, artificial goals, engagement pressure or child-facing sales prompts.
 
 ## Offer
 
@@ -23,7 +23,7 @@ All four toys remain available on the public web preview. The catalog and router
 
 ToddleToy — Little fingers. Big discoveries. Part of the Bitstream Family.
 
-A toy box, not a game. Explore shapes, letters, numbers, the Solar System, the World Globe and atoms in our free web preview. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. The complete Toddler Sandbox will stay free; additional toys will become optional paid expansions after launch.
+A toy box, not a game. Explore shapes, letters, numbers, the Solar System, the World Globe and atoms in our free web preview. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. The complete Play Table will stay free; additional toys will become optional paid expansions after launch.
 
 https://toddletoy.bitstreambluffs.com/
 

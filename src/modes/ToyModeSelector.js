@@ -106,7 +106,7 @@ export class ToyModeSelector {
         `;
 
         const cards = [
-            { mode: 'sandbox', emoji: '🧸', title: 'Toddler Sandbox',
+            { mode: 'sandbox', emoji: '🧸', title: 'Play Table',
               desc: 'Tap to create shapes, letters, numbers & emojis with sounds and colors!',
               borderColor: '#4CAF50', bgColor: '#1b4a22' },
             { mode: 'orrery',  emoji: '🌞', title: 'Solar System',

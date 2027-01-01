@@ -10,7 +10,7 @@
  */
 import { expect } from '@playwright/test';
 
-export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Toddler Sandbox"]';
+export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Play Table"]';
 export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Solar System"]';
 export const GLOBE_CARD = '#toy-mode-selector [aria-label*="World Globe"]';
 export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atoms"]';

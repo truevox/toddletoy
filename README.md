@@ -6,7 +6,7 @@ ToddleToy is a small collection of touch-first learning toys for young children 
 
 ## The toys
 
-### 🧸 Toddler Sandbox
+### 🧸 Play Table
 
 Tap, click, press any key or use a gamepad and something appears where you touched: a shape, a letter, a number or an emoji. It is named out loud in each language you have enabled, with a tone whose pitch follows its position and a burst of particles. Things can be dragged around; they tidy themselves away after a while. One new thing comes at a time: until it has finished saying its name, another tap, key or button makes nothing new, and a tap on empty space, a key or a controller button brings that thing over instead (to the finger, the key's place or the cursor).
 
@@ -14,7 +14,7 @@ Tap, click, press any key or use a gamepad and something appears where you touch
 
 Numbers can also be shown in other systems, stacked around the numeral: Cistercian and Kaktovik numerals, binary (as hearts), and place-value counting with apples, bags, boxes and trucks.
 
-![Sandbox](./docs/screenshots/sandbox.png)
+![Play Table](./docs/screenshots/sandbox.png)
 
 Parents choose what appears, how often, and in which languages on a settings screen. An optional **Grid Mode** arranges things in fixed cells instead of free placement.
 
@@ -35,9 +35,9 @@ A real globe drawn from Natural Earth country outlines. Drag to spin, pinch or s
 
 ## What is new
 
-### Things that react (Sandbox)
+### Things that react (Play Table)
 
-Some things in the sandbox respond to what a child does with them. Nothing is scored, and nothing asks for a particular result.
+Some things in the Play Table respond to what a child does with them. Nothing is scored, and nothing asks for a particular result.
 
 - **Bubbles.** Press on empty space to make a thing. Keep it held still for about half a second and a bubble grows round it. Let go and the bubble floats up and away, and whatever is inside goes with it. Some bubbles are empty. Touch a bubble to pop it: the thing inside drops out and says its name. Drag a thing into a large empty bubble to put it inside.
 - **Feeding.** Drop food on an animal, or an animal on food. The animal takes three bites and says the count: "one banana", then "two bananas". It never gets full.
@@ -65,7 +65,7 @@ A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit alo
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
 - **Forgiving.** Large tap targets, nearest-thing-wins hit testing, no wrong answers that punish.
 - **Private.** No accounts, no analytics, no network requests after the app has loaded. Settings and the things on screen stay in the browser's local storage.
-- **Hard to leave by accident.** In the sandbox the browser's back button is blocked; a grown-up leaves by holding the small ✕ in the top-right corner for two seconds, or by visiting `/admin`.
+- **Hard to leave by accident.** In the Play Table the browser's back button is blocked; a grown-up leaves by holding the small ✕ in the top-right corner for two seconds, or by visiting `/admin`.
 
 ## Try it
 
@@ -79,7 +79,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` sandbox settings · `/toy` sandbox · `/orrery` Solar System · `/globe` World Globe · `/atoms` Atoms · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Solar System · `/globe` World Globe · `/atoms` Atoms · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
@@ -99,7 +99,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the project layout, conventions and
 
 ## Languages
 
-Spoken and written labels in the sandbox: English, Spanish, Mandarin Chinese, Hindi, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Esperanto, and for fun Klingon and Lojban. Speech uses the device's own voices (Web Speech API), so which languages are actually spoken depends on the voices installed; Klingon and Lojban are read with an English voice. Without any speech support the toys still work silently.
+Spoken and written labels in the Play Table: English, Spanish, Mandarin Chinese, Hindi, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Esperanto, and for fun Klingon and Lojban. Speech uses the device's own voices (Web Speech API), so which languages are actually spoken depends on the voices installed; Klingon and Lojban are read with an English voice. Without any speech support the toys still work silently.
 
 ## Supported environments
 

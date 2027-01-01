@@ -9,7 +9,7 @@ Short description: Four playful worlds to explore. No scores, no ads, just curio
 
 ToddleToy is a digital toy box for curious young minds, designed for ages 1–6 with a grown-up nearby. Explore freely, with no right way to play and nothing to win.
 
-- Toddler Sandbox: touch, drag and combine shapes, letters, numbers, colors and familiar things.
+- Play Table: touch, drag and combine shapes, letters, numbers, colors and familiar things.
 - Solar System: explore planets, orbit the Sun and discover how gravity differs.
 - World Globe: spin Earth, explore countries, animals and day and night.
 - Atoms: join simple atoms to discover familiar molecules.
