@@ -76,6 +76,10 @@ Drag reversible magnetic pucks, flip north and south faces, and explore attracti
 
 Build a side-view marble run with movable and rotatable ramps, curved tracks, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Send marbles back to the top or turn on continuous return. Gentle synthesized collision chimes follow parent audio settings. Fixed-step circle-and-segment physics; no score or finish line.
 
+### Molecule identification
+
+Atomic Table recognizes 3,204 distinct exact connected bond structures using a generated, offline ChEBI catalog, with 16 built-in matches taking priority, including water, methane, ethane, acetylene, methanol, formaldehyde, methylamine and dimethyl ether. Finished structures show their name and chemical formula; unfamiliar ones show Unidentified and their composition, not a guessed chemical identity. Ethanol and dimethyl ether share C₂H₆O but are distinguished by their bonds. Imported names use English fallback in other languages. ChEBI catalog data is attributed under CC BY 4.0; see the catalog notice and generation documentation. Tap Bond, then two atoms with free hands to add one hand-hold: create a bond, strengthen an existing bond, or close a ring. Aromatic names appear for validated equivalent alternating-bond drawings. The valence-based toy does not model chemical reaction conditions or stability. Aromatic structures are drawn as alternating integer bonds, not a model of delocalized electrons. Molecules with possible stereochemistry are recognized by connectivity only and marked “stereo unspecified”; a source-specific stereoisomer is shown only as a connectivity example. No 3D stereochemistry is inferred.
+
 ## Preview access
 
 All eight tables are currently playable without payment. Play and Globe are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.

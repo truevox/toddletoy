@@ -598,6 +598,9 @@
     color: #fff;
 }
 
+.config-data-credit { font-size: .85rem; margin: 16px 0 0; }
+.config-data-credit a { color: inherit; text-decoration: underline; }
+
 .config-footer {
     position: relative;
     text-align: center;

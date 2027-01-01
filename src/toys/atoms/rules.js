@@ -107,7 +107,7 @@ export function meeting(g, a, b) {
   else if (fa === 0 && sharable(g, b, a)) plan = { kind: 'share', x: b, h: a, h2: sharable(g, b, a) };
   else if (fa > 0 && fb === 0 && looseningPartner(g, b)) plan = { kind: 'loosen', x: a, t: b, from: looseningPartner(g, b) };
   else if (fb > 0 && fa === 0 && looseningPartner(g, a)) plan = { kind: 'loosen', x: b, t: a, from: looseningPartner(g, a) };
-  // Atoms already in the same molecule keep their shape (no rings).
+  // Ordinary dragging never closes a ring accidentally; the explicit ring tool does.
   if (plan && component(g, a).includes(b)) return null;
   return plan;
 }
@@ -145,4 +145,38 @@ export function breakBond(g, a, b) {
   setOrder(g, a, b, 0);
   settle(g);
   return true;
+}
+
+/** Explicit ring closure. Never add a second edge or consume a filled hand. */
+export function canCloseRing(g,a,b){
+  return a!==b&&g.atoms.has(a)&&g.atoms.has(b)&&!orderBetween(g,a,b)&&
+    freeHands(g,a)>0&&freeHands(g,b)>0&&component(g,a).includes(b);
+}
+export function closeRing(g,a,b){
+  if(!canCloseRing(g,a,b))return false;
+  setOrder(g,a,b,1);return true;
+}
+/** Shortest path avoiding a given centre, for cyclic angle constraints. */
+export function ringAngle(g,centre,a,b){
+  const seen=new Set([centre,a]), queue=[[a,0]];
+  for(let i=0;i<queue.length;i++){
+    const [id,d]=queue[i];
+    for(const other of g.atoms.get(id).bonds.keys()){
+      if(other===b)return Math.PI*(d+1)/(d+3);
+      if(!seen.has(other)){seen.add(other);queue.push([other,d+1]);}
+    }
+  }
+  return null;
+}
+
+
+/** Explicit one-hand bond control, including new bonds, ring closure and
+ * increasing an existing bond. No automatic rearrangement or over-valence. */
+export function canAddHand(g,a,b){
+    return a!==b&&g.atoms.has(a)&&g.atoms.has(b)&&
+        freeHands(g,a)>0&&freeHands(g,b)>0&&orderBetween(g,a,b)<3;
+}
+export function addHand(g,a,b){
+    if(!canAddHand(g,a,b))return false;
+    setOrder(g,a,b,orderBetween(g,a,b)+1);return true;
 }

@@ -98,9 +98,16 @@ test.describe('Atoms toy', () => {
     test('hydrogen and oxygen become water, named once and again on a tap', async ({ page, context }) => {
         const errors = collectErrors(page);
         await open(page, context);
+        await page.evaluate(()=>{
+            const ctx=window.appRoutes.atomsToy.ctx,fill=ctx.fillText.bind(ctx);
+            window.__atomLabels=[];
+            ctx.fillText=(text,...args)=>{if(window.__atomLabels.length<20000)window.__atomLabels.push(String(text));return fill(text,...args);};
+        });
         const { o } = await makeWater(page);
+        await expect.poll(()=>page.evaluate(()=>window.__atomLabels.includes('H₂O'))).toBe(true);
         expect((await snap(page)).holds).toHaveLength(2);
-        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('Water');
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('Water — H2O');
+        expect((await snap(page)).identified).toEqual([{key:'h2o',formula:'H2O',text:'H₂O'}]);
         expect((await said(page)).filter(t => t === 'Water')).toHaveLength(1);
         expect(await said(page)).toContain('Agua');
         const now = await atom(page, o.id);
@@ -186,4 +193,151 @@ test.describe('Atoms toy', () => {
         await drag(page, rested, { x: rested.x, y: rested.y - 80 });
         expect((await atom(page, rested.id)).y).toBeLessThan(rested.y - 40);
     });
+});
+
+test('imported urea graph renders its name and formula without a network connection',async({page,context})=>{
+    await open(page,context);
+    await context.setOffline(true);
+    try{
+        // Fixture sets a complete graph in the live world; this verifies the
+        // offline lookup/render/speech path, not a manual assembly sequence.
+        await page.evaluate(()=>{
+            const toy=window.appRoutes.atomsToy,w=toy.world;
+            const ctx=toy.ctx,fill=ctx.fillText.bind(ctx);
+            window.__catalogLabels=[];
+            ctx.fillText=(text,...args)=>{if(window.__catalogLabels.length<20000)window.__catalogLabels.push(String(text));return fill(text,...args);};
+            const x=toy.layout.w/2,y=toy.layout.trayTop*.43,r=toy.layout.r;
+            const ids=[... 'CONNHHHH'].map((el,i)=>w.add(el,x+Math.cos(i*Math.PI/4)*r*1.8,y+Math.sin(i*Math.PI/4)*r*1.8));
+            for(const [a,b,n] of [[0,1,2],[0,2,1],[0,3,1],[2,4,1],[2,5,1],[3,6,1],[3,7,1]]){
+                w.graph.atoms.get(ids[a]).bonds.set(ids[b],n);
+                w.graph.atoms.get(ids[b]).bonds.set(ids[a],n);
+            }
+            w.graph.version++;w._refresh();toy._wake();
+        });
+        await expect.poll(async ()=>(await snap(page)).identified).toEqual([{key:'chebi:16199',formula:'CH4N2O',text:'CH₄N₂O'}]);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('urea — CH4N2O');
+        await expect.poll(()=>page.evaluate(()=>window.__catalogLabels.includes('CH₄N₂O'))).toBe(true);
+        expect((await said(page)).filter(t=>t==='urea')).toHaveLength(1);
+    }finally{await context.setOffline(false);}
+});
+
+test('Ring tool closes an open oxirane structure via two actual taps, identifies it offline and resets on exit',async({page,context})=>{
+    await open(page,context);
+    // Chromium refreshes the local favicon on UI focus even while offline.
+    // Ignore only this verified, non-application resource failure.
+    const errors=[], requests=[];
+    page.on('pageerror', e=>errors.push(e.message));
+    page.on('console', m=>{
+        if(m.type()!=='error')return;
+        if(m.text().includes('ERR_INTERNET_DISCONNECTED') && m.location().url.endsWith('/icons/icon.svg'))return;
+        errors.push(m.text());
+    });
+    page.on('request',r=>requests.push(r.url()));
+    await context.setOffline(true);
+    try{
+        // Seed the open-chain fixture; the closure is performed through the
+        // normal visible Ring control and two canvas clicks.
+        const ends=await page.evaluate(()=>{
+            const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r;
+            const x=t.layout.w/2,y=t.layout.trayTop*.43;
+            const ids=[w.add('O',x-r*2,y-r*1.5),w.add('C',x,y+r),w.add('C',x+r*2,y-r*1.5),
+                       w.add('H',x-r*2,y+r*2.4),w.add('H',x+r*1.6,y+r*3),w.add('H',x+r*4,y),w.add('H',x+r*2,y-r*4)];
+            for(const [a,b] of [[0,1],[1,2],[1,3],[1,4],[2,5],[2,6]]){
+                w.graph.atoms.get(ids[a]).bonds.set(ids[b],1);w.graph.atoms.get(ids[b]).bonds.set(ids[a],1);
+            }
+            w.graph.version++;w._refresh();t._wake();return [ids[0],ids[2]];
+        });
+        await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+        const ring=page.getByRole('button',{name:'Make a bond or close a ring',exact:true});
+        await ring.click();await expect(ring).toHaveAttribute('aria-pressed','true');
+        const a=await atom(page,ends[0]);await page.mouse.click(a.x,a.y);
+        expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringStart)).toBe(ends[0]);
+        const b=await atom(page,ends[1]);await page.mouse.click(b.x,b.y);
+        await expect(ring).toHaveAttribute('aria-pressed','false');
+        await expect.poll(async()=>(await snap(page)).identified).toEqual([{key:'chebi:27561',formula:'C2H4O',text:'C₂H₄O'}]);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('oxirane — C2H4O');
+        await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+        expect((await snap(page)).holds).toHaveLength(7);
+        // No chemistry requests; the only browser resource request allowed
+        // here is the same-origin favicon.
+        expect(requests.filter(url=>url!==new URL('/icons/icon.svg',page.url()).href)).toEqual([]);
+        expect(errors).toEqual([]);
+        await context.setOffline(false);
+        await ring.click();await page.getByRole('button',{name:'Back to the toy menu'}).click();
+        expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringMode)).toBe(false);
+        expect(errors).toEqual([]);
+    }finally{await context.setOffline(false);}
+});
+
+test('Bond control strengthens a bond and completes benzene, with aromatic name and formula',async({page,context})=>{
+    await open(page,context);
+    const errors=collectErrors(page);
+    // Start with one double bond missing. Actual pointer taps add the
+    // final hand-hold; no fixture directly sets the finished structure.
+    const ends=await page.evaluate(()=>{
+        const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r,x=t.layout.w/2,y=t.layout.trayTop*.5;
+        const c=[],h=[];
+        for(let i=0;i<6;i++){
+            const a=i*Math.PI/3;
+            c.push(w.add('C',x+Math.cos(a)*r*3.3,y+Math.sin(a)*r*3.3));
+            h.push(w.add('H',x+Math.cos(a)*r*6.1,y+Math.sin(a)*r*6.1));
+        }
+        for(let i=0;i<6;i++){
+            const j=(i+1)%6,n=i===2||i===4?2:1;
+            w.graph.atoms.get(c[i]).bonds.set(c[j],n);w.graph.atoms.get(c[j]).bonds.set(c[i],n);
+            w.graph.atoms.get(c[i]).bonds.set(h[i],1);w.graph.atoms.get(h[i]).bonds.set(c[i],1);
+        }
+        w.graph.version++;w._refresh();t._wake();
+        const ctx=t.ctx,fill=ctx.fillText.bind(ctx);
+        window.__aromaticLabels=[];
+        ctx.fillText=(text,...args)=>{if(window.__aromaticLabels.length<20000)window.__aromaticLabels.push(String(text));return fill(text,...args);};
+        return [c[0],c[1]];
+    });
+    await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+    const tool=page.getByRole('button',{name:'Make a bond or close a ring',exact:true});
+    await tool.click();
+    const a=await atom(page,ends[0]);await page.mouse.click(a.x,a.y);
+    expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringStart)).toBe(ends[0]);
+    const b=await atom(page,ends[1]);await page.mouse.click(b.x,b.y);
+    await expect(tool).toHaveAttribute('aria-pressed','false');
+    await expect.poll(async()=>(await snap(page)).identified).toEqual([{key:'chebi:16716',formula:'C6H6',text:'C₆H₆'}]);
+    await expect.poll(()=>page.evaluate(()=>window.__aromaticLabels.includes('benzene · aromatic'))).toBe(true);
+    await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('benzene — C6H6');
+    expect(errors.all()).toEqual([]);
+});
+
+test('stereo-unspecified connectivity labels and speech do not claim a particular isomer',async({page,context})=>{
+    await open(page,context);
+    const errors=collectErrors(page);
+    // Seed each completed connectivity to test the live renderer and speech.
+    // Construction/recognition of every imported graph is tested separately.
+    const examples=[
+        {els:'CCCC',edges:[[0,1,1],[1,2,2],[2,3,1]],h:[3,1,1,3],
+         key:'chebi:48363',formula:'C4H8',name:'but-2-ene'},
+        {els:'OCCO',edges:[[0,1,1],[1,2,2],[2,3,1]],h:[1,1,1,1],
+         key:'chebi:131198',formula:'C2H4O2',name:'Connectivity of (Z)-1,2-ethenediol'}
+    ];
+    for(const ex of examples){
+        await page.evaluate(({els,edges,h})=>{
+            const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r,x=t.layout.w/2,y=t.layout.trayTop*.5;
+            w.clear();
+            const ids=[...els].map((el,i)=>w.add(el,x+(i-1.5)*r*2.8,y));
+            const link=(a,b,n)=>{w.graph.atoms.get(a).bonds.set(b,n);w.graph.atoms.get(b).bonds.set(a,n);};
+            edges.forEach(([a,b,n])=>link(ids[a],ids[b],n));
+            h.forEach((n,i)=>{for(let j=0;j<n;j++){const a=(j+1)*Math.PI/2;link(ids[i],w.add('H',x+(i-1.5)*r*2.8+Math.cos(a)*r*2.4,y+Math.sin(a)*r*2.4),1);}});
+            w.graph.version++;w._refresh();t._wake();
+            window.__stereoLabels=[];
+            if(!window.__stereoFill){
+                const ctx=t.ctx,fill=ctx.fillText.bind(ctx);
+                ctx.fillText=(text,...args)=>{if(window.__stereoLabels.length<20000)window.__stereoLabels.push(String(text));return fill(text,...args);};
+                window.__stereoFill=true;
+            }
+        },ex);
+        await expect.poll(async()=>(await snap(page)).identified.map(m=>({key:m.key,formula:m.formula}))).toEqual([{key:ex.key,formula:ex.formula}]);
+        await expect.poll(()=>page.evaluate(()=>window.__stereoLabels.includes('stereo unspecified'))).toBe(true);
+        await expect.poll(()=>page.evaluate(name=>window.__stereoLabels.includes(name),ex.name)).toBe(true);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText(ex.name+' (stereochemistry unspecified) — '+ex.formula);
+        await expect.poll(async()=>(await said(page)).includes(ex.name+', stereochemistry unspecified')).toBe(true);
+    }
+    expect(errors.all()).toEqual([]);
 });

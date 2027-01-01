@@ -3,8 +3,8 @@
  * `step` moves everything and returns what happened as a list of events.
  */
 import { createGraph, addAtom, removeAtom, component, components, isComplete, meeting, meet,
-  breakBond, freeHands } from './rules.js';
-import { identify } from './molecules.js';
+  breakBond, freeHands, closeRing, addHand } from './rules.js';
+import { identify, formulaFor } from './molecules.js';
 import { Sim, makeBody, STEP, REST, key } from './physics.js';
 import { SOFT_LIMIT } from './layout.js';
 
@@ -19,6 +19,7 @@ export class World {
     this.graph = createGraph();
     this.bodies = new Map();
     this.sim = new Sim();
+    this.manualBond = false;
     this.hands = new Map();     // pointer id -> atom id
     this.cooling = new Set();   // torn pairs still close together
     this.done = new Map();      // molecule signature -> { ids, key, wait }
@@ -143,7 +144,7 @@ export class World {
     this.sim.sync(this.graph, this.bodies, this.molecules());
     const torn = this.sim.step(this.layout.r, this.layout.bounds, this.layout.back);
     if (torn) this._tear(torn.a, torn.b);
-    if (this.hands.size) this._clasp();
+    if (this.hands.size && !this.manualBond) this._clasp();
     if (this.cooling.size) this._cool();
     for (const b of this.sim.list) if (b.lift && this.time > b.liftEnd) b.lift = 0;
     for (const m of this.done.values()) {
@@ -213,7 +214,7 @@ export class World {
       const sig = ids.map(i => `${i}:${[...this.graph.atoms.get(i).bonds].sort((p, q) => p[0] - q[0]).join('.')}`).join('|');
       now.add(sig);
       if (!this.done.has(sig)) {
-        this.done.set(sig, { ids, key: identify(this.graph, ids), wait: CONTENT_AFTER });
+        this.done.set(sig, { ids, key: identify(this.graph, ids), formula: formulaFor(this.graph, ids), wait: CONTENT_AFTER });
       }
     }
     for (const sig of this.done.keys()) if (!now.has(sig)) this.done.delete(sig);
@@ -231,6 +232,20 @@ export class World {
       const b = this.bodies.get(i);
       if (b && !b.held) { b.lift = strength; b.liftEnd = this.time + seconds; }
     }
+  }
+
+  closeRing(a,b){
+    if(!closeRing(this.graph,a,b))return false;
+    this.cooling.delete(key(a,b));
+    this._release(a);
+    this._refresh();
+    return true;
+  }
+
+  addHand(a,b){
+    if(!addHand(this.graph,a,b))return false;
+    this.cooling.delete(key(a,b));
+    this._release(a);this._refresh();return true;
   }
 
   canReach(a, b) {
