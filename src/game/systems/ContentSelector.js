@@ -97,7 +97,7 @@ export class ContentSelector {
         return null;
     }
 
-    async getRandomEmoji() {
+    async getRandomEmoji(random = Math.random) {
         // Emoji data is bundled at build time (see the import at the top of this
         // file), so it is always available - no network fetch, no failure mode.
         if (!this.scene.emojiData) {
@@ -110,7 +110,8 @@ export class ContentSelector {
             categories: config?.emojiCategories,
             onScreen: this.scene.objects || [],
             recent: this.recentEmoji,
-            playthings: this.playthingsOn()
+            playthings: this.playthingsOn(),
+            random
         });
         this.recentEmoji.push(picked.emoji);
         if (this.recentEmoji.length > RECENT) this.recentEmoji.shift();

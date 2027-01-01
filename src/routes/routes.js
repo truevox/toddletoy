@@ -29,6 +29,7 @@ export class AppRoutes {
         this.sandToy = null;
         this.buildingToy = null;
         this.waterToy = null;
+        this.machineToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -123,6 +124,11 @@ export class AppRoutes {
         this.router.addRoute('/water', () => {
             if (!this.toyAccess.canOpen('water')) { this.router.replace('/'); return; }
             this.showWaterScreen();
+        });
+
+        this.router.addRoute('/machine', () => {
+            if (!this.toyAccess.canOpen('machine')) { this.router.replace('/'); return; }
+            this.showMachineScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -430,6 +436,23 @@ export class AppRoutes {
         }
     }
 
+    async showMachineScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'machine';
+        document.title = 'ToddleToy – Machine Table';
+        try {
+            if (!this.machineToy) {
+                const { MachineTable } = await import('../toys/machine/MachineTable.js');
+                if (this.router.getCurrentRoute() !== '/machine') return;
+                if (!this.machineToy) this.machineToy = new MachineTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/machine') this.machineToy.show();
+        } catch (err) {
+            console.error('Machine Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/machine') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -483,6 +506,9 @@ export class AppRoutes {
                 break;
             case 'water':
                 if (this.waterToy) this.waterToy.hide();
+                break;
+            case 'machine':
+                if (this.machineToy) this.machineToy.hide();
                 break;
         }
     }
