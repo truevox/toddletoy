@@ -28,3 +28,10 @@ test('five shape types, finite bounded bodies, reset and object cap',()=>{
     expect(w.pieces.every(p=>Number.isFinite(p.body.position.x+p.body.position.y+p.body.angle)&&p.body.position.x>=-2&&p.body.position.x<=382&&p.body.position.y>=-2&&p.body.position.y<=282)).toBe(true);
     w.reset();expect(w.pieces).toHaveLength(0);expect(w.engine.world.bodies).toHaveLength(4);
 });
+test('roof starts with an upward apex and flat base',()=>{
+    const w=new BuildingWorld(),p=w.add('triangle',240,80);
+    const v=p.body.vertices.slice().sort((a,b)=>a.y-b.y);
+    expect(v[0].y).toBeLessThan(p.body.position.y);
+    expect(v[0].x).toBeCloseTo(p.body.position.x,1);
+    expect(v[1].y).toBeCloseTo(v[2].y,1);
+});

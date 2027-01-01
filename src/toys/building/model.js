@@ -46,7 +46,7 @@ export class BuildingWorld{
         const u=this.unit,options={friction:.85,frictionStatic:1.5,restitution:.09,frictionAir:.023,density:.0018,sleepThreshold:45};
         const body=kind==='wheel'?Bodies.circle(x,y,u*.43,options):kind==='triangle'?Bodies.polygon(x,y,3,u*.66,options):
             Bodies.rectangle(x,y,kind==='beam'?u*2.15:kind==='pillar'?u*.65:u,kind==='pillar'?u*1.65:kind==='beam'?u*.46:u,options);
-        if(kind==='triangle')Body.setAngle(body,-Math.PI/2);
+        if(kind==='triangle')Body.setAngle(body,Math.PI/2);
         const p={id:this.nextId++,kind,body,color:COLORS[(this.nextId-2)%COLORS.length]};
         Composite.add(this.engine.world,body);this.pieces.push(p);this.place(p,x,y);return p;
     }
