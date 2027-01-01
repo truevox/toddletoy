@@ -61,11 +61,14 @@ def extract(mol):
 		return 'element_charge_isotope_radical', None
 	if len(Chem.GetMolFrags(mol)) != 1:
 		return 'disconnected', None
-	# The toy has no stereochemistry. Do not identify a particular stereoisomer
-	# or assign a specific name where stereo would be required.
-	if Chem.FindPotentialStereo(mol) or any(a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED for a in mol.GetAtoms()):
-		return 'stereochemistry', None
-	m = Chem.AddHs(mol)
+	# Preserve whether the source describes a particular stereoisomer.
+	# Match connectivity only; never infer stereochemistry from a flat toy.
+	stereo_info = Chem.FindPotentialStereo(mol)
+	specified = any(i.specified == Chem.StereoSpecified.Specified for i in stereo_info) or any(a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED for a in mol.GetAtoms())
+	stereo = 'example' if specified else 'unspecified' if stereo_info else ''
+	m = Chem.Mol(mol)
+	Chem.RemoveStereochemistry(m)
+	m = Chem.AddHs(m)
 	n = m.GetNumAtoms()
 	if not 2 <= n <= MAX_ATOMS:
 		return 'atom_limit', None
@@ -92,7 +95,7 @@ def extract(mol):
 		return 'name_or_id', None
 	# ChEBI names can include generic classes; refuse wildcard structural entries.
 	if m.GetNumBonds() == n-1:
-		return 'accepted_tree', (signature(nodes), int(cid.split(':')[1]), name, n)
+		return 'accepted_tree', (signature(nodes), int(cid.split(':')[1]), name, n, stereo)
 	# Full valence makes the number of attached H implicit in a heavy-atom graph.
 	heavy = [i for i,(el,_) in enumerate(nodes) if el != 'H']
 	index = {i:j for j,i in enumerate(heavy)}
@@ -118,8 +121,8 @@ def extract(mol):
 				pass
 		if not valid:
 			return 'variant_validation', None
-		return 'accepted_aromatic', (canonical,int(cid.split(':')[1]),name,n,els,valid)
-	return 'accepted_ring', (canonical, int(cid.split(':')[1]), name, n, els, edges)
+		return 'accepted_aromatic', (canonical,int(cid.split(':')[1]),name,n,els,valid,stereo)
+	return 'accepted_ring', (canonical, int(cid.split(':')[1]), name, n, els, edges, stereo)
 
 def main():
 	p=argparse.ArgumentParser()
@@ -133,26 +136,26 @@ def main():
 			status,row=extract(mol);counts[status]+=1
 			if row:
 				if status == 'accepted_tree':
-					sig,cid,name,n=row
-					groups.setdefault(sig,[]).append((cid,name,n))
+					sig,cid,name,n,stereo=row
+					groups.setdefault(sig,[]).append((cid,name,n,stereo))
 				else:
-					sig,cid,name,n,els,edges=row
-					(aromatic if status=='accepted_aromatic' else rings).setdefault(sig,[]).append((cid,name,n,els,edges))
+					sig,cid,name,n,els,edges,stereo=row
+					(aromatic if status=='accepted_aromatic' else rings).setdefault(sig,[]).append((cid,name,n,els,edges,stereo))
 	# Equivalent graph records are aliases, not extra structures; stable preferred
 	# record selection favors shorter names, then ChEBI ID. Retain provenance.
 	rows=[]
 	for sig,records in sorted(groups.items()):
-		cid,name,n=min(records,key=lambda r:(len(r[1]),r[0],r[1]))
-		rows.append([sig,cid,name,n])
+		cid,name,n,stereo=min(records,key=lambda r:(r[-1]=='example',len(r[1]),r[0],r[1]))
+		rows.append([sig,cid,name,n,stereo])
 	ring_rows=[]
 	for sig,records in sorted(rings.items()):
-		cid,name,n,els,edges=min(records,key=lambda r:(len(r[1]),r[0],r[1]))
-		ring_rows.append([els,edges,cid,name,n])
+		cid,name,n,els,edges,stereo=min(records,key=lambda r:(r[-1]=='example',len(r[1]),r[0],r[1]))
+		ring_rows.append([els,edges,cid,name,n,stereo])
 	aromatic_rows=[]
 	for sig,records in sorted(aromatic.items()):
-		cid,name,n,els,variants=min(records,key=lambda r:(len(r[1]),r[0],r[1]))
-		aromatic_rows.append([els,variants,cid,name,n])
-	meta={'source':args.source_url,'sha256':hashlib.file_digest(args.source.open('rb'),'sha256').hexdigest(),'license':'CC BY 4.0','rdkit':rdBase.rdkitVersion,'maxAtoms':MAX_ATOMS,'counts':dict(sorted(counts.items())),'unique':len(rows),'cyclicUnique':len(ring_rows),'aromaticUnique':len(aromatic_rows),'aromaticVariants':sum(len(r[1]) for r in aromatic_rows)}
+		cid,name,n,els,variants,stereo=min(records,key=lambda r:(r[-1]=='example',len(r[1]),r[0],r[1]))
+		aromatic_rows.append([els,variants,cid,name,n,stereo])
+	meta={'source':args.source_url,'sha256':hashlib.file_digest(args.source.open('rb'),'sha256').hexdigest(),'license':'CC BY 4.0','rdkit':rdBase.rdkitVersion,'maxAtoms':MAX_ATOMS,'counts':dict(sorted(counts.items())),'unique':len(rows),'cyclicUnique':len(ring_rows),'aromaticUnique':len(aromatic_rows),'aromaticVariants':sum(len(r[1]) for r in aromatic_rows),'stereoCounts':dict(Counter(r[-1] or 'none' for r in rows+ring_rows+aromatic_rows))}
 	args.output.write_text(json.dumps({'meta':meta,'rows':rows,'rings':ring_rows,'aromatic':aromatic_rows},ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
 	print(json.dumps(meta,indent=2))
 if __name__=='__main__':

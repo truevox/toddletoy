@@ -1,4 +1,4 @@
-import {aromaticRows,catalogMeta,isAromatic} from '../src/toys/atoms/catalog.js';
+import {aromaticRows,catalogMeta,isAromatic,stereoMode} from '../src/toys/atoms/catalog.js';
 import {identify,formulaFor} from '../src/toys/atoms/molecules.js';
 import {nameOf} from '../src/toys/atoms/names.js';
 import {createGraph,addAtom,addHand,canAddHand,component,freeHands,isComplete,orderBetween,breakBond} from '../src/toys/atoms/rules.js';
@@ -17,9 +17,9 @@ function build(els,edges,reverse=false){
 }
 test('every validated aromatic arrangement reconstructs and identifies exactly',()=>{
     expect(aromaticRows.length).toBe(catalogMeta.aromaticUnique);
-    expect(aromaticRows.length).toBe(1264);
+    expect(aromaticRows.length).toBe(1473);
     let count=0;
-    for(const [els,variants,cid,name,n] of aromaticRows){
+    for(const [els,variants,cid,name,n,mode] of aromaticRows){
         for(const edges of variants){
             const {g,all}=build(els,edges,true);
             expect(all.length).toBe(n);
@@ -27,7 +27,7 @@ test('every validated aromatic arrangement reconstructs and identifies exactly',
             const key=identify(g,all);
             expect(key).toBe('chebi:'+cid);
             expect(nameOf(key,'en')).toBe(name);
-            expect(isAromatic(key)).toBe(true);
+            expect(isAromatic(key)).toBe(true);expect(stereoMode(key)).toBe(mode);
             count++;
         }
     }

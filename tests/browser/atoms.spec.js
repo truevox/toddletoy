@@ -305,3 +305,39 @@ test('Bond control strengthens a bond and completes benzene, with aromatic name 
     await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('benzene — C6H6');
     expect(errors.all()).toEqual([]);
 });
+
+test('stereo-unspecified connectivity labels and speech do not claim a particular isomer',async({page,context})=>{
+    await open(page,context);
+    const errors=collectErrors(page);
+    // Seed each completed connectivity to test the live renderer and speech.
+    // Construction/recognition of every imported graph is tested separately.
+    const examples=[
+        {els:'CCCC',edges:[[0,1,1],[1,2,2],[2,3,1]],h:[3,1,1,3],
+         key:'chebi:48363',formula:'C4H8',name:'but-2-ene'},
+        {els:'OCCO',edges:[[0,1,1],[1,2,2],[2,3,1]],h:[1,1,1,1],
+         key:'chebi:131198',formula:'C2H4O2',name:'Connectivity of (Z)-1,2-ethenediol'}
+    ];
+    for(const ex of examples){
+        await page.evaluate(({els,edges,h})=>{
+            const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r,x=t.layout.w/2,y=t.layout.trayTop*.5;
+            w.clear();
+            const ids=[...els].map((el,i)=>w.add(el,x+(i-1.5)*r*2.8,y));
+            const link=(a,b,n)=>{w.graph.atoms.get(a).bonds.set(b,n);w.graph.atoms.get(b).bonds.set(a,n);};
+            edges.forEach(([a,b,n])=>link(ids[a],ids[b],n));
+            h.forEach((n,i)=>{for(let j=0;j<n;j++){const a=(j+1)*Math.PI/2;link(ids[i],w.add('H',x+(i-1.5)*r*2.8+Math.cos(a)*r*2.4,y+Math.sin(a)*r*2.4),1);}});
+            w.graph.version++;w._refresh();t._wake();
+            window.__stereoLabels=[];
+            if(!window.__stereoFill){
+                const ctx=t.ctx,fill=ctx.fillText.bind(ctx);
+                ctx.fillText=(text,...args)=>{if(window.__stereoLabels.length<20000)window.__stereoLabels.push(String(text));return fill(text,...args);};
+                window.__stereoFill=true;
+            }
+        },ex);
+        await expect.poll(async()=>(await snap(page)).identified.map(m=>({key:m.key,formula:m.formula}))).toEqual([{key:ex.key,formula:ex.formula}]);
+        await expect.poll(()=>page.evaluate(()=>window.__stereoLabels.includes('stereo unspecified'))).toBe(true);
+        await expect.poll(()=>page.evaluate(name=>window.__stereoLabels.includes(name),ex.name)).toBe(true);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText(ex.name+' (stereochemistry unspecified) — '+ex.formula);
+        await expect.poll(async()=>(await said(page)).includes(ex.name+', stereochemistry unspecified')).toBe(true);
+    }
+    expect(errors.all()).toEqual([]);
+});

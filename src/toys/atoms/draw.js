@@ -3,7 +3,7 @@ import { isAromatic } from './catalog.js';
 import { COLOURS } from './sprites.js';
 import { VALENCE } from './rules.js';
 import { placeLabel } from './labels.js';
-import { nameOf } from './names.js';
+import { moleculeName, stereoQualifier } from './names.js';
 import { displayFormula } from './molecules.js';
 
 const TAU = Math.PI * 2;
@@ -184,24 +184,27 @@ export function drawNames(ctx, world, layout, lang, placed, box) {
   let count = 0;
   for (const m of world.done.values()) {
     if (m.wait > 0 || !boundsOf(world, m.ids, box)) continue;
-    const text = m.key ? nameOf(m.key, lang) + (isAromatic(m.key) ? ' · aromatic' : '') : 'Unidentified';
+    const text = m.key ? moleculeName(m.key, lang) + (isAromatic(m.key) ? ' · aromatic' : '') : 'Unidentified';
+    const qualifier=stereoQualifier(m.key);
+    const labelH=qualifier?h+size*1.1:h;
     const formula = displayFormula(m.formula);
-    const w = Math.min(layout.w - 8, Math.max(ctx.measureText(text).width, ctx.measureText(formula).width) + size * 1.4);
-    m.slot = placeLabel(at, layout, box, w, h, world.sim.list, placed, count, m.slot);
+    const w = Math.min(layout.w - 8, Math.max(ctx.measureText(text).width, ctx.measureText(formula).width,ctx.measureText(qualifier).width) + size * 1.4);
+    m.slot = placeLabel(at, layout, box, w, labelH, world.sim.list, placed, count, m.slot);
     const rect = placed[count] || (placed[count] = { x: 0, y: 0, w: 0, h: 0 });
-    rect.x = at.x; rect.y = at.y; rect.w = w; rect.h = h;
+    rect.x = at.x; rect.y = at.y; rect.w = w; rect.h = labelH;
     count++;
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.beginPath();
     ctx.moveTo(at.x + c, at.y);
-    ctx.arcTo(at.x + w, at.y, at.x + w, at.y + h, c);
-    ctx.arcTo(at.x + w, at.y + h, at.x, at.y + h, c);
-    ctx.arcTo(at.x, at.y + h, at.x, at.y, c);
+    ctx.arcTo(at.x + w, at.y, at.x + w, at.y + labelH, c);
+    ctx.arcTo(at.x + w, at.y + labelH, at.x, at.y + labelH, c);
+    ctx.arcTo(at.x, at.y + labelH, at.x, at.y, c);
     ctx.arcTo(at.x, at.y, at.x + w, at.y, c);
     ctx.fill();
     ctx.fillStyle = '#2c2f5e';
     ctx.fillText(text, at.x + w / 2, at.y + size * .85, w - 8);
     ctx.fillText(formula, at.x + w / 2, at.y + size * 1.95, w - 8);
+    if(qualifier)ctx.fillText(qualifier,at.x+w/2,at.y+size*3.05,w-8);
   }
 }
 

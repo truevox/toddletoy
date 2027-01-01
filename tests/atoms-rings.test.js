@@ -1,4 +1,4 @@
-import {cyclicRows,catalogMeta} from '../src/toys/atoms/catalog.js';
+import {cyclicRows,catalogMeta,stereoMode} from '../src/toys/atoms/catalog.js';
 import {identify,formulaFor} from '../src/toys/atoms/molecules.js';
 import {nameOf} from '../src/toys/atoms/names.js';
 import {heavyGraph,equivalent} from '../src/toys/atoms/cyclic.js';
@@ -18,14 +18,14 @@ function build(row, reverse=false, skip=-1, world=null){
 }
 test('all cyclic entries survive exact recognition with atom IDs reordered',()=>{
     expect(cyclicRows.length).toBe(catalogMeta.cyclicUnique);
-    expect(cyclicRows.length).toBe(241);
+    expect(cyclicRows.length).toBe(578);
     for(const row of cyclicRows){
-        const [, ,cid,name,n]=row;
+        const [, ,cid,name,n,mode]=row;
         const {g,all}=build(row,true);
         expect(all.length).toBe(n);
         expect(isComplete(g,all)).toBe(true);
         const key=identify(g,all);
-        expect(key).toBe('chebi:'+cid);expect(nameOf(key,'en')).toBe(name);
+        expect(key).toBe('chebi:'+cid);expect(nameOf(key,'en')).toBe(name);expect(stereoMode(key)).toBe(mode);
     }
 });
 test('exact matcher rejects graphs with identical local labels and degrees',()=>{
