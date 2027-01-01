@@ -3,7 +3,7 @@
  * `step` moves everything and returns what happened as a list of events.
  */
 import { createGraph, addAtom, removeAtom, component, components, isComplete, meeting, meet,
-  breakBond, freeHands } from './rules.js';
+  breakBond, freeHands, closeRing } from './rules.js';
 import { identify, formulaFor } from './molecules.js';
 import { Sim, makeBody, STEP, REST, key } from './physics.js';
 import { SOFT_LIMIT } from './layout.js';
@@ -231,6 +231,14 @@ export class World {
       const b = this.bodies.get(i);
       if (b && !b.held) { b.lift = strength; b.liftEnd = this.time + seconds; }
     }
+  }
+
+  closeRing(a,b){
+    if(!closeRing(this.graph,a,b))return false;
+    this.cooling.delete(key(a,b));
+    this._release(a);
+    this._refresh();
+    return true;
   }
 
   canReach(a, b) {

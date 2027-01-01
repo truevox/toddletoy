@@ -1,10 +1,10 @@
 /**
  * Recognising molecules by structure (which atom holds which, and with how
- * many hands), not just by counting atoms. Molecules here are trees: the
- * rules never close a ring.
+ * many hands), not just by counting atoms. Trees use a canonical signature;
+ * rings use bounded exact graph matching.
  */
 import { isComplete, component } from './rules.js';
-import { catalogIdentify } from './catalog.js';
+import { catalogIdentify, cyclicIdentify } from './catalog.js';
 import { SOFT_LIMIT } from './layout.js';
 
 /** Example build of each known molecule: atoms, then [i, j, order] holds. */
@@ -56,9 +56,11 @@ const BY_SIGNATURE = new Map(Object.entries(KNOWN).map(([key, [els, holds]]) => 
 /** Key of the known molecule made by these atoms, or null. */
 export function identify(g, ids) {
   if (ids.length < 2 || ids.length > SOFT_LIMIT || ids.some(id => !g.atoms.has(id)) || !isComplete(g, ids)) return null;
-  // Guard the tree-only canonicalizer, even if a future caller constructs a ring.
-  if (new Set(ids).size !== ids.length || component(g, ids[0]).length !== ids.length ||
-      ids.reduce((n, id) => n + g.atoms.get(id).bonds.size, 0) !== 2*(ids.length-1)) return null;
+  const members=new Set(ids), connected=component(g,ids[0]);
+  if(members.size!==ids.length||connected.length!==ids.length||connected.some(id=>!members.has(id)))return null;
+  const edges=ids.reduce((n,id)=>n+g.atoms.get(id).bonds.size,0)/2;
+  if(edges>ids.length-1)return cyclicIdentify(g,ids);
+  if(edges!==ids.length-1)return null;
   const sig = signature(g.atoms, ids);
   return BY_SIGNATURE.get(sig) || catalogIdentify(sig);
 }

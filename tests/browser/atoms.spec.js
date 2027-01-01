@@ -220,3 +220,37 @@ test('imported urea graph renders its name and formula without a network connect
         expect((await said(page)).filter(t=>t==='urea')).toHaveLength(1);
     }finally{await context.setOffline(false);}
 });
+
+test('Ring tool closes an open oxirane structure via two actual taps, identifies it offline and resets on exit',async({page,context})=>{
+    await open(page,context);
+    const errors=collectErrors(page);
+    await context.setOffline(true);
+    try{
+        // Seed the open-chain fixture; the closure is performed through the
+        // normal visible Ring control and two canvas clicks.
+        const ends=await page.evaluate(()=>{
+            const t=window.appRoutes.atomsToy,w=t.world,r=t.layout.r;
+            const x=t.layout.w/2,y=t.layout.trayTop*.43;
+            const ids=[w.add('O',x-r*2,y-r*1.5),w.add('C',x,y+r),w.add('C',x+r*2,y-r*1.5),
+                       w.add('H',x-r*2,y+r*2.4),w.add('H',x+r*1.6,y+r*3),w.add('H',x+r*4,y),w.add('H',x+r*2,y-r*4)];
+            for(const [a,b] of [[0,1],[1,2],[1,3],[1,4],[2,5],[2,6]]){
+                w.graph.atoms.get(ids[a]).bonds.set(ids[b],1);w.graph.atoms.get(ids[b]).bonds.set(ids[a],1);
+            }
+            w.graph.version++;w._refresh();t._wake();return [ids[0],ids[2]];
+        });
+        await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+        const ring=page.getByRole('button',{name:'Close a ring',exact:true});
+        await ring.click();await expect(ring).toHaveAttribute('aria-pressed','true');
+        const a=await atom(page,ends[0]);await page.mouse.click(a.x,a.y);
+        expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringStart)).toBe(ends[0]);
+        const b=await atom(page,ends[1]);await page.mouse.click(b.x,b.y);
+        await expect(ring).toHaveAttribute('aria-pressed','false');
+        await expect.poll(async()=>(await snap(page)).identified).toEqual([{key:'chebi:27561',formula:'C2H4O',text:'C₂H₄O'}]);
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('oxirane — C2H4O');
+        await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
+        expect((await snap(page)).holds).toHaveLength(7);
+        await ring.click();await page.getByRole('button',{name:'Back to the toy menu'}).click();
+        expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringMode)).toBe(false);
+        expect(errors.all()).toEqual([]);
+    }finally{await context.setOffline(false);}
+});

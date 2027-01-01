@@ -49,7 +49,7 @@ test('recognizes hydrazine from actual complete graph, not just formula',()=>{
     expect(nameOf(key,'en')).toBe('hydrazine');
     expect(spokenNames(key,{getConfig:()=>({languages:{enabled:[{code:'en'},{code:'es'}]}})})).toEqual([{text:'hydrazine',lang:'en-US'}]);
 });
-test('unsupported rings cannot enter tree signature recursion',()=>{
+test('unmatched rings cannot enter tree signature recursion',()=>{
     const g=createGraph(),ids=Array.from({length:3},()=>addAtom(g,'O'));
     for(let i=0;i<3;i++)setOrder(g,ids[i],ids[(i+1)%3],1);
     expect(isComplete(g,ids)).toBe(true);expect(identify(g,ids)).toBeNull();

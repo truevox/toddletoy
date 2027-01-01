@@ -76,7 +76,7 @@ describe('joining hands', () => {
     expect(meet(g, o, h1)).toBeNull();
   });
 
-  test('full single holds are left alone, and atoms in one molecule make no ring', () => {
+  test('full single holds are left alone, and ordinary joining never closes rings', () => {
     const [g, [o, h1, h2, h3]] = make('OHHH');
     meet(g, o, h1); meet(g, o, h2);
     expect(meet(g, h3, o)).toBeNull();
@@ -183,7 +183,7 @@ describe('every molecule can be built in every order of joining', () => {
 });
 
 describe('invariants under random play', () => {
-  test('never more holds than hands, always symmetric, 1-3, no rings', () => {
+  test('ordinary joining preserves tree invariant and valid valence', () => {
     let seed = 7;
     const rand = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
     const g = createGraph();
