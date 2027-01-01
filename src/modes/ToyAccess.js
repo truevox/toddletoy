@@ -4,7 +4,7 @@
  * Never accept ownership from a query parameter or an editable storage flag.
  */
 const FREE = Object.freeze(['sandbox', 'globe', 'sand']);
-const ALL = Object.freeze(['sandbox', 'orrery', 'globe', 'atoms', 'music', 'light', 'magnet', 'marble', 'sand']);
+const ALL = Object.freeze(['sandbox', 'orrery', 'globe', 'atoms', 'music', 'light', 'magnet', 'marble', 'sand', 'building']);
 
 export function createToyAccess({ preview = true, plusOwned = false } = {}) {
     const modes = preview === true || plusOwned === true ? ALL : FREE;

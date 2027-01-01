@@ -84,9 +84,13 @@ Atomic Table recognizes 3,204 distinct exact connected bond structures using a g
 
 Draw trenches, pile hills and smooth a deformable sand surface. Place or move colored balls and watch them roll downhill, collide and settle. Terrain is a bounded 96×64 heightfield, not individual grains; no score, goals, timer or network service. Sand joins Play and Globe as a permanent free table.
 
+### Building Table
+
+Stack colorful rigid blocks, beams, pillars, triangular roofs and round pieces. Drag, rotate and tumble them under gravity. Uses the existing Matter.js solver bundled with Phaser (MIT; see public/building-physics-notice.txt); no additional runtime dependency.
+
 ## Preview access
 
-All nine tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+All ten tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble and Building are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
 
 ## Design principles
 
