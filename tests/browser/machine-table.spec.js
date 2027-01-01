@@ -94,3 +94,21 @@ test('keyboard placement and compact touch layouts remain usable',async({page})=
         }
     }
 });
+
+test('the visible motor housing is also draggable, not just its rotor',async({page})=>{
+    const root=await open(page),board=root.locator('.mt-board');
+    await root.getByRole('button',{name:'Motor',exact:true}).click();
+    await board.click({position:{x:190,y:140}});
+    let s=await state(page);
+    const motor=s.parts.find(p=>p.kind==='motor');
+    expect(motor).toBeTruthy();
+    await root.getByRole('button',{name:'Move parts'}).click();
+    const box=await board.boundingBox();
+    const grabOffset=await page.evaluate(()=>-window.appRoutes.machineToy.world.beltRadius('motor')-10*window.appRoutes.machineToy.world.scale);
+    const start={x:box.x+5+motor.x+grabOffset,y:box.y+5+motor.y};
+    const end={x:start.x+65,y:start.y+35};
+    await page.mouse.move(start.x,start.y);await page.mouse.down();
+    await page.mouse.move(end.x,end.y,{steps:8});await page.mouse.up();
+    s=await state(page);
+    expect(s.parts.find(p=>p.id===motor.id).x).toBeGreaterThan(motor.x+55);
+});

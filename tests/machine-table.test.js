@@ -8,7 +8,7 @@ describe('MachineWorld',()=>{
         const motor=w.add('motor',100,100);
         const gear=w.add('smallGear',135,100);
         expect(w.links).toEqual([{a:motor.id,b:gear.id,kind:'gear'}]);
-        expect(Math.hypot(motor.x-gear.x,motor.y-gear.y)).toBeCloseTo(34);
+        expect(Math.hypot(motor.x-gear.x,motor.y-gear.y)).toBeCloseTo(36);
         expect(w.toggleMotor()).toBe(true);
         run(w);
         expect(motor.angle).toBeGreaterThan(0);
@@ -19,6 +19,28 @@ describe('MachineWorld',()=>{
         run(w,10);
         expect(motor.angle).toBe(stopped);
     });
+    test('visible tooth counts and pitch radii have the same mechanical ratio',()=>{
+        const w=new MachineWorld();
+        expect(w.gearRadius('largeGear')/w.gearRadius('smallGear')).toBeCloseTo(18/12);
+        expect(w.gearRadius('motor')/w.gearRadius('smallGear')).toBeCloseTo(1);
+    });
+    test('motor casing is a hittable part, not dead decorative space',()=>{
+        const w=new MachineWorld();
+        const motor=w.add('motor',160,120);
+        expect(w.at(motor.x-38,motor.y)).toBe(motor);
+        expect(w.at(motor.x,motor.y)).toBe(motor);
+    });
+    test('gear snapping never clips a part against the workbench edge',()=>{
+        const w=new MachineWorld();
+        const a=w.add('smallGear',30,150);
+        const b=w.add('smallGear',30,150);
+        expect(a.x).toBeGreaterThanOrEqual(w.gearRadius(a.kind)+8);
+        expect(b.x).toBeGreaterThanOrEqual(w.gearRadius(b.kind)+8);
+        const rightA=w.add('smallGear',450,150),rightB=w.add('smallGear',450,150);
+        expect(rightA.x).toBeLessThanOrEqual(w.width-w.gearRadius(rightA.kind)-8);
+        expect(rightB.x).toBeLessThanOrEqual(w.width-w.gearRadius(rightB.kind)-8);
+        expect(w.parts.every(p=>p.x>=w.gearRadius(p.kind)+8&&p.x<=w.width-w.gearRadius(p.kind)-8)).toBe(true);
+    });
     test('large gears reduce speed and a hand crank drives a gear train',()=>{
         const w=new MachineWorld();
         const crank=w.add('crank',100,100);
@@ -26,7 +48,7 @@ describe('MachineWorld',()=>{
         expect(w.links).toHaveLength(1);
         expect(w.turnCrank(crank.id,Math.PI/2)).toBe(true);
         expect(crank.angle).toBeCloseTo(Math.PI/2);
-        expect(large.angle).toBeCloseTo(-Math.PI/2*18/28);
+        expect(large.angle).toBeCloseTo(-Math.PI/2*18/27);
         expect(w.turnCrank(crank.id,0)).toBe(false);
     });
     test('an open belt carries rotation in the same direction with pulley ratios',()=>{
@@ -98,7 +120,7 @@ describe('MachineWorld',()=>{
         const a=w.add('smallGear',100,100),b=w.add('smallGear',134,100);
         w.resize(960,600);
         expect(a.x).toBe(200);expect(a.y).toBe(200);
-        expect(b.x).toBe(268);expect(b.y).toBe(200);
+        expect(b.x).toBe(272);expect(b.y).toBe(200);
         expect(w.links).toHaveLength(1);
         w.clear();
         expect(w.parts).toHaveLength(0);expect(w.links).toHaveLength(0);expect(w.motorOn).toBe(false);

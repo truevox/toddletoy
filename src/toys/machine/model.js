@@ -7,7 +7,9 @@ export const MAX_LINKS = 24;
 export const MOTOR_SPEED = 2.4;
 const SNAP_TOLERANCE = 8;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const GEAR_RADIUS = Object.freeze({ smallGear: 17, largeGear: 28, crank: 18, motor: 17 });
+// 12-tooth small gears use an 18px pitch radius; 18-tooth large gears
+// use 27px. The visual tooth count and kinematic ratio therefore agree.
+const GEAR_RADIUS = Object.freeze({ smallGear: 18, largeGear: 27, crank: 18, motor: 18 });
 const BELT_RADIUS = Object.freeze({ pulley: 22, motor: 21, fan: 18 });
 const GEAR_KINDS = new Set(Object.keys(GEAR_RADIUS));
 const BELT_KINDS = new Set(Object.keys(BELT_RADIUS));
@@ -58,8 +60,9 @@ export class MachineWorld {
         const sx = width / this.width, sy = height / this.height;
         this.scale = Math.min(width / 480, height / 300);
         for (const p of this.parts) {
-            p.x = clamp(p.x * sx, 24, width - 24);
-            p.y = clamp(p.y * sy, 24, height - 24);
+            const radius = Math.max(this.gearRadius(p.kind), this.beltRadius(p.kind), p.kind === 'fan' ? 20 * this.scale : 0);
+            p.x = clamp(p.x * sx, radius + 8, width - radius - 8);
+            p.y = clamp(p.y * sy, radius + 8, height - radius - 8);
         }
         this.width = width;
         this.height = height;
@@ -70,6 +73,11 @@ export class MachineWorld {
         if (crankHandle) return crankHandle;
         return [...this.parts].reverse().find(p => {
             const r = Math.max(this.gearRadius(p.kind), this.beltRadius(p.kind), p.kind === 'fan' ? 20 * this.scale : 0);
+            // The motor's visible casing extends well left of its rotor.
+            if (p.kind === 'motor') {
+                const dx = x - p.x, dy = y - p.y;
+                if (dx >= -r - 25 * this.scale && dx <= 6 * this.scale && Math.abs(dy) <= r * .72) return true;
+            }
             const reach = p.kind === 'crank' ? r + 22 * this.scale : r + 11 * this.scale;
             return Math.hypot(p.x - x, p.y - y) <= reach;
         }) || null;
@@ -107,8 +115,11 @@ export class MachineWorld {
         const direction = best.distance > 1e-6 ? 1 / best.distance : 1;
         const dx = best.distance > 1e-6 ? best.dx * direction : 1;
         const dy = best.distance > 1e-6 ? best.dy * direction : 0;
-        p.x = clamp(best.other.x + dx * best.target, 24, this.width - 24);
-        p.y = clamp(best.other.y + dy * best.target, 24, this.height - 24);
+        const x = best.other.x + dx * best.target, y = best.other.y + dy * best.target;
+        const margin = this.gearRadius(p.kind) + 8;
+        if (x < margin || x > this.width - margin || y < margin || y > this.height - margin) return false;
+        p.x = x;
+        p.y = y;
         return true;
     }
     hasPath(fromId, toId) {

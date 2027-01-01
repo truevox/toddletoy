@@ -227,13 +227,14 @@ export class MachineTable {
             if (this.world.isCrankHandleHit(part, p.x, p.y)) {
                 this.pointers.set(e.pointerId, { part, type: 'crank', previous: Math.atan2(p.y - part.y, p.x - part.x) });
             } else {
-                this.pointers.set(e.pointerId, { part, type: 'move' });
-                this.world.move(part.id, p.x, p.y);
+                // Preserve the exact grab point so a part does not jump its
+                // centre underneath a small finger when grabbed at its edge.
+                this.pointers.set(e.pointerId, { part, type: 'move', dx: p.x - part.x, dy: p.y - part.y });
             }
         } else {
             const part = this.world.add(this.mode, p.x, p.y);
             if (!part) { this.action(p); return; }
-            this.pointers.set(e.pointerId, { part, type: 'move' });
+            this.pointers.set(e.pointerId, { part, type: 'move', dx: 0, dy: 0 });
         }
         this.board.setPointerCapture(e.pointerId);
         this.draw();
@@ -243,7 +244,7 @@ export class MachineTable {
         if (!drag) return;
         e.preventDefault();
         const p = this.pos(e);
-        if (drag.type === 'move') this.world.move(drag.part.id, p.x, p.y);
+        if (drag.type === 'move') this.world.move(drag.part.id, p.x - drag.dx, p.y - drag.dy);
         else {
             const angle = Math.atan2(p.y - drag.part.y, p.x - drag.part.x);
             this.world.turnCrank(drag.part.id, normalize(angle - drag.previous));

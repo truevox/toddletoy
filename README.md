@@ -119,7 +119,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/marble` Marble Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/marble` Marble Table · `/sand` Sand Table · `/building` Building Table · `/water` Water Table · `/machine` Machine Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
