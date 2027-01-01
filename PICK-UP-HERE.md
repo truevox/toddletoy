@@ -9,6 +9,10 @@
 
 - Standalone lazy-loaded /music toy: xylophone, bells, drums, tap/slide and keyboard, reused synthesized audio engine, parent mute/volume. Preview access remains open, commercial Plus candidate. No payment or existing free-tier change.
 
+## Light Table (v2.28.0 candidate)
+
+- Standalone /light toy, RGB light overlap, CMY ideal filters, draggable shadow silhouette, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
+
 ## Commercial release direction (Marvin, 2026-12-30)
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.

@@ -23,6 +23,7 @@ export class AppRoutes {
         this.globeToy = null;
         this.atomsToy = null;
         this.musicToy = null;
+        this.lightToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -87,6 +88,11 @@ export class AppRoutes {
         this.router.addRoute('/music', () => {
             if (!this.toyAccess.canOpen('music')) { this.router.replace('/'); return; }
             this.showMusicScreen();
+        });
+
+        this.router.addRoute('/light', () => {
+            if (!this.toyAccess.canOpen('light')) { this.router.replace('/'); return; }
+            this.showLightScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -292,6 +298,23 @@ export class AppRoutes {
         }
     }
 
+    async showLightScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'light';
+        document.title = 'ToddleToy – Light Table';
+        try {
+            if (!this.lightToy) {
+                const { LightTable } = await import('../toys/light/LightTable.js');
+                if (this.router.getCurrentRoute() !== '/light') return;
+                if (!this.lightToy) this.lightToy = new LightTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/light') this.lightToy.show();
+        } catch (err) {
+            console.error('Light Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/light') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -327,6 +350,9 @@ export class AppRoutes {
                 break;
             case 'music':
                 if (this.musicToy) this.musicToy.hide();
+                break;
+            case 'light':
+                if (this.lightToy) this.lightToy.hide();
                 break;
         }
     }

@@ -121,6 +121,9 @@ export class ToyModeSelector {
             { mode: 'music', emoji: '🎵', title: 'Music Table',
               desc: 'Tap and slide to play xylophone, bells and drums!',
               borderColor: '#F2A9D3', bgColor: '#4b2c55' },
+            { mode: 'light', emoji: '🌈', title: 'Light Table',
+              desc: 'Mix colorful lights, overlap color tiles and make shadows!',
+              borderColor: '#78DDEB', bgColor: '#22495a' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -236,6 +239,9 @@ export class ToyModeSelector {
                 break;
             case 'music':
                 this.router.navigate('/music');
+                break;
+            case 'light':
+                this.router.navigate('/light');
                 break;
         }
     }

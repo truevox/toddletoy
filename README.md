@@ -64,6 +64,10 @@ A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit alo
 
 Tap or slide across colorful xylophone and bell pads, or play four percussion sounds. The pitched instruments use the same gentle pentatonic scale as Play Table. Multiple fingers can play together; sound follows parent volume and mute settings. No songs to complete, scores, recording or microphone.
 
+### 🌈 Light Table
+
+Drag red, green and blue lights across a dark board, or overlap cyan, magenta and yellow color tiles on a white light table. Explore additive and subtractive color mixing using idealized RGB channels. Add a draggable opaque star silhouette in Lights mode; it blocks light where placed (not a ray-traced shadow). Reset freely. Touch, mouse and keyboard controls; no scores, goals or external assets.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
@@ -83,7 +87,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
