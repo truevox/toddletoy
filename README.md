@@ -92,9 +92,13 @@ Stack colorful rigid blocks, beams, pillars, triangular roofs and round pieces. 
 
 Pour water downhill, build dams on dry ground, dig channels through dams, drain pools and float boats or ducks. A bounded conservative 64×44 surface-flow grid drives floating toys; qualitative water flow rather than a calibrated fluid simulation.
 
+### Machine Table
+
+Build little mechanisms with small and large meshing gears, pulleys, open belts, a hand crank, a motor and a spinning fan. Drag the crank to turn a gear train by hand, or start the motor and watch motion travel through the connected parts. Meshed gears reverse direction; an open belt carries rotation in the same direction, with speed changing by wheel size. A bounded kinematic model, not a calibrated engineering simulator.
+
 ## Preview access
 
-All eleven tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble, Building and Water are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+All twelve tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble, Building, Water and Machine are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
 
 ## Design principles
 
