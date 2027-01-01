@@ -69,7 +69,21 @@ test.describe('Performance budgets', () => {
 
     test('the frame loop keeps running with many objects on screen', async ({ page }) => {
         await enterSandbox(page);
-        for (let i = 0; i < 12; i++) await tapFreeSpot(page);
+        // The supported object count is screen- and content-dependent. In particular,
+        // the phone viewport can reach its calculated capacity before 12 objects.
+        // Fill to the live capacity rather than treating a correctly rejected 12th
+        // spawn as a browser-input failure.
+        await tapFreeSpot(page);
+        for (let i = 1; i < 12; i++) {
+            const { count, capacity } = await page.evaluate(() => {
+                const s = window.appRoutes.getGameScene();
+                return { count: s.objects.length, capacity: s.softPhysics.capacity() };
+            });
+            if (count >= capacity) break;
+            await tapFreeSpot(page);
+        }
+        const loaded = await objectCount(page);
+        expect(loaded).toBeGreaterThanOrEqual(8);
         const fps = await page.evaluate(() => new Promise((resolve) => {
             let n = 0; const t0 = performance.now();
             const tick = () => { n++; if (performance.now() - t0 >= 1000) resolve(n); else requestAnimationFrame(tick); };
