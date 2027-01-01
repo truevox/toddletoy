@@ -1,0 +1,2 @@
+# Magnet Table polish — actual browser evidence
+Source commit 5f1d626d96e147bd92262845cdbe33c78e287758, v2.30.2, PR #33. Chromium production build, 960×540, 9.76-second silent MP4. Real pointer drag, field mode, polarity flip and filings mode. No physical-device or child playtest. Field is a projected qualitative model, not calibrated 3D magnetism. Evidence-only branch, do not merge media into the app.
