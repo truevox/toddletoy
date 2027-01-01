@@ -61,3 +61,34 @@ test('simultaneous touch drags cancel without sticky objects',async({page,contex
         await expect.poll(()=>page.evaluate(()=>window.appRoutes.lightToy.drags.size)).toBe(0);
     }finally{await cdp.detach();}
 });
+
+test('polish: shape changes preserve mixing and prism responds to aim',async({page})=>{
+    await page.goto('/light');const root=page.locator('#light-table');await expect(root).toBeVisible();
+    await root.getByRole('button',{name:'Change shape'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.lightToy.shape)).toBe('square');
+    await centre(page,['red','green','blue']);expect(await sample(page)).toEqual([255,255,255]);
+    await root.getByRole('button',{name:'Color tiles',exact:true}).click();
+    await root.getByRole('button',{name:'Change shape'}).click();
+    await centre(page,['cyan','magenta']);expect(await sample(page)).toEqual([0,0,255]);
+    await root.getByRole('button',{name:'Prism',exact:true}).click();
+    await expect(root.locator('.lt-handle')).toHaveCount(3);
+    await expect(root.getByRole('button',{name:'Change shape'})).toBeHidden();
+    const pixels=()=>root.locator('canvas').evaluate(c=>{
+        const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let red=0,blue=0,hash=0;
+        for(let i=0;i<a.length;i+=4){
+            if(a[i]>180&&a[i+1]<130&&a[i+2]<130)red++;
+            if(a[i+2]>180&&a[i]<130&&a[i+1]>140)blue++;
+            hash=(hash*31+a[i]+a[i+1]*3+a[i+2]*7)>>>0;
+        }
+        return {red,blue,hash};
+    });
+    const before=await pixels();
+    expect(before.red).toBeGreaterThan(0);expect(before.blue).toBeGreaterThan(0);
+    const aim=root.locator('[data-piece=aim]');
+    await aim.focus();await page.keyboard.press('ArrowUp');
+    expect((await pixels()).hash).not.toBe(before.hash);
+    await root.getByRole('button',{name:'Reset light table'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.lightToy.pieces[1].y)).toBe(.47);
+    await root.getByRole('button',{name:'Back to toy box'}).click();await expect(root).toBeHidden();
+});

@@ -9,9 +9,9 @@
 
 - Standalone lazy-loaded /music toy: xylophone, bells, pentatonic piano, drums, optional eight-beat repeat, tap/slide and keyboard, reused synthesized audio engine, parent mute/volume. Preview access remains open, commercial Plus candidate. No payment or existing free-tier change.
 
-## Light Table (v2.28.0 candidate)
+## Light Table (v2.30.4 polish candidate)
 
-- Standalone /light toy, RGB light overlap, CMY ideal filters, draggable shadow silhouette, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
+- Standalone /light toy, RGB light overlap, CMY ideal filters, four shapes, draggable opaque silhouette, flashlight/prism refraction mode, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
 
 ## Magnet Table (v2.30.2 polish candidate)
 

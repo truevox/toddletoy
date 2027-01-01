@@ -66,7 +66,7 @@ Tap or slide across colorful xylophone bars, bells, pentatonic piano keys, or pl
 
 ### 🌈 Light Table
 
-Drag red, green and blue lights across a dark board, or overlap cyan, magenta and yellow color tiles on a white light table. Explore additive and subtractive color mixing using idealized RGB channels. Add a draggable opaque star silhouette in Lights mode; it blocks light where placed (not a ray-traced shadow). Reset freely. Touch, mouse and keyboard controls; no scores, goals or external assets.
+Drag red, green and blue lights across a dark board, or overlap cyan, magenta and yellow color tiles on a white light table. Explore additive and subtractive color mixing using idealized RGB channels. Switch between circles, squares, triangles and stars. Add a draggable opaque silhouette in Lights mode; it blocks light where placed (not a ray-traced cast shadow). In Prism mode move a flashlight, its aim and a glass prism to explore simplified two-dimensional refraction and dispersion using illustrative indices. Reset freely. Touch, mouse and keyboard controls; no scores, goals or external assets.
 
 ### 🧲 Magnet Table
 

@@ -1,4 +1,4 @@
-import {makePieces,makeShadow,radiusFor,movePiece,hitPiece,paint} from './model.js';
+import {makePieces,makeShadow,radiusFor,movePiece,hitPiece,paint,SHAPES} from './model.js';
 
 const CSS=`
 #light-table{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;background:#172236;color:#fff;font-family:Arial,sans-serif;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain}
@@ -6,6 +6,7 @@ const CSS=`
 #light-table header,#light-table .lt-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
 #light-table h1{font-size:clamp(1.25rem,4vw,2rem);margin:0 auto 0 0}
 #light-table button{font:inherit;min-width:44px;min-height:44px;color:#fff;background:#33465f;border:1px solid #8494ab;border-radius:12px;padding:7px 12px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#light-table button[hidden]{display:none}
 #light-table button[aria-pressed=true]{background:#e2eeff;color:#192e48;border-color:white;font-weight:bold}
 #light-table button:focus-visible{outline:3px solid #ffdd65;outline-offset:2px}
 #light-table .lt-board{position:relative;flex:1;min-height:130px;border:2px solid #6c809d;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;background:#000}
@@ -19,7 +20,7 @@ function button(cls,label,text){
 }
 export class LightTable {
     constructor(router){
-        this.router=router;this.root=null;this.visible=false;this.mode='lights';this.pieces=makePieces('lights');this.handles=new Map();this.drags=new Map();
+        this.router=router;this.root=null;this.visible=false;this.mode='lights';this.shape='circle';this.pieces=makePieces('lights');this.handles=new Map();this.drags=new Map();
         this.width=0;this.height=0;this.resize=()=>this.layout();this.blur=()=>this.cancelDrags();
         this.visibility=()=>{if(document.hidden)this.cancelDrags();};
     }
@@ -34,8 +35,12 @@ export class LightTable {
         const tools=document.createElement('div');tools.className='lt-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Light play modes');
         this.lights=button('lt-mode','Lights','🔴 Lights');this.lights.onclick=()=>this.select('lights');
         this.filters=button('lt-mode','Color tiles','🟦 Color tiles');this.filters.onclick=()=>this.select('filters');
+        this.prism=button('lt-mode','Prism','🔦 Prism');this.prism.onclick=()=>this.select('prism');
+        this.shapes=button('lt-shapes','Change shape','● Shape');this.shapes.onclick=()=>{
+            this.shape=SHAPES[(SHAPES.indexOf(this.shape)+1)%SHAPES.length];this.updateShapes();this.draw();
+        };
         this.shadow=button('lt-shadow','Opaque shadow shape','★ Shadow');this.shadow.onclick=()=>this.toggleShadow();
-        tools.append(this.lights,this.filters,this.shadow);root.append(tools);
+        tools.append(this.lights,this.filters,this.prism,this.shapes,this.shadow);root.append(tools);
         this.board=document.createElement('div');this.board.className='lt-board';
         this.canvas=document.createElement('canvas');this.canvas.setAttribute('aria-hidden','true');this.board.append(this.canvas);
         this.ctx=this.canvas.getContext('2d',{alpha:false});
@@ -47,13 +52,19 @@ export class LightTable {
         this.select(this.mode);
     }
     select(mode){
-        if(mode!=='lights'&&mode!=='filters')return;
-        this.cancelDrags();this.mode=mode;this.pieces=makePieces(mode);
+        if(!['lights','filters','prism'].includes(mode))return;
+        this.cancelDrags();this.mode=mode;this.shape='circle';this.pieces=makePieces(mode);
         this.lights.setAttribute('aria-pressed',String(mode==='lights'));
         this.filters.setAttribute('aria-pressed',String(mode==='filters'));
+        this.prism.setAttribute('aria-pressed',String(mode==='prism'));
+        this.shapes.hidden=mode==='prism';this.updateShapes();
         this.shadow.hidden=mode!=='lights';this.shadow.setAttribute('aria-pressed','false');
-        this.help.textContent=mode==='lights'?'Drag colored lights together. What happens when they overlap?':'Slide transparent color tiles over each other on the white light.';
+        this.help.textContent=mode==='lights'?'Drag colored lights together. What happens when they overlap?':mode==='filters'?'Slide transparent color tiles over each other on the white light.':'Move the flashlight, its aim or the glass prism. Look for a rainbow!';
         this.rebuildHandles();this.draw();
+    }
+    updateShapes(){
+        this.shapes.textContent=({circle:'●',square:'■',triangle:'▲',star:'★'})[this.shape]+' Shape';
+        this.shapes.setAttribute('title','Current shape: '+this.shape);
     }
     toggleShadow(){
         if(this.mode!=='lights')return;
@@ -89,7 +100,7 @@ export class LightTable {
     }
     draw(){
         if(!this.width||!this.height)return;
-        if(this.ctx)paint(this.ctx,this.pieces,this.mode,this.width,this.height,this.radius);
+        if(this.ctx)paint(this.ctx,this.pieces,this.mode,this.width,this.height,this.radius,this.shape);
         for(const p of this.pieces){
             const b=this.handles.get(p.id);if(!b)continue;
             b.style.left=p.x*100+'%';b.style.top=p.y*100+'%';
