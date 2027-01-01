@@ -88,9 +88,13 @@ Draw trenches, pile hills and smooth a deformable sand surface. Place or move co
 
 Stack colorful rigid blocks, beams, pillars, triangular roofs and round pieces. Drag, rotate and tumble them under gravity. Uses the existing Matter.js solver bundled with Phaser (MIT; see public/building-physics-notice.txt); no additional runtime dependency.
 
+### Water Table
+
+Pour water downhill, build dams on dry ground, dig channels through dams, drain pools and float boats or ducks. A bounded conservative 64×44 surface-flow grid drives floating toys; qualitative water flow rather than a calibrated fluid simulation.
+
 ## Preview access
 
-All ten tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble and Building are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+All eleven tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble, Building and Water are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
 
 ## Design principles
 

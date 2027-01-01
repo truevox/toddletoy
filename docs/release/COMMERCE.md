@@ -4,11 +4,11 @@ Owner direction (2026-12-30): complete basic Play Table remains free; independen
 
 ## Offer
 
-Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Planned bundle includes Space, Atomic, Music, Light, Magnet, Marble and Building, plus the free Play, Globe and Sand tables. Sand is included as another free table. One permanent Plus purchase is the intended model for future premium tables, without per-table charges; future release dates and prices are not commitments. Water and Machine remain proposed. Family photos/voice data require separate privacy and safety review.
+Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Planned bundle includes Space, Atomic, Music, Light, Magnet, Marble, Building and Water, plus the free Play, Globe and Sand tables. Sand is included as another free table. One permanent Plus purchase is the intended model for future premium tables, without per-table charges; future release dates and prices are not commitments. Machine remains proposed. Family photos/voice data require separate privacy and safety review.
 
 ## Current state
 
-All ten tables remain available during the public preview. Play, Globe and Sand are the intended permanent free catalog; Space, Atomic, Music, Light, Magnet, Marble and Building are planned Plus tables labeled Temporarily free. Sand is implemented as a free table. No trial countdown, charge, account or payment activation. The final price and platform-specific entitlement implementation remain undecided. The catalog and router enforce availability for a supplied edition in tests; this is not an entitlement security boundary. No runtime commercial flag, no browser storage purchase bit, no payment calls, no receipt upload, and no new user data collection. Product UI must show only available toys; any purchasing or restoring belongs in a clearly adult-facing settings area and requires an explicit adult action. Never send a child from a locked toy card to checkout. Keep existing web preview until a working purchase path and approved transition; don't break users' offline installs silently.
+All eleven tables remain available during the public preview. Play, Globe and Sand are the intended permanent free catalog; Space, Atomic, Music, Light, Magnet, Marble, Building and Water are planned Plus tables labeled Temporarily free. Sand is implemented as a free table. No trial countdown, charge, account or payment activation. The final price and platform-specific entitlement implementation remain undecided. The catalog and router enforce availability for a supplied edition in tests; this is not an entitlement security boundary. No runtime commercial flag, no browser storage purchase bit, no payment calls, no receipt upload, and no new user data collection. Product UI must show only available toys; any purchasing or restoring belongs in a clearly adult-facing settings area and requires an explicit adult action. Never send a child from a locked toy card to checkout. Keep existing web preview until a working purchase path and approved transition; don't break users' offline installs silently.
 
 ## Release gates
 
@@ -23,7 +23,7 @@ All ten tables remain available during the public preview. Play, Globe and Sand 
 
 ToddleToy — Little fingers. Big discoveries. Part of the Bitstream Family.
 
-A toy box, not a game. Explore all ten tables in our free preview, including music, light, magnets and marble runs. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. Play, Globe and Sand are intended to stay free; seven tables are marked Temporarily free ahead of the planned Plus launch.
+A toy box, not a game. Explore all eleven tables in our free preview, including music, light, magnets and marble runs. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. Play, Globe and Sand are intended to stay free; eight tables are marked Temporarily free ahead of the planned Plus launch.
 
 https://toddletoy.bitstreambluffs.com/
 
