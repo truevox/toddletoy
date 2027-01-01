@@ -1,9 +1,7 @@
-# Machine Table — actual production-build gameplay evidence
+# Machine Table — actual production-build browser evidence
 
-Source commit: `b986daf48e12f5ffc960c2e5ae344cebb58fc4f2` (ToddleToy v2.35.0 candidate, PR #48).
+Source commit 415f044db4ef955c45b338e7f789a11b672ee2b7 (PR #48, v2.35.0 refinement). Actual silent 960×540, 7.24-second browser video and screenshot: motor drives a 12/18-tooth gear train, an open-belt pulley/fan train, and the hand-cranked pair. Captured from the production Vite build, without seeded simulation state.
 
-The silent 960×540, 7.08-second MP4 and screenshot were captured from a real Chromium browser session against the production Vite build. No simulation state was seeded. The session builds a motor-driven gear train, a two-stage open-belt drive and fan, and a separate hand-cranked gear pair.
+Full Jest suite: 2,110 passed, 225 skipped; ESLint and production build passed. Machine-focused model tests: 12/12. Machine-specific production-build browser checks: 8/8 across Chromium desktop and Mobile Chrome, including motor housing drag, hand crank, gear/belt transmission, keyboard placement, and responsive layout. The broader selector suite also passed in the 78-test run; only the original fixed-offset motor-housing test failed, then passed after using a scale-aware grab point. The final 8/8 run is the release evidence.
 
-Verification at capture: 2,107 Jest tests passed; ESLint and production build passed; all six focused Chromium desktop/Mobile Chrome machine browser tests passed. This demonstrates the authored mechanism interactions, not calibrated engineering accuracy, physical-device performance or toddler playtesting.
-
-Evidence-only branch. Do not merge media into the application bundle.
+The model is a bounded deterministic kinematic mechanism sandbox, not a calibrated engineering simulation. No physical-device or child playtest has occurred. The PR is stacked on Water #47 and Building #46; full CI E2E is a shared outstanding gate tracked in issue #49. Evidence-only branch; do not merge media into the application.
