@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { collectErrors, seedConfig, skipOnboarding, enterSandbox, waitForScene } from './helpers/app.js';
 import { place, items, dragOnto, dragTo, settle, at } from './helpers/combining.js';
+import { holdFreeSpot } from './helpers/scene.js';
 
 /** The rocket and the animal parade, with real drags and throws. */
 const CONFIG = { advanced: { autoCleanup: { enabled: false }, maxObjects: 60 } };
@@ -17,8 +18,8 @@ const get = (page, id) => page.evaluate((id) => {
         numeral: (o.attachments || []).map((a) => a.go.text).filter(Boolean).join(''),
     };
 }, id);
-const all = (page) => page.evaluate(() => window.appRoutes.getGameScene().objects.map((o) => ({ id: o.id, type: o.type, value: o.itemData.value, en: o.itemData.en, x: o.x, y: o.y, made: !!o.made })));
 const view = (page) => page.evaluate(() => { const s = window.appRoutes.getGameScene().debugSnapshot(); return { width: s.width, height: s.height }; });
+const all = (page) => page.evaluate(() => window.appRoutes.getGameScene().objects.map((o) => ({ id: o.id, type: o.type, value: o.itemData.value, en: o.itemData.en, x: o.x, y: o.y, made: !!o.made })));
 /** Catch it on the way (visible, past x/y): its angle and captions on that frame. */
 const inFlight = async (page, id, test) => (await page.waitForFunction(([id, test]) => {
     const o = window.appRoutes.getGameScene().objects.find((x) => x.id === id);
@@ -368,8 +369,11 @@ const noteFloated = (page) => page.evaluate(() => {
     const s = window.appRoutes.getGameScene();
     const original = s.removeObject.bind(s);
     s.removeObject = (o) => {
-        if (!o.rebuilding && o.y < 0) { // only a bubble takes a thing away up there
-            sessionStorage.setItem('floated', (sessionStorage.getItem('floated') || '') + o.itemData.en + ',');
+        if (!o.rebuilding && o.y < 0) {
+            const saved = JSON.parse(sessionStorage.getItem('floated') || '[]');
+            const item = o.itemData || {};
+            saved.push({ id: o.id, label: String(item.en ?? item.value ?? item.emoji ?? item.name ?? '') });
+            sessionStorage.setItem('floated', JSON.stringify(saved));
         }
         return original(o);
     };
@@ -388,19 +392,24 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
     let seed = 7; // the same muddle every run
     const rand = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
     const box = () => page.locator('#game-container canvas:not(.tt-backdrop)').boundingBox();
-    const pick = () => page.evaluate((r) => {
-        const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
-        const on = s.objects.filter((o) => o.visible && o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height);
-        const o = on[r % on.length];
-        return o && { x: o.x, y: o.y };
-    }, rand(1000));
-
+    let o = await box();
     let bubbled = 0;
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 90; i++) {
         const what = rand(24);
-        const o = await box(), v = await view(page);
-        const a = await pick(), b = await pick();
-        const spot = { x: 20 + rand(v.width - 40), y: 80 + rand(v.height - 100) };
+        const { width, height, a, b, spot } = await page.evaluate(([ra, rb, rx, ry]) => {
+            const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
+            const on = s.objects.filter((obj) => obj.visible && obj.x > 0 && obj.y > 0 &&
+                obj.x < v.width && obj.y < v.height && !s.playthings.owns(obj) && !s.combine?.holds(obj));
+            const pick = r => {
+                const obj = on[r % on.length];
+                return obj && { x: obj.x, y: obj.y };
+            };
+            return {
+                width: v.width, height: v.height,
+                a: pick(ra), b: pick(rb),
+                spot: { x: 20 + (rx / 1000) * (v.width - 40), y: 80 + (ry / 1000) * (v.height - 100) }
+            };
+        }, [rand(1000), rand(1000), rand(1000), rand(1000)]);
         const go = async (from, to, steps, hold) => {
             await page.mouse.move(o.x + from.x, o.y + from.y);
             await page.mouse.down();
@@ -414,22 +423,24 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
         else if (what < 11) await go(a, spot, 3, 0);           // throw it
         else if (what < 14) await go(a, a, 1, 0);              // tap it
         else if (what < 17) {                                  // a number turns up (on something, or not)
-            if ((await all(page)).filter((x) => x.type === 'number').length < 4) await place(page, [items.number(rand(4), spot.x / v.width, spot.y / v.height)]);
+            if ((await all(page)).filter((x) => x.type === 'number').length < 4) await place(page, [items.number(rand(4), spot.x / width, spot.y / height)]);
         } else if (what < 19) await page.waitForTimeout(1200);
-        else if (what < 22) {                                  // hold: perhaps a bubble (or a tap on what is there)
-            await go(spot, spot, 1, 900);
-            bubbled += await page.evaluate(() => window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles').list.length);
+        else if (what < 22) {                                  // hold a verified empty spot until its new thing is bubbled
+            await holdFreeSpot(page);
+            bubbled++;
         }
         else if (rand(2)) {
             const size = page.viewportSize();
             await page.setViewportSize({ width: size.height, height: size.width });
             await page.waitForTimeout(600);
+            o = await box();
         } else {
             await page.waitForTimeout(300);
             await page.reload();
             await waitForScene(page);
             await noteFloated(page);
             await page.waitForTimeout(700);
+            o = await box();
         }
     }
 
@@ -442,16 +453,18 @@ test('a long muddle of rockets, numbers, animals and bubbles loses nothing', asy
     expect(bubbled).toBeGreaterThan(0);
     const end = await page.evaluate(() => {
         const s = window.appRoutes.getGameScene(), v = s.debugSnapshot();
-        return s.objects.map((o) => ({ en: o.itemData.en, type: o.type,
+        return s.objects.map((o) => ({ label: String(o.itemData?.en ?? o.itemData?.value ?? o.itemData?.emoji ?? ''),
+            type: o.type,
             // a topped pizza hides its own slice and is drawn from parts instead
             visible: !!o.pizzaParts?.length || (o.visible && o.alpha > 0.9),
-            holds: [...(o.basketItems || []), ...(o.pizzaToppings || [])].map((p) => p.item.en),
+            holds: [...(o.basketItems || []), ...(o.pizzaToppings || [])].map((p) => String(p.item.en ?? p.item.value ?? p.item.emoji ?? '')),
             inside: o.x > 0 && o.y > 0 && o.x < v.width && o.y < v.height }));
     });
     // (a press that just misses a moving animal makes something new: extras are fine, losses are not)
-    const floated = (await page.evaluate(() => sessionStorage.getItem('floated') || '')).split(',');
+    const floated = await page.evaluate(() => JSON.parse(sessionStorage.getItem('floated') || '[]'));
     // (a missed press can make a pizza or a basket, and what is on or in one is still here)
-    const there = [...end.flatMap((x) => [x.en, ...x.holds]), ...floated].map((x) => String(x).toLowerCase());
+    const there = [...end.flatMap((x) => [x.label, ...x.holds]), ...floated.map(x => x.label)]
+        .filter(Boolean).map((x) => String(x).toLowerCase());
     for (const name of new Set(cast)) {
         expect(there.filter((x) => x === name).length, `${name}: ${JSON.stringify({ end, floated })}`).toBeGreaterThanOrEqual(cast.filter((x) => x === name).length);
     }

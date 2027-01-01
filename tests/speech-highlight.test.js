@@ -60,6 +60,25 @@ describe('WordHighlighter', () => {
         words[0].active = false;
         expect(() => { h.onWord(0); h.clear(); }).not.toThrow();
     });
+    test('Canvas text uses fill colour for a highlight and restores the original colour', () => {
+        const scene = makeSpeechScene();
+        const h = new WordHighlighter(scene);
+        const word = {
+            active: true,
+            style: { color: '#ffffff' },
+            setColor: jest.fn(function (color) { this.style.color = color; return this; }),
+            setTint: jest.fn().mockReturnThis(),
+            clearTint: jest.fn().mockReturnThis(),
+        };
+        h.begin({}, [word], 1000);
+        h.onWord(0);
+        expect(word.setColor).toHaveBeenCalledWith('#ffff00');
+        expect(word.style.color).toBe('#ffff00');
+        h.clear();
+        expect(word.clearTint).toHaveBeenCalled();
+        expect(word.setColor).toHaveBeenLastCalledWith('#ffffff');
+        expect(word.style.color).toBe('#ffffff');
+    });
 });
 
 describe('boundary-driven highlighting through the manager', () => {

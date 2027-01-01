@@ -16,7 +16,7 @@ export default defineConfig({
   outputDir: './test-results',
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
+  retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
   timeout: 30 * 1000,
   expect: { timeout: 7 * 1000 },
@@ -26,7 +26,7 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    trace: 'retain-on-failure',
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off',
     // The production bundle registers a service worker that reloads the page

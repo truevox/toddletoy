@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { collectErrors, skipOnboarding, enterSandbox } from './helpers/app.js';
-import { dragTo, at, settle } from './helpers/combining.js';
+import { dragTo, at, settle, place, items } from './helpers/combining.js';
 import { tapFreeSpot, flick } from './helpers/scene.js';
 
 /** With default settings and nothing but taps, a child meets a thing that reacts, and can use it. */
@@ -39,13 +39,20 @@ for (const seed of [3, 11]) {
                 return s.playthings.owns(s.objects.find((o) => o.id === id));
             }, toy.id)).toBe(true);
         } else {
-            let other = (await screen(page)).find((o) => o.id !== toy.id && !TOYS.includes(o.emoji));
-            if (!other) {
-                await tapFreeSpot(page);
-                await settle(page, 800);
-                other = (await screen(page)).find((o) => o.id !== toy.id && !TOYS.includes(o.emoji));
-            }
-            await dragTo(page, other.id, await at(page, toy.id));
+            // Apple is a valid pizza topping and also a valid basket item; don't
+            // randomly pick an animal/number and then ask pizza to accept it.
+            const spot = await page.evaluate((toyId) => {
+                const s = window.appRoutes.getGameScene(), { width, height } = s.debugSnapshot();
+                let best = null;
+                for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) {
+                    const x = (gx + 0.5) * width / 8, y = (gy + 0.5) * height / 8;
+                    const distance = Math.min(...s.objects.map(o => Math.hypot(o.x - x, o.y - y)));
+                    if (!best || distance > best.distance) best = { fx: x / width, fy: y / height, distance };
+                }
+                return best;
+            }, toy.id);
+            const [partnerId] = await place(page, [items.emoji('apple', spot.fx, spot.fy)]);
+            await dragTo(page, partnerId, await at(page, toy.id));
             await expect.poll(() => page.evaluate((id) => {
                 const o = window.appRoutes.getGameScene().objects.find((x) => x.id === id);
                 return (o?.basketItems?.length || 0) + (o?.pizzaToppings?.length || 0);

@@ -57,9 +57,18 @@ const big = (state) => state.bubbles.find((b) => b.thing);
 /** Stop the bubbles rising, so a test can aim at them. */
 const freeze = (page) => page.evaluate(() => {
     const m = window.appRoutes.getGameScene().playthings.modules.find((m) => m.id === 'bubbles');
-    const at = m.list.map((b) => [b, b.x, b.y]);
+    const positions = new WeakMap();
     const update = m.update;
-    m.update = (t, d) => { for (const [b, x, y] of at) Object.assign(b, { x, y, vx: 0, vy: 0, age: 0 }); update.call(m, t, d); };
+    // Capture bubbles as they are created. Freezing only the initial list lets
+    // an earlier bubble float away while the test is blowing the later ones.
+    m.update = (t, d) => {
+        for (const b of m.list) {
+            if (!positions.has(b)) positions.set(b, { x: b.x, y: b.y });
+            const p = positions.get(b);
+            Object.assign(b, { x: p.x, y: p.y, vx: 0, vy: 0, age: 0 });
+        }
+        update.call(m, t, d);
+    };
 });
 
 /** Blow once, then line up `n` of the little empties near the top, held still. */
@@ -298,6 +307,9 @@ test.describe('Bubbles', () => {
 
     test('at most fourteen, and cleanup and capacity leave bubbled things alone', async ({ page }) => {
         await page.evaluate(() => { window.appRoutes.getGameScene().autoCleanupManager.autoCleanupConfig = { enabled: true, timeoutSeconds: 1 }; });
+        // Freeze dynamically before creating the bubbles, so all four remain
+        // present for the capacity/retention assertions below.
+        await freeze(page);
         let most = 0;
         for (let i = 0; i < 4; i++) {
             await blow(page, ...await clearSpot(page), 1800);
@@ -307,7 +319,6 @@ test.describe('Bubbles', () => {
         expect(most).toBeLessThanOrEqual(14);
         const held = (await info(page)).bubbles.filter((b) => b.thing).map((b) => b.thing);
         expect(held.length).toBeGreaterThan(1); // the 1 s cleanup took none
-        await freeze(page);
 
         // now fill the screen past its capacity: ordinary things go, the older bubbled ones stay
         const cap = held.length + 2;
