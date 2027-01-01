@@ -3,6 +3,8 @@ import { createToyAccess } from './ToyAccess.js';
 // Phones, either way up: smaller cards with the picture beside the words, so
 // the toy cards stay compact and reachable. (!important beats the inline styles.)
 const COMPACT_CSS = `
+#toy-mode-selector .toy-card-status { display: inline-block; color: #f5e0b2; font-size: .75rem; font-weight: normal; margin-left: .4em; white-space: normal; }
+#toy-mode-selector .toy-preview-note { color: #cbd5e1; font-size: .85rem; margin: 8px 0 0; max-width: 38em; line-height: 1.35; }
 @media (max-width: 600px), (max-height: 500px) {
   #toy-mode-selector { padding: 10px !important; }
   #toy-mode-selector .toy-selector-header { margin-bottom: 12px !important; }
@@ -119,26 +121,28 @@ export class ToyModeSelector {
               desc: 'Balls with hands. See what they turn into when they hold on!',
               borderColor: '#B46CE0', bgColor: '#35154a' },
             { mode: 'music', emoji: '🎵', title: 'Music Table',
-              desc: 'Tap and slide to play xylophone, bells and drums!',
+              desc: 'Play xylophone, bells, piano and drums. Make your own loops!',
               borderColor: '#F2A9D3', bgColor: '#4b2c55' },
             { mode: 'light', emoji: '🌈', title: 'Light Table',
-              desc: 'Mix colorful lights, overlap color tiles and make shadows!',
+              desc: 'Mix colored lights and tiles, or make rainbows with a prism!',
               borderColor: '#78DDEB', bgColor: '#22495a' },
             { mode: 'magnet', emoji: '🧲', title: 'Magnet Table',
-              desc: 'Flip magnets, pull steel and push magnetic poles apart!',
+              desc: 'Flip magnets, pull steel and explore iron filings!',
               borderColor: '#F09A9A', bgColor: '#4b3449' },
             { mode: 'marble', emoji: '🔴', title: 'Marble Table',
-              desc: 'Build ramps and funnels, then watch your marbles roll!',
+              desc: 'Build curved tracks, ramps and funnels. Keep marbles rolling!',
               borderColor: '#F7C773', bgColor: '#4b4032' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
-            const card = this._buildCard(emoji, title, desc, borderColor, bgColor);
+            const temporary = this.toyAccess.isTemporaryFree(mode);
+            const card = this._buildCard(emoji, title, desc, borderColor, bgColor, temporary);
+            card.dataset.mode = mode;
 
             // Accessibility: keyboard and screen-reader support
             card.setAttribute('role', 'button');
             card.tabIndex = 0;
-            card.setAttribute('aria-label', `${title}. ${desc}`);
+            card.setAttribute('aria-label', `${title}. ${desc}${temporary ? " Temporarily free." : ""}`);
 
             card.addEventListener('click', () => this._selectMode(mode));
             card.addEventListener('keydown', (e) => {
@@ -160,6 +164,12 @@ export class ToyModeSelector {
         });
 
         inner.appendChild(grid);
+        if (cards.some(({mode}) => this.toyAccess.isTemporaryFree(mode))) {
+            const note = document.createElement('p');
+            note.className = 'toy-preview-note';
+            note.textContent = 'All tables are open during this preview. Tables marked Temporarily free are planned for ToddleToy Plus. No payment required.';
+            inner.appendChild(note);
+        }
 
         const version = document.createElement('p');
         version.className = 'toy-version';
@@ -171,7 +181,7 @@ export class ToyModeSelector {
         return el;
     }
 
-    _buildCard(emoji, title, desc, borderColor, bgColor) {
+    _buildCard(emoji, title, desc, borderColor, bgColor, temporary = false) {
         const card = document.createElement('div');
         card.className = 'toy-card';
         card.style.cssText = `
@@ -194,6 +204,12 @@ export class ToyModeSelector {
         titleEl.className = 'toy-card-title';
         titleEl.style.cssText = 'color:#fff; font-size:clamp(1.1rem,3vw,1.4rem); font-weight:700; margin-bottom:10px;';
         titleEl.textContent = title;
+        if (temporary) {
+            const status = document.createElement('span');
+            status.className = 'toy-card-status';
+            status.textContent = 'Temporarily free';
+            titleEl.appendChild(status);
+        }
 
         const descEl = document.createElement('div');
         descEl.className = 'toy-card-desc';

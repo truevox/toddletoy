@@ -25,6 +25,15 @@ test.describe('Toy selector', () => {
         expect(c.all()).toEqual([]);
     });
 
+    test('planned Plus tables are temporarily free, with no active payment requirement', async ({page})=>{
+        await gotoSelector(page);
+        for(const sel of [ORRERY_CARD,ATOMS_CARD,MUSIC_CARD,LIGHT_CARD,MAGNET_CARD,MARBLE_CARD]){
+            await expect(page.locator(sel).locator('.toy-card-status')).toHaveText('Temporarily free');
+        }
+        for(const sel of [SANDBOX_CARD,GLOBE_CARD])await expect(page.locator(sel).locator('.toy-card-status')).toHaveCount(0);
+        await expect(page.locator('.toy-preview-note')).toContainText('No payment required');
+    });
+
     test('cards are exposed as focusable buttons', async ({ page }) => {
         await gotoSelector(page);
         for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD, MARBLE_CARD]) {

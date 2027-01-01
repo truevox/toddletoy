@@ -76,6 +76,10 @@ Drag reversible magnetic pucks, flip north and south faces, and explore attracti
 
 Build a side-view marble run with movable and rotatable ramps, curved tracks, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Send marbles back to the top or turn on continuous return. Gentle synthesized collision chimes follow parent audio settings. Fixed-step circle-and-segment physics; no score or finish line.
 
+## Preview access
+
+All eight tables are currently playable without payment. Play and Globe are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.

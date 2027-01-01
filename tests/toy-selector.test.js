@@ -30,6 +30,12 @@ describe('ToyModeSelector', () => {
         ]);
     });
 
+    test('only planned Plus tables have the temporary-free notice, and all remain playable', () => {
+        expect([...root.querySelectorAll('.toy-card-status')].map(b=>b.closest('.toy-card').dataset.mode)).toEqual(['orrery','atoms','music','light','magnet','marble']);
+        expect(root.querySelector('.toy-preview-note').textContent).toContain('No payment required');
+        expect(cards.length).toBe(8);
+    });
+
     test('a click activates exactly once', () => {
         cards[0].click();
         expect(router.navigate).toHaveBeenCalledTimes(1);

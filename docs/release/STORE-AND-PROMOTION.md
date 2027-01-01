@@ -1,7 +1,7 @@
 # Store and organic promotion drafts
 
 Working tagline: **Little fingers. Big discoveries.**
-Product doctrine: **A toy box, not a game.** No scores, streaks, levels, winners, losers or pressure to finish. All current four toys free. Paid extensions are separate proposals, not commitments.
+Product doctrine: **A toy box, not a game.** No scores, streaks, levels, winners, losers or pressure to finish. All eight current tables open in preview. Play and Globe intended permanently free; six other tables marked temporarily free pending the Plus launch. No active checkout.
 
 ## Google Play draft
 Name: ToddleToy
@@ -26,7 +26,7 @@ ToddleToy is a free collection of digital toys for curious little ones. Make sha
 Try it free: https://toddletoy.bitstreambluffs.com/
 
 ## Adult tester recruitment draft (after closed-test link exists)
-We're looking for adult Android testers for ToddleToy, an open-ended educational toy box for ages 1–6. Test the four toys on your own device, report bugs or usability problems without sharing children's details, and remain opted in for the full closed testing period. No purchase required. Contact us for the tester link when available.
+We're looking for adult Android testers for ToddleToy, an open-ended educational toy box for ages 1–6. Test the eight tables on your own device, report bugs or usability problems without sharing children's details, and remain opted in for the full closed testing period. No purchase required. Contact us for the tester link when available.
 
 ## Store assets
-Use real screenshots of selector and four toys, phone and tablet. No child imagery, exaggerated claims, fake UI or promises of Plus. Short gameplay clips should target parents, not children; no paid campaigns until policy and conversion path are ready.
+Use real screenshots of selector and eight tables, phone and tablet. No child imagery, exaggerated claims, fake UI or promises of Plus. Short gameplay clips should target parents, not children; no paid campaigns until policy and conversion path are ready.
