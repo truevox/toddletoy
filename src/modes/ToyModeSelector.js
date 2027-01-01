@@ -124,6 +124,9 @@ export class ToyModeSelector {
             { mode: 'light', emoji: '🌈', title: 'Light Table',
               desc: 'Mix colorful lights, overlap color tiles and make shadows!',
               borderColor: '#78DDEB', bgColor: '#22495a' },
+            { mode: 'magnet', emoji: '🧲', title: 'Magnet Table',
+              desc: 'Flip magnets, pull steel and push magnetic poles apart!',
+              borderColor: '#F09A9A', bgColor: '#4b3449' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -242,6 +245,9 @@ export class ToyModeSelector {
                 break;
             case 'light':
                 this.router.navigate('/light');
+                break;
+            case 'magnet':
+                this.router.navigate('/magnet');
                 break;
         }
     }

@@ -1,7 +1,7 @@
 import { createToyAccess } from '../src/modes/ToyAccess.js';
 import { ToyModeSelector } from '../src/modes/ToyModeSelector.js';
 
-const extras = ['orrery', 'globe', 'atoms', 'music', 'light'];
+const extras = ['orrery', 'globe', 'atoms', 'music', 'light', 'magnet'];
 
 describe('Free / Plus toy catalog', () => {
     test('the live preview is unchanged; unknown modes are unavailable', () => {

@@ -24,6 +24,7 @@ export class AppRoutes {
         this.atomsToy = null;
         this.musicToy = null;
         this.lightToy = null;
+        this.magnetToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -93,6 +94,11 @@ export class AppRoutes {
         this.router.addRoute('/light', () => {
             if (!this.toyAccess.canOpen('light')) { this.router.replace('/'); return; }
             this.showLightScreen();
+        });
+
+        this.router.addRoute('/magnet', () => {
+            if (!this.toyAccess.canOpen('magnet')) { this.router.replace('/'); return; }
+            this.showMagnetScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -315,6 +321,23 @@ export class AppRoutes {
         }
     }
 
+    async showMagnetScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'magnet';
+        document.title = 'ToddleToy – Magnet Table';
+        try {
+            if (!this.magnetToy) {
+                const { MagnetTable } = await import('../toys/magnet/MagnetTable.js');
+                if (this.router.getCurrentRoute() !== '/magnet') return;
+                if (!this.magnetToy) this.magnetToy = new MagnetTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/magnet') this.magnetToy.show();
+        } catch (err) {
+            console.error('Magnet Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/magnet') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -353,6 +376,9 @@ export class AppRoutes {
                 break;
             case 'light':
                 if (this.lightToy) this.lightToy.hide();
+                break;
+            case 'magnet':
+                if (this.magnetToy) this.magnetToy.hide();
                 break;
         }
     }

@@ -13,6 +13,10 @@
 
 - Standalone /light toy, RGB light overlap, CMY ideal filters, draggable shadow silhouette, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
 
+## Magnet Table (v2.29.0 candidate)
+
+- Standalone /magnet toy, reversible magnetic pucks, steel and nonmagnetic wood, bounded qualitative fixed-step magnetic model, add/reset, keyboard and multi-touch. Open preview, future Plus candidate. No active pricing or free-tier changes.
+
 ## Commercial release direction (Marvin, 2026-12-30)
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.

@@ -68,6 +68,10 @@ Tap or slide across colorful xylophone and bell pads, or play four percussion so
 
 Drag red, green and blue lights across a dark board, or overlap cyan, magenta and yellow color tiles on a white light table. Explore additive and subtractive color mixing using idealized RGB channels. Add a draggable opaque star silhouette in Lights mode; it blocks light where placed (not a ray-traced shadow). Reset freely. Touch, mouse and keyboard controls; no scores, goals or external assets.
 
+### 🧲 Magnet Table
+
+Drag reversible magnetic pucks, flip north and south faces, and explore attraction and repulsion. Steel discs are attracted to either pole and become temporarily polarized; wood is nonmagnetic but can be pushed. Add pieces or reset freely. This is a qualitative tabletop model, not calibrated 3D magnetism. No scores, goals or external assets.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
@@ -87,7 +91,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 
