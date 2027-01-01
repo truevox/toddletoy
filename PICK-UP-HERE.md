@@ -1,11 +1,31 @@
 # PICK-UP-HERE.md
 **Context Recovery Document for Next Session**
 
+## Table naming (Marvin, 2026-12-31)
+
+- The existing Toddler Sandbox is now named Play Table in the UI. Internal sandbox mode key, /toy, /config, /admin, and persisted settings stay unchanged; no new restrictions. The other existing toys are Space Table (/orrery), Globe Table (/globe) and Atomic Table (/atoms). Sand Table is a separate future toy (issue #27).
+
+## Music Table (v2.30.3 polish candidate)
+
+- Standalone lazy-loaded /music toy: xylophone, bells, pentatonic piano, drums, optional eight-beat repeat, tap/slide and keyboard, reused synthesized audio engine, parent mute/volume. Preview access remains open, commercial Plus candidate. No payment or existing free-tier change.
+
+## Light Table (v2.30.4 polish candidate)
+
+- Standalone /light toy, RGB light overlap, CMY ideal filters, four shapes, draggable opaque silhouette, flashlight/prism refraction mode, multi-touch, arrows and reset. Open preview, future Plus candidate. No active pricing or free-tier changes.
+
+## Magnet Table (v2.30.2 polish candidate)
+
+- Standalone /magnet toy, reversible magnetic pucks, steel and nonmagnetic wood, bounded qualitative fixed-step magnetic model, filings and directional field overlay, parent-controlled collision sounds, add/reset, keyboard and multi-touch. Open preview, future Plus candidate. No active pricing or free-tier changes.
+
+## Marble Table (v2.30.1 polish candidate)
+
+- Standalone /marble toy; ramps, curved tracks, funnels, bumpers, drag/rotate/remove, manual and automatic return, parent-controlled collision chimes, gravity, circle and segment contacts. Reusable pure physics module, 24 balls and 16 pieces maximum. Open preview, future Plus candidate. No live commerce changes.
+
 ## Commercial release direction (Marvin, 2026-12-30)
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.
 - The complete original Sandbox stays free, not internally tiered. Separate extra toys may be paid (Solar System, World Globe, Atoms and future additions). This supersedes the previous no-tiers wording only for separate toys. No child-directed upsell, ads, streaks or scoring.
-- v2.26.0 adds a tested UI catalog boundary; preview remains open to all four. No actual paywall or purchase provider yet. See docs/release/COMMERCE.md and issue #22. Android package work stays on PR #21.
+- v2.26.0 adds a tested UI catalog boundary; preview remains open to all eight. No actual paywall or purchase provider yet. See docs/release/COMMERCE.md and issue #22. Android package work stays on PR #21.
 
 ## 🟢 CURRENT STATUS (v2.25.27, 2026-12-25)
 

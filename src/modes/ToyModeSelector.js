@@ -1,8 +1,10 @@
 import { createToyAccess } from './ToyAccess.js';
 
 // Phones, either way up: smaller cards with the picture beside the words, so
-// all four toys are on screen at once. (!important beats the inline styles.)
+// the toy cards stay compact and reachable. (!important beats the inline styles.)
 const COMPACT_CSS = `
+#toy-mode-selector .toy-card-status { display: inline-block; color: #f5e0b2; font-size: .75rem; font-weight: normal; margin-left: .4em; white-space: normal; }
+#toy-mode-selector .toy-preview-note { color: #cbd5e1; font-size: .85rem; margin: 8px 0 0; max-width: 38em; line-height: 1.35; }
 @media (max-width: 600px), (max-height: 500px) {
   #toy-mode-selector { padding: 10px !important; }
   #toy-mode-selector .toy-selector-header { margin-bottom: 12px !important; }
@@ -98,7 +100,7 @@ export class ToyModeSelector {
 
         const grid = document.createElement('div');
         grid.className = 'toy-grid';
-        // Four cards: two by two where there is room, else one column.
+        // Responsive catalog: two columns where there is room, else one.
         grid.style.cssText = `
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(max(260px, 40%), 100%), 1fr));
@@ -106,27 +108,41 @@ export class ToyModeSelector {
         `;
 
         const cards = [
-            { mode: 'sandbox', emoji: '🧸', title: 'Toddler Sandbox',
+            { mode: 'sandbox', emoji: '🧸', title: 'Play Table',
               desc: 'Tap to create shapes, letters, numbers & emojis with sounds and colors!',
               borderColor: '#4CAF50', bgColor: '#1b4a22' },
-            { mode: 'orrery',  emoji: '🌞', title: 'Solar System',
+            { mode: 'orrery',  emoji: '🌞', title: 'Space Table',
               desc: 'Spin time around the Sun, fly to each planet and find out what makes it special!',
               borderColor: '#FF9800', bgColor: '#4a2d00' },
-            { mode: 'globe',   emoji: '🌍', title: 'World Globe',
+            { mode: 'globe',   emoji: '🌍', title: 'Globe Table',
               desc: 'Spin and zoom the Earth, and tap any country to hear its name!',
               borderColor: '#2196F3', bgColor: '#0a2444' },
-            { mode: 'atoms',   emoji: '⚛️', title: 'Atoms',
+            { mode: 'atoms',   emoji: '⚛️', title: 'Atomic Table',
               desc: 'Balls with hands. See what they turn into when they hold on!',
               borderColor: '#B46CE0', bgColor: '#35154a' },
+            { mode: 'music', emoji: '🎵', title: 'Music Table',
+              desc: 'Play xylophone, bells, piano and drums. Make your own loops!',
+              borderColor: '#F2A9D3', bgColor: '#4b2c55' },
+            { mode: 'light', emoji: '🌈', title: 'Light Table',
+              desc: 'Mix colored lights and tiles, or make rainbows with a prism!',
+              borderColor: '#78DDEB', bgColor: '#22495a' },
+            { mode: 'magnet', emoji: '🧲', title: 'Magnet Table',
+              desc: 'Flip magnets, pull steel and explore iron filings!',
+              borderColor: '#F09A9A', bgColor: '#4b3449' },
+            { mode: 'marble', emoji: '🔴', title: 'Marble Table',
+              desc: 'Build curved tracks, ramps and funnels. Keep marbles rolling!',
+              borderColor: '#F7C773', bgColor: '#4b4032' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
-            const card = this._buildCard(emoji, title, desc, borderColor, bgColor);
+            const temporary = this.toyAccess.isTemporaryFree(mode);
+            const card = this._buildCard(emoji, title, desc, borderColor, bgColor, temporary);
+            card.dataset.mode = mode;
 
             // Accessibility: keyboard and screen-reader support
             card.setAttribute('role', 'button');
             card.tabIndex = 0;
-            card.setAttribute('aria-label', `${title}. ${desc}`);
+            card.setAttribute('aria-label', `${title}. ${desc}${temporary ? " Temporarily free." : ""}`);
 
             card.addEventListener('click', () => this._selectMode(mode));
             card.addEventListener('keydown', (e) => {
@@ -148,6 +164,12 @@ export class ToyModeSelector {
         });
 
         inner.appendChild(grid);
+        if (cards.some(({mode}) => this.toyAccess.isTemporaryFree(mode))) {
+            const note = document.createElement('p');
+            note.className = 'toy-preview-note';
+            note.textContent = 'All tables are open during this preview. Tables marked Temporarily free are planned for ToddleToy Plus. No payment required.';
+            inner.appendChild(note);
+        }
 
         const version = document.createElement('p');
         version.className = 'toy-version';
@@ -159,7 +181,7 @@ export class ToyModeSelector {
         return el;
     }
 
-    _buildCard(emoji, title, desc, borderColor, bgColor) {
+    _buildCard(emoji, title, desc, borderColor, bgColor, temporary = false) {
         const card = document.createElement('div');
         card.className = 'toy-card';
         card.style.cssText = `
@@ -182,6 +204,12 @@ export class ToyModeSelector {
         titleEl.className = 'toy-card-title';
         titleEl.style.cssText = 'color:#fff; font-size:clamp(1.1rem,3vw,1.4rem); font-weight:700; margin-bottom:10px;';
         titleEl.textContent = title;
+        if (temporary) {
+            const status = document.createElement('span');
+            status.className = 'toy-card-status';
+            status.textContent = 'Temporarily free';
+            titleEl.appendChild(status);
+        }
 
         const descEl = document.createElement('div');
         descEl.className = 'toy-card-desc';
@@ -230,6 +258,18 @@ export class ToyModeSelector {
                 break;
             case 'atoms':
                 this.router.navigate('/atoms');
+                break;
+            case 'music':
+                this.router.navigate('/music');
+                break;
+            case 'light':
+                this.router.navigate('/light');
+                break;
+            case 'magnet':
+                this.router.navigate('/magnet');
+                break;
+            case 'marble':
+                this.router.navigate('/marble');
                 break;
         }
     }

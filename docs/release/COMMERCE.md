@@ -1,14 +1,14 @@
 # ToddleToy — Part of the Bitstream Family
 
-Owner direction (2026-12-30): complete basic Toddler Sandbox remains free; independent extra toys are optional paid upgrades. No tiers within the original toy. ToddleToy is a toy, not a game. No ads, child accounts, scores, streaks, artificial goals, engagement pressure or child-facing sales prompts.
+Owner direction (2026-12-30): complete basic Play Table remains free; independent extra toys are optional paid upgrades. No tiers within the original toy. ToddleToy is a toy, not a game. No ads, child accounts, scores, streaks, artificial goals, engagement pressure or child-facing sales prompts.
 
 ## Offer
 
-Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Includes Solar System, World Globe and Atoms. Additional toys and expanded parent customization are proposed, not a promise of unlimited future content. Music Box, Train Set, Blocks, Water Table, Magnet Table, Garden, Machines, Light Table, Weather Box, and Family Album remain later proposals. Family photos/voice data require separate privacy and safety review.
+Proposed launch bundle: ToddleToy Plus, one-time US $4.99 (price not configured; review taxes/fees and localized pricing). Planned bundle includes Space, Atomic, Music, Light, Magnet and Marble, plus the free Play and Globe tables. Sand is planned as another free table. One permanent Plus purchase is the intended model for future premium tables, without per-table charges; future release dates and prices are not commitments. Building, Water and Machine remain proposed. Family photos/voice data require separate privacy and safety review.
 
 ## Current state
 
-All four toys remain available on the public web preview. The catalog and router enforce availability for a supplied edition in tests; this is not an entitlement security boundary. No runtime commercial flag, no browser storage purchase bit, no payment calls, no receipt upload, and no new user data collection. Product UI must show only available toys; any purchasing or restoring belongs in a clearly adult-facing settings area and requires an explicit adult action. Never send a child from a locked toy card to checkout. Keep existing web preview until a working purchase path and approved transition; don't break users' offline installs silently.
+All eight tables remain available during the public preview. Play and Globe are the intended permanent free catalog; Space, Atomic, Music, Light, Magnet and Marble are planned Plus tables labeled Temporarily free. Sand is a proposed future free table, not yet implemented. No trial countdown, charge, account or payment activation. The final price and platform-specific entitlement implementation remain undecided. The catalog and router enforce availability for a supplied edition in tests; this is not an entitlement security boundary. No runtime commercial flag, no browser storage purchase bit, no payment calls, no receipt upload, and no new user data collection. Product UI must show only available toys; any purchasing or restoring belongs in a clearly adult-facing settings area and requires an explicit adult action. Never send a child from a locked toy card to checkout. Keep existing web preview until a working purchase path and approved transition; don't break users' offline installs silently.
 
 ## Release gates
 
@@ -23,7 +23,7 @@ All four toys remain available on the public web preview. The catalog and router
 
 ToddleToy — Little fingers. Big discoveries. Part of the Bitstream Family.
 
-A toy box, not a game. Explore shapes, letters, numbers, the Solar System, the World Globe and atoms in our free web preview. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. The complete Toddler Sandbox will stay free; additional toys will become optional paid expansions after launch.
+A toy box, not a game. Explore all eight tables in our free preview, including music, light, magnets and marble runs. No ads, scores or accounts. Designed for curious young children with a grown-up nearby. Play and Globe are intended to stay free; six tables are marked Temporarily free ahead of the planned Plus launch.
 
 https://toddletoy.bitstreambluffs.com/
 

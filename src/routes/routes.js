@@ -22,6 +22,10 @@ export class AppRoutes {
         this.orreryToy = null;
         this.globeToy = null;
         this.atomsToy = null;
+        this.musicToy = null;
+        this.lightToy = null;
+        this.magnetToy = null;
+        this.marbleToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -83,6 +87,26 @@ export class AppRoutes {
             this.showAtomsScreen();
         });
 
+        this.router.addRoute('/music', () => {
+            if (!this.toyAccess.canOpen('music')) { this.router.replace('/'); return; }
+            this.showMusicScreen();
+        });
+
+        this.router.addRoute('/light', () => {
+            if (!this.toyAccess.canOpen('light')) { this.router.replace('/'); return; }
+            this.showLightScreen();
+        });
+
+        this.router.addRoute('/magnet', () => {
+            if (!this.toyAccess.canOpen('magnet')) { this.router.replace('/'); return; }
+            this.showMagnetScreen();
+        });
+
+        this.router.addRoute('/marble', () => {
+            if (!this.toyAccess.canOpen('marble')) { this.router.replace('/'); return; }
+            this.showMarbleScreen();
+        });
+
         // Admin: force-show config with admin flag
         this.router.addRoute('/admin', () => {
             this.showConfigScreen(true, true);
@@ -138,7 +162,7 @@ export class AppRoutes {
         this.hideCurrentScreen();
 
         this.currentScreen = 'toy';
-        document.title = 'ToddleToy – Play';
+        document.title = 'ToddleToy – Play Table';
         this.showParentExit();
 
         if (this.game) {
@@ -195,7 +219,7 @@ export class AppRoutes {
         this.hideCurrentScreen();
         // Set immediately so a quick navigation away is handled correctly
         this.currentScreen = 'orrery';
-        document.title = 'ToddleToy – Solar System';
+        document.title = 'ToddleToy – Space Table';
 
         if (!this.orreryToy) {
             // Lazy-load: keeps the toy's code out of the entry chunk
@@ -241,14 +265,14 @@ export class AppRoutes {
 
         this.globeToy.show();
         this.currentScreen = 'globe';
-        document.title = 'ToddleToy – World Globe';
+        document.title = 'ToddleToy – Globe Table';
     }
 
     // ── Atoms ────────────────────────────────────────────────────────────────
     async showAtomsScreen() {
         this.hideCurrentScreen();
         this.currentScreen = 'atoms';
-        document.title = 'ToddleToy – Atoms';
+        document.title = 'ToddleToy – Atomic Table';
 
         if (!this.atomsToy) {
             if (!this._AtomsToyClass) {
@@ -267,6 +291,74 @@ export class AppRoutes {
 
         if (this.router.getCurrentRoute() !== '/atoms') return;
         this.atomsToy.show();
+    }
+
+    async showMusicScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'music';
+        document.title = 'ToddleToy – Music Table';
+        try {
+            if (!this.musicToy) {
+                const { MusicTable } = await import('../toys/music/MusicTable.js');
+                if (this.router.getCurrentRoute() !== '/music') return;
+                if (!this.musicToy) this.musicToy = new MusicTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/music') this.musicToy.show();
+        } catch (err) {
+            console.error('Music Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/music') this.router.replace('/');
+        }
+    }
+
+    async showLightScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'light';
+        document.title = 'ToddleToy – Light Table';
+        try {
+            if (!this.lightToy) {
+                const { LightTable } = await import('../toys/light/LightTable.js');
+                if (this.router.getCurrentRoute() !== '/light') return;
+                if (!this.lightToy) this.lightToy = new LightTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/light') this.lightToy.show();
+        } catch (err) {
+            console.error('Light Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/light') this.router.replace('/');
+        }
+    }
+
+    async showMagnetScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'magnet';
+        document.title = 'ToddleToy – Magnet Table';
+        try {
+            if (!this.magnetToy) {
+                const { MagnetTable } = await import('../toys/magnet/MagnetTable.js');
+                if (this.router.getCurrentRoute() !== '/magnet') return;
+                if (!this.magnetToy) this.magnetToy = new MagnetTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/magnet') this.magnetToy.show();
+        } catch (err) {
+            console.error('Magnet Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/magnet') this.router.replace('/');
+        }
+    }
+
+    async showMarbleScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'marble';
+        document.title = 'ToddleToy – Marble Table';
+        try {
+            if (!this.marbleToy) {
+                const { MarbleTable } = await import('../toys/marble/MarbleTable.js');
+                if (this.router.getCurrentRoute() !== '/marble') return;
+                if (!this.marbleToy) this.marbleToy = new MarbleTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/marble') this.marbleToy.show();
+        } catch (err) {
+            console.error('Marble Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/marble') this.router.replace('/');
+        }
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -301,6 +393,18 @@ export class AppRoutes {
                 break;
             case 'atoms':
                 if (this.atomsToy) this.atomsToy.hide();
+                break;
+            case 'music':
+                if (this.musicToy) this.musicToy.hide();
+                break;
+            case 'light':
+                if (this.lightToy) this.lightToy.hide();
+                break;
+            case 'magnet':
+                if (this.magnetToy) this.magnetToy.hide();
+                break;
+            case 'marble':
+                if (this.marbleToy) this.marbleToy.hide();
                 break;
         }
     }

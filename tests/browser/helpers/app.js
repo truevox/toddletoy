@@ -2,7 +2,7 @@
  * Shared helpers for the ToddleToy Playwright suite.
  *
  * Navigation model (see src/routes/routes.js):
- *   /          toy selector  (#toy-mode-selector, four cards)
+ *   /          toy selector  (#toy-mode-selector, eight cards)
  *   /config    parent config (#config-screen) -> "START PLAYING" -> /toy
  *   /toy       Phaser sandbox (#game-container > canvas); locked, hold-to-exit
  *   /admin     config, always shown
@@ -10,10 +10,14 @@
  */
 import { expect } from '@playwright/test';
 
-export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Toddler Sandbox"]';
-export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Solar System"]';
-export const GLOBE_CARD = '#toy-mode-selector [aria-label*="World Globe"]';
-export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atoms"]';
+export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Play Table"]';
+export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Space Table"]';
+export const GLOBE_CARD = '#toy-mode-selector [aria-label*="Globe Table"]';
+export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atomic Table"]';
+export const MUSIC_CARD = '#toy-mode-selector [aria-label*="Music Table"]';
+export const LIGHT_CARD = '#toy-mode-selector [aria-label*="Light Table"]';
+export const MAGNET_CARD = '#toy-mode-selector [aria-label*="Magnet Table"]';
+export const MARBLE_CARD = '#toy-mode-selector [aria-label*="Marble Table"]';
 export const START_BUTTON = 'button:has-text("START PLAYING")';
 
 // Headless Chromium has no speech voices, so every utterance errors instantly.
