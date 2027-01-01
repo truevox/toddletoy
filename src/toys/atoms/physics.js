@@ -3,7 +3,7 @@
  * spread apart, strangers bump off each other, and a held atom carries its
  * molecule along unless it is pulled away quickly. Fixed time step.
  */
-import { freeHands } from './rules.js';
+import { freeHands, ringAngle } from './rules.js';
 
 export const STEP = 1 / 120;
 export const REST = 3.05;         // centre distance of a single hold, in radii
@@ -63,10 +63,11 @@ export class Sim {
         for (let j = i + 1; j < near.length; j++) {
           const lengths = [near[i], near[j]].map(n =>
             restLength(1, atom.bonds.get(n), near.length > 1 && graph.atoms.get(n).bonds.size > 1));
-          const angle = idealAngle(atom.el, near.length, doubles);
+          const cycle = ringAngle(graph, atom.id, near[i], near[j]);
+          const angle = cycle ?? idealAngle(atom.el, near.length, doubles);
           this.pairs.push({
             a: bodies.get(near[i]), b: bodies.get(near[j]), centre: bodies.get(atom.id),
-            angle, both: near.length === 2,
+            angle, both: cycle !== null || near.length === 2,
             // Law of cosines, in radii.
             apart: Math.sqrt(lengths[0] ** 2 + lengths[1] ** 2 - 2 * lengths[0] * lengths[1] * Math.cos(angle)),
           });

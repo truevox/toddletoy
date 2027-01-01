@@ -4,6 +4,7 @@
  * and input; the rules, motion, drawing and sound live beside it.
  */
 import { World } from './world.js';
+import { canAddHand, freeHands } from './rules.js';
 import { computeLayout, trayHit } from './layout.js';
 import { makeSprites } from './sprites.js';
 import { drawBackground, drawTray, drawAtoms, drawNames, boundsOf } from './draw.js';
@@ -11,6 +12,7 @@ import { Effects, drawGlow } from './fx.js';
 import { AtomAudio } from './audio.js';
 import { buildUI } from './ui.js';
 import { labelFor, spokenNames } from './names.js';
+import { displayFormula } from './molecules.js';
 import { enabledLanguages } from '../globe-intl.js';
 import { speakText, cancelSpeech } from '../toy-speech.js';
 
@@ -37,6 +39,7 @@ export class AtomsToy {
     this.pointers = new Map();   // pointer id -> { sx, sy, dx, dy, t, moved, tray }
     this._box = { left: 0, top: 0, right: 0, bottom: 0 };
     this._placed = [];
+    this.ringMode=false;this.ringStart=0;
     this._loop = now => this._tick(now);
     this._resize = () => { this._relayout(); this._wake(); };
   }
@@ -49,7 +52,7 @@ export class AtomsToy {
   show() {
     if (!this.container) {
       this._mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-      this.ui = buildUI(() => this.router.navigate('/'), slot => this._popOut(slot));
+      this.ui = buildUI(() => this.router.navigate('/'), slot => this._popOut(slot), () => this._setRing(!this.ringMode));
       this.container = this.ui.root;
       this.canvas = this.ui.canvas;
       this.ctx = this.canvas.getContext('2d');
@@ -73,6 +76,7 @@ export class AtomsToy {
     window.removeEventListener('resize', this._resize);
     window.removeEventListener('orientationchange', this._resize);
     this.pointers.clear();
+    this._setRing(false);
     this.world?.clear();
     this.effects.clear();
     if (this.ui) this.ui.live.textContent = '';
@@ -158,6 +162,14 @@ export class AtomsToy {
     // Effects go behind the balls, so they never hide a letter.
     this.effects.draw(ctx, world, boundsOf, reduced);
     drawAtoms(ctx, world, this.sprites, this._wall, reduced);
+    if(this.ringMode){
+      if(this.ringStart&&!world.bodies.has(this.ringStart))this.ringStart=0;
+      for(const b of world.bodies.values()){
+        if(b.id!==this.ringStart && (this.ringStart?!canAddHand(world.graph,this.ringStart,b.id):freeHands(world.graph,b.id)<=0))continue;
+        ctx.beginPath();ctx.arc(b.x,b.y,L.r*1.18,0,Math.PI*2);
+        ctx.strokeStyle=b.id===this.ringStart?'#b17716':'#6953b6';ctx.lineWidth=3;ctx.stroke();
+      }
+    }
     drawNames(ctx, world, L, this._lang, this._placed, this._box);
     drawTray(ctx, L, this.sprites, this._wall, reduced);
   }
@@ -175,20 +187,50 @@ export class AtomsToy {
 
   /** What a finished molecule does: the same every time. */
   _celebrate(key, ids) {
-    if (!key) { this.audio.hum(); return; }
+    const m = this.world.finished(ids[0]);
+    if (!key) { this.audio.hum(); if (this.ui && m) this.ui.live.textContent = 'Unidentified structure — ' + m.formula; return; }
     this.effects.add(key, ids);
     this.audio.became(key);
     if (key === 'h2' && !this.reduced) this.world.float(ids, 9);
-    this._say(key);
+    this._say(key, m?.formula);
   }
 
-  _say(key) {
+  _say(key, formula) {
     const names = spokenNames(key, this.configManager);
     names.forEach((n, i) => speakText(this.configManager, n.text, 1.1, n.lang, i > 0));
-    if (this.ui) this.ui.live.textContent = labelFor(key, this.configManager);
+    if (this.ui) this.ui.live.textContent = labelFor(key, this.configManager) + (formula ? ' — ' + formula : '');
+  }
+
+  _setRing(active){
+    this.ringMode=active;this.ringStart=0;
+    if(this.world)this.world.manualBond=active;
+    if(this.ui){
+      this.ui.ring.setAttribute('aria-pressed',String(active));
+      this.ui.ring.textContent=active?'● Pick two':'◯ Bond';
+      if(active)this.ui.live.textContent='Tap two atoms with free hands to add one bond or close a ring.';
+    }
+    this._wake();
+  }
+
+  _ringTap(id){
+    const w=this.world;
+    if(!freeHands(w.graph,id))return;
+    if(!this.ringStart||!w.bodies.has(this.ringStart)){this.ringStart=id;return;}
+    if(this.ringStart===id){this.ringStart=0;return;}
+    const a=this.ringStart;
+    if(w.addHand(a,id)){
+      const first=w.bodies.get(a),second=w.bodies.get(id);
+      this.effects.add('clasp',null,(first.x+second.x)/2,(first.y+second.y)/2);
+      this.audio.clasp(w.el(a),w.el(id));
+      this._setRing(false);
+    }else{
+      this.ringStart=id;
+      this.ui.live.textContent='Pick another atom with an available hand.';
+    }
   }
 
   _tapAtom(id) {
+    if(this.ringMode){this._ringTap(id);return;}
     const m = this.world.finished(id);
     if (m) { this._celebrate(m.key, m.ids); return; }
     const el = this.world.el(id);
@@ -284,6 +326,7 @@ export class AtomsToy {
       atoms: [...world.bodies.values()].map(b => ({ id: b.id, el: world.el(b.id), x: b.x, y: b.y })),
       holds: world.sim.holds.map(h => [h.a.id, h.b.id, h.order]),
       finished: [...world.done.values()].filter(m => m.wait <= 0).map(m => m.key || 'unnamed'),
+      identified: [...world.done.values()].filter(m => m.wait <= 0).map(m => ({ key:m.key, formula:m.formula, text:displayFormula(m.formula) })),
     };
   }
 }

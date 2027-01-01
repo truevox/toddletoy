@@ -26,6 +26,7 @@ export class AppRoutes {
         this.lightToy = null;
         this.magnetToy = null;
         this.marbleToy = null;
+        this.sandToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -105,6 +106,11 @@ export class AppRoutes {
         this.router.addRoute('/marble', () => {
             if (!this.toyAccess.canOpen('marble')) { this.router.replace('/'); return; }
             this.showMarbleScreen();
+        });
+
+        this.router.addRoute('/sand', () => {
+            if (!this.toyAccess.canOpen('sand')) { this.router.replace('/'); return; }
+            this.showSandScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -361,6 +367,23 @@ export class AppRoutes {
         }
     }
 
+    async showSandScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'sand';
+        document.title = 'ToddleToy – Sand Table';
+        try {
+            if (!this.sandToy) {
+                const { SandTable } = await import('../toys/sand/SandTable.js');
+                if (this.router.getCurrentRoute() !== '/sand') return;
+                if (!this.sandToy) this.sandToy = new SandTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/sand') this.sandToy.show();
+        } catch (err) {
+            console.error('Sand Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/sand') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -405,6 +428,9 @@ export class AppRoutes {
                 break;
             case 'marble':
                 if (this.marbleToy) this.marbleToy.hide();
+                break;
+            case 'sand':
+                if (this.sandToy) this.sandToy.hide();
                 break;
         }
     }

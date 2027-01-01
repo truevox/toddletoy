@@ -4,6 +4,7 @@
  * words we are sure of; anything missing falls back to English.
  */
 import { enabledLanguages, speakableLanguages, SPEECH_LANG } from '../globe-intl.js';
+import { catalogName, stereoMode } from './catalog.js';
 
 const CODES = ['en', 'es', 'zh', 'hi', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'eo'];
 const row = (list, tlh, jbo) => {
@@ -36,15 +37,37 @@ export const NAMES = {
   ethanol: row(['Ethanol', 'Etanol', '乙醇', 'इथेनॉल', 'إيثانول', 'Éthanol', 'ইথানল', 'Etanol', 'Этанол', 'Etanol', 'Etanolo']),
 };
 
-export const nameOf = (key, code) => NAMES[key]?.[code] || NAMES[key]?.en || '';
+// New structural matches use verified English names until translated.
+Object.assign(NAMES, {
+  acetylene: { en: 'Acetylene' },
+  ethane: { en: 'Ethane' },
+  formaldehyde: { en: 'Formaldehyde' },
+  methanol: { en: 'Methanol' },
+  dimethylEther: { en: 'Dimethyl ether' },
+  methylamine: { en: 'Methylamine' },
+});
+
+export const nameOf = (key, code) => NAMES[key]?.[code] || NAMES[key]?.en || catalogName(key);
 
 /** The name to show: in the first enabled language. */
-export const labelFor = (key, configManager) => nameOf(key, enabledLanguages(configManager)[0]);
+// Do not claim the example stereoisomer is what the child made.
+export function moleculeName(key,code){
+  const name=nameOf(key,code), mode=stereoMode(key);
+  return mode==='example'?'Connectivity of '+name:name;
+}
+export function stereoQualifier(key){
+  return stereoMode(key)?'stereo unspecified':'';
+}
+export const labelFor = (key, configManager) => {
+  const name=moleculeName(key,enabledLanguages(configManager)[0]);
+  return stereoMode(key)?name+' (stereochemistry unspecified)':name;
+};
 
 /** [{ text, lang }] to say, one per enabled language that has a voice. */
 export function spokenNames(key, configManager) {
+  const seen = new Set();
   return speakableLanguages(configManager).map(code => ({
-    text: nameOf(key, code),
+    text: moleculeName(key, code) + (stereoMode(key)?', stereochemistry unspecified':''),
     lang: NAMES[key]?.[code] ? SPEECH_LANG[code] : 'en-US',
-  }));
+  })).filter(n => { const id = n.lang + ':' + n.text; if (seen.has(id)) return false; seen.add(id); return true; });
 }

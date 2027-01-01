@@ -76,7 +76,7 @@ describe('joining hands', () => {
     expect(meet(g, o, h1)).toBeNull();
   });
 
-  test('full single holds are left alone, and atoms in one molecule make no ring', () => {
+  test('full single holds are left alone, and ordinary joining never closes rings', () => {
     const [g, [o, h1, h2, h3]] = make('OHHH');
     meet(g, o, h1); meet(g, o, h2);
     expect(meet(g, h3, o)).toBeNull();
@@ -115,13 +115,13 @@ describe('recognition is by structure', () => {
     expect(build(els, holds)).toBe(key);
   });
 
-  test('dimethyl ether has the atoms of ethanol but is not ethanol', () => {
-    expect(build('COCHHHHHH', [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1]])).toBeNull();
+  test('dimethyl ether has the atoms of ethanol but is identified separately', () => {
+    expect(build('COCHHHHHH', [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1]])).toBe('dimethylEther');
   });
 
   test('a free hand means not yet; other complete shapes have no name', () => {
     expect(build('OH', [[0, 1, 1]])).toBeNull();
-    expect(build('CCHH', [[0, 1, 3], [0, 2, 1], [1, 3, 1]])).toBeNull();
+    expect(build('H' + 'O'.repeat(21) + 'H', Array.from({length:22},(_,i)=>[i,i+1,1]))).toBeNull();
   });
 });
 
@@ -183,7 +183,7 @@ describe('every molecule can be built in every order of joining', () => {
 });
 
 describe('invariants under random play', () => {
-  test('never more holds than hands, always symmetric, 1-3, no rings', () => {
+  test('ordinary joining preserves tree invariant and valid valence', () => {
     let seed = 7;
     const rand = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
     const g = createGraph();
