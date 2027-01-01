@@ -20,6 +20,7 @@ export const MAGNET_CARD = '#toy-mode-selector [aria-label*="Magnet Table"]';
 export const MARBLE_CARD = '#toy-mode-selector [aria-label*="Marble Table"]';
 export const SAND_CARD = '#toy-mode-selector [aria-label*="Sand Table"]';
 export const BUILDING_CARD = '#toy-mode-selector [aria-label*="Building Table"]';
+export const WATER_CARD = '#toy-mode-selector [aria-label*="Water Table"]';
 export const START_BUTTON = 'button:has-text("START PLAYING")';
 
 // Headless Chromium has no speech voices, so every utterance errors instantly.
