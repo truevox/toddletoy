@@ -223,7 +223,16 @@ test('imported urea graph renders its name and formula without a network connect
 
 test('Ring tool closes an open oxirane structure via two actual taps, identifies it offline and resets on exit',async({page,context})=>{
     await open(page,context);
-    const errors=collectErrors(page);
+    // Chromium refreshes the local favicon on UI focus even while offline.
+    // Ignore only this verified, non-application resource failure.
+    const errors=[], requests=[];
+    page.on('pageerror', e=>errors.push(e.message));
+    page.on('console', m=>{
+        if(m.type()!=='error')return;
+        if(m.text().includes('ERR_INTERNET_DISCONNECTED') && m.location().url.endsWith('/icons/icon.svg'))return;
+        errors.push(m.text());
+    });
+    page.on('request',r=>requests.push(r.url()));
     await context.setOffline(true);
     try{
         // Seed the open-chain fixture; the closure is performed through the
@@ -249,12 +258,13 @@ test('Ring tool closes an open oxirane structure via two actual taps, identifies
         await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('oxirane — C2H4O');
         await expect.poll(async()=>(await snap(page)).asleep,{timeout:10000}).toBe(true);
         expect((await snap(page)).holds).toHaveLength(7);
-        // Recognition and settling were offline. Restore connectivity before
-        // navigation, which can lazy-load the other tables' selector assets.
-        expect(errors.all()).toEqual([]);
+        // No chemistry requests; the only browser resource request allowed
+        // here is the same-origin favicon.
+        expect(requests.filter(url=>url!==new URL('/icons/icon.svg',page.url()).href)).toEqual([]);
+        expect(errors).toEqual([]);
         await context.setOffline(false);
         await ring.click();await page.getByRole('button',{name:'Back to the toy menu'}).click();
         expect(await page.evaluate(()=>window.appRoutes.atomsToy.ringMode)).toBe(false);
-        expect(errors.all()).toEqual([]);
+        expect(errors).toEqual([]);
     }finally{await context.setOffline(false);}
 });
