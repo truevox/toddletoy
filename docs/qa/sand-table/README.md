@@ -1,0 +1,2 @@
+# Sand Table — actual production-build browser evidence
+Source commit 46c216f2da720e8b3ee5118444994b6dd3459665, v2.32.0, PR #45. Silent 960×540 video and screenshot of real pointer strokes, hills, valleys and rolling balls. 46 focused unit checks and 63 applicable Chromium desktop/mobile checks passed (one desktop-only touch skip). Bounded qualitative heightfield, not granular physics. No physical-device or child playtest. Evidence-only branch; do not merge media into the application.
