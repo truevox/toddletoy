@@ -403,7 +403,7 @@ class GameScene extends Phaser.Scene {
     /** A specific letter/number for a baby-keyboard key, or null to fall back to something random. */
     async resolveKeyContent(kind, value) { return this.contentSelector.resolveKeyContent(kind, value); }
 
-    async getRandomEmoji() { return this.contentSelector.getRandomEmoji(); }
+    async getRandomEmoji(random = Math.random) { return this.contentSelector.getRandomEmoji(random); }
 
     async getRandomShape() { return this.contentSelector.getRandomShape(); }
 

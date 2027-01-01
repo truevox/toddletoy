@@ -1,6 +1,8 @@
 import emojis from '../public/emojis.json';
 import { pickEmoji, rocketNumber, toyKeepMs, RECENT } from '../src/game/playthings/SpawnLuck.js';
 import { keepFor } from '../src/game/combine/CombineLuck.js';
+import { ContentSelector } from '../src/game/systems/ContentSelector.js';
+import { getDefaults } from '../src/config/manager/ConfigDefaults.js';
 
 const byChar = (e) => emojis.find((x) => x.emoji === e);
 const thing = (e) => ({ type: 'emoji', itemData: { ...byChar(e), type: 'emoji' } });
@@ -17,6 +19,17 @@ const pick = (more) => pickEmoji({ emojis, categories: CATS, playthings: true, r
 const only = (...names) => Object.fromEntries(Object.keys(CATS).map((c) => [c, { enabled: names.includes(c), weight: 10 }]));
 
 describe('the plaything share', () => {
+    test('ContentSelector forwards an injected random source to the real picker', async () => {
+        const config = getDefaults();
+        const scene = {
+            objects: [], emojiData: emojis,
+            configManager: { getConfig: () => config },
+            playthings: { enabled: () => true }
+        };
+        const selector = new ContentSelector(scene);
+        expect((await selector.getRandomEmoji(rolls(0.1, 0.8))).emoji).toBe('🧺');
+    });
+
     test('a quarter of emoji picks, never one already on screen', () => {
         expect(['🍕', '🚀', '🧺']).toContain(pick({ random: rolls(0.24, 0) }).emoji);
         expect(pick({ random: rolls(0.24, 0), onScreen: [thing('🍕'), thing('🧺')] }).emoji).toBe('🚀');
