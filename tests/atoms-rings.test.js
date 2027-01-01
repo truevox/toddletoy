@@ -2,7 +2,7 @@ import {cyclicRows,catalogMeta} from '../src/toys/atoms/catalog.js';
 import {identify,formulaFor} from '../src/toys/atoms/molecules.js';
 import {nameOf} from '../src/toys/atoms/names.js';
 import {heavyGraph,equivalent} from '../src/toys/atoms/cyclic.js';
-import {VALENCE,createGraph,addAtom,setOrder,freeHands,canCloseRing,closeRing,component,breakBond,meeting,ringAngle,isComplete} from '../src/toys/atoms/rules.js';
+import {createGraph,addAtom,setOrder,freeHands,canCloseRing,closeRing,component,breakBond,meeting,meet,ringAngle,isComplete} from '../src/toys/atoms/rules.js';
 import {World} from '../src/toys/atoms/world.js';
 import {computeLayout} from '../src/toys/atoms/layout.js';
 
@@ -58,4 +58,17 @@ test('closed rings remain finite, connected and bounded in live physics',()=>{
         expect([...world.done.values()][0].key).toBe('chebi:27561');
         for(const b of world.bodies.values())expect(Number.isFinite(b.x+b.y+b.vx+b.vy)).toBe(true);
     }
+});
+
+test.each([['C','chebi:30365'],['O','chebi:27561']])('normal joining followed by Ring can actually assemble %s bridge', (middle,key)=>{
+    const g=createGraph(),ends=[addAtom(g,'C'),addAtom(g,'C')],bridge=addAtom(g,middle);
+    for(const c of [...ends,...(middle==='C'?[bridge]:[])]){
+        for(let j=0;j<2;j++)expect(meet(g,c,addAtom(g,'H'))).toBeTruthy();
+    }
+    expect(meet(g,ends[0],bridge)).toBeTruthy();
+    expect(meet(g,ends[1],bridge).kind).toBe('loosen');
+    expect(freeHands(g,ends[0])).toBe(1);
+    expect(freeHands(g,ends[1])).toBe(1);
+    expect(closeRing(g,...ends)).toBe(true);
+    expect(identify(g,component(g,bridge))).toBe(key);
 });
