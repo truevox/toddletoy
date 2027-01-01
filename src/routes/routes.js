@@ -352,7 +352,7 @@ export class AppRoutes {
             if (!this.marbleToy) {
                 const { MarbleTable } = await import('../toys/marble/MarbleTable.js');
                 if (this.router.getCurrentRoute() !== '/marble') return;
-                if (!this.marbleToy) this.marbleToy = new MarbleTable(this.router);
+                if (!this.marbleToy) this.marbleToy = new MarbleTable(this.router, this.configManager);
             }
             if (this.router.getCurrentRoute() === '/marble') this.marbleToy.show();
         } catch (err) {

@@ -74,7 +74,7 @@ Drag reversible magnetic pucks, flip north and south faces, and explore attracti
 
 ### 🔴 Marble Table
 
-Build a side-view marble run with movable and rotatable ramps, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Fixed-step circle-and-segment physics; no score or finish line.
+Build a side-view marble run with movable and rotatable ramps, curved tracks, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Send marbles back to the top or turn on continuous return. Gentle synthesized collision chimes follow parent audio settings. Fixed-step circle-and-segment physics; no score or finish line.
 
 ## Design principles
 

@@ -54,3 +54,32 @@ test('two touch contacts hold distinct construction pieces',async({page,context}
         await expect.poll(()=>page.evaluate(()=>window.appRoutes.marbleToy.objects().filter(p=>p.held).length)).toBe(0);
     }finally{await cdp.detach();}
 });
+
+test('polished curve, return and impact feedback work; audio follows parent mute and closes on exit',async({page})=>{
+    await page.goto('/marble');const root=page.locator('#marble-table');await expect(root).toBeVisible();
+    await root.getByRole('button',{name:'Add curved track'}).click();
+    await expect(root.locator('[data-kind=curve].mb-handle')).toHaveCount(1);
+    await root.getByRole('button',{name:'Continuous marble return'}).click();
+    await expect(root.getByRole('button',{name:'Continuous marble return'})).toHaveAttribute('aria-pressed','true');
+    await page.evaluate(()=>window.appRoutes.marbleToy.stopLoop());
+    await root.getByRole('button',{name:'Return all marbles to top'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.marbleToy.world.balls[0].y)).toBe(14);
+    await page.waitForFunction(()=>window.appRoutes.marbleToy.engine?.ctx?.state==='running');
+    await page.evaluate(()=>{const t=window.appRoutes.marbleToy;t.gate.reset();t.impact({id:2,x:100,y:100,strength:240});});
+    expect(await page.evaluate(()=>window.appRoutes.marbleToy.engine.voiceCount())).toBeGreaterThan(0);
+    await page.evaluate(()=>{const t=window.appRoutes.marbleToy;t.configManager.getAudioConfig=()=>({mute:true,volume:10});t.gate.reset();t.impact({id:3,x:100,y:100,strength:240});});
+    expect(await page.evaluate(()=>window.appRoutes.marbleToy.engine.voiceCount())).toBe(0);
+    await root.getByRole('button',{name:'Back to toy box'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.marbleToy.engine)).toBeNull();
+});
+
+test('polish leaves the board visible and tools usable in compact landscape',async({page})=>{
+    await page.setViewportSize({width:851,height:393});await page.goto('/marble');
+    const root=page.locator('#marble-table');await expect(root).toBeVisible();
+    const board=await root.locator('.mb-board').boundingBox();
+    expect(board.height).toBeGreaterThanOrEqual(150);
+    expect(board.y+board.height).toBeLessThanOrEqual(394);
+    for(const b of await root.locator('.mb-tools button').all()){
+        const r=await b.boundingBox();expect(r.height).toBeGreaterThanOrEqual(44);expect(r.width).toBeGreaterThanOrEqual(44);
+    }
+});
