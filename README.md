@@ -72,6 +72,10 @@ Drag red, green and blue lights across a dark board, or overlap cyan, magenta an
 
 Drag reversible magnetic pucks, flip north and south faces, and explore attraction and repulsion. Steel discs are attracted to either pole and become temporarily polarized; wood is nonmagnetic but can be pushed. Add pieces or reset freely. This is a qualitative tabletop model, not calibrated 3D magnetism. No scores, goals or external assets.
 
+### 🔴 Marble Table
+
+Build a side-view marble run with movable and rotatable ramps, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Fixed-step circle-and-segment physics; no score or finish line.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
@@ -91,7 +95,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/marble` Marble Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { gotoSelector, skipOnboarding, collectErrors, SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD } from './helpers/app.js';
+import { gotoSelector, skipOnboarding, collectErrors, SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD, MARBLE_CARD } from './helpers/app.js';
 
 /**
- * Toy selector (the `/` route): seven cards, usable on phones, and activatable
+ * Toy selector (the `/` route): eight cards, usable on phones, and activatable
  * by pointer and keyboard.
  */
 test.describe('Toy selector', () => {
@@ -10,7 +10,7 @@ test.describe('Toy selector', () => {
         await skipOnboarding(context);
     });
 
-    test('shows the heading and seven toy cards without errors', async ({ page }) => {
+    test('shows the heading and eight toy cards without errors', async ({ page }) => {
         const c = collectErrors(page);
         await gotoSelector(page);
         await expect(page.locator('#toy-mode-selector h1')).toBeVisible();
@@ -21,12 +21,13 @@ test.describe('Toy selector', () => {
         await expect(page.locator(MUSIC_CARD)).toBeVisible();
         await expect(page.locator(LIGHT_CARD)).toBeVisible();
         await expect(page.locator(MAGNET_CARD)).toBeVisible();
+        await expect(page.locator(MARBLE_CARD)).toBeVisible();
         expect(c.all()).toEqual([]);
     });
 
     test('cards are exposed as focusable buttons', async ({ page }) => {
         await gotoSelector(page);
-        for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD]) {
+        for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD, MARBLE_CARD]) {
             const card = page.locator(sel);
             await expect(card).toHaveAttribute('role', 'button');
             await expect(card).toHaveAttribute('tabindex', '0');
@@ -56,7 +57,7 @@ test.describe('Toy selector', () => {
                     expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
                 }
                 // After scrolling to the end the last card is fully on screen.
-                const last = await page.locator(MAGNET_CARD).boundingBox();
+                const last = await page.locator(MARBLE_CARD).boundingBox();
                 expect(last.y + last.height).toBeLessThanOrEqual(viewport.height + 1);
                 expect(last.y).toBeGreaterThanOrEqual(0);
                 // and back at the top the heading is still reachable.
@@ -79,7 +80,7 @@ test.describe('Toy selector', () => {
 
             test('every card is tappable at this size', async ({ page }) => {
                 await gotoSelector(page);
-                for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD]) {
+                for (const sel of [SANDBOX_CARD, ORRERY_CARD, GLOBE_CARD, ATOMS_CARD, MUSIC_CARD, LIGHT_CARD, MAGNET_CARD, MARBLE_CARD]) {
                     const card = page.locator(sel);
                     await card.scrollIntoViewIfNeeded();
                     const box = await card.boundingBox();
@@ -100,6 +101,7 @@ test.describe('Toy selector', () => {
         ['Music Table', MUSIC_CARD, /\/music$/],
         ['Light Table', LIGHT_CARD, /\/light$/],
         ['Magnet Table', MAGNET_CARD, /\/magnet$/],
+        ['Marble Table', MARBLE_CARD, /\/marble$/],
     ];
     for (const [name, sel, url] of targets) {
         test(`${name} card activates by click`, async ({ page }) => {
@@ -140,5 +142,7 @@ test.describe('Toy selector', () => {
         await expect(page.locator(LIGHT_CARD)).toBeFocused();
         await page.keyboard.press('Tab');
         await expect(page.locator(MAGNET_CARD)).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator(MARBLE_CARD)).toBeFocused();
     });
 });

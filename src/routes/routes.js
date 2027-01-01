@@ -25,6 +25,7 @@ export class AppRoutes {
         this.musicToy = null;
         this.lightToy = null;
         this.magnetToy = null;
+        this.marbleToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -99,6 +100,11 @@ export class AppRoutes {
         this.router.addRoute('/magnet', () => {
             if (!this.toyAccess.canOpen('magnet')) { this.router.replace('/'); return; }
             this.showMagnetScreen();
+        });
+
+        this.router.addRoute('/marble', () => {
+            if (!this.toyAccess.canOpen('marble')) { this.router.replace('/'); return; }
+            this.showMarbleScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -338,6 +344,23 @@ export class AppRoutes {
         }
     }
 
+    async showMarbleScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'marble';
+        document.title = 'ToddleToy – Marble Table';
+        try {
+            if (!this.marbleToy) {
+                const { MarbleTable } = await import('../toys/marble/MarbleTable.js');
+                if (this.router.getCurrentRoute() !== '/marble') return;
+                if (!this.marbleToy) this.marbleToy = new MarbleTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/marble') this.marbleToy.show();
+        } catch (err) {
+            console.error('Marble Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/marble') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -379,6 +402,9 @@ export class AppRoutes {
                 break;
             case 'magnet':
                 if (this.magnetToy) this.magnetToy.hide();
+                break;
+            case 'marble':
+                if (this.marbleToy) this.marbleToy.hide();
                 break;
         }
     }

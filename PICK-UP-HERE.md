@@ -17,6 +17,10 @@
 
 - Standalone /magnet toy, reversible magnetic pucks, steel and nonmagnetic wood, bounded qualitative fixed-step magnetic model, add/reset, keyboard and multi-touch. Open preview, future Plus candidate. No active pricing or free-tier changes.
 
+## Marble Table (v2.30.0 candidate)
+
+- Standalone /marble toy; ramps, funnels, bumpers, drag/rotate/remove, gravity, circle and segment contacts. Reusable pure physics module, 24 balls and 16 pieces maximum. Open preview, future Plus candidate. No live commerce changes.
+
 ## Commercial release direction (Marvin, 2026-12-30)
 
 - Product name remains ToddleToy; endorsement: Part of the Bitstream Family.

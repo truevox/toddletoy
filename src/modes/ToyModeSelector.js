@@ -127,6 +127,9 @@ export class ToyModeSelector {
             { mode: 'magnet', emoji: '🧲', title: 'Magnet Table',
               desc: 'Flip magnets, pull steel and push magnetic poles apart!',
               borderColor: '#F09A9A', bgColor: '#4b3449' },
+            { mode: 'marble', emoji: '🔴', title: 'Marble Table',
+              desc: 'Build ramps and funnels, then watch your marbles roll!',
+              borderColor: '#F7C773', bgColor: '#4b4032' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -248,6 +251,9 @@ export class ToyModeSelector {
                 break;
             case 'magnet':
                 this.router.navigate('/magnet');
+                break;
+            case 'marble':
+                this.router.navigate('/marble');
                 break;
         }
     }

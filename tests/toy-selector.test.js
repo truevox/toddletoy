@@ -26,7 +26,7 @@ describe('ToyModeSelector', () => {
 
     test('the existing toys have coherent table names', () => {
         expect([...cards].map(c => c.getAttribute('aria-label').split('.')[0])).toEqual([
-            'Play Table', 'Space Table', 'Globe Table', 'Atomic Table', 'Music Table', 'Light Table', 'Magnet Table'
+            'Play Table', 'Space Table', 'Globe Table', 'Atomic Table', 'Music Table', 'Light Table', 'Magnet Table', 'Marble Table'
         ]);
     });
 
@@ -41,13 +41,14 @@ describe('ToyModeSelector', () => {
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    test('keyboard Enter/Space still activate; all seven toys are reachable', () => {
+    test('keyboard Enter/Space still activate; all eight toys are reachable', () => {
         cards[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[2].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
         cards[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[4].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[5].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         cards[6].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe', '/atoms', '/music', '/light', '/magnet']);
+        cards[7].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(router.navigate.mock.calls.map(c => c[0])).toEqual(['/orrery', '/globe', '/atoms', '/music', '/light', '/magnet', '/marble']);
     });
 });
