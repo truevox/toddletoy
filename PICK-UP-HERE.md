@@ -5,9 +5,9 @@
 
 - The existing Toddler Sandbox is now named Play Table in the UI. Internal sandbox mode key, /toy, /config, /admin, and persisted settings stay unchanged; no new restrictions. The other existing toys are Space Table (/orrery), Globe Table (/globe) and Atomic Table (/atoms). Sand Table is a separate future toy (issue #27).
 
-## Music Table (v2.27.0 candidate)
+## Music Table (v2.30.3 polish candidate)
 
-- Standalone lazy-loaded /music toy: xylophone, bells, drums, tap/slide and keyboard, reused synthesized audio engine, parent mute/volume. Preview access remains open, commercial Plus candidate. No payment or existing free-tier change.
+- Standalone lazy-loaded /music toy: xylophone, bells, pentatonic piano, drums, optional eight-beat repeat, tap/slide and keyboard, reused synthesized audio engine, parent mute/volume. Preview access remains open, commercial Plus candidate. No payment or existing free-tier change.
 
 ## Light Table (v2.28.0 candidate)
 

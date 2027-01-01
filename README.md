@@ -62,7 +62,7 @@ A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit alo
 
 ### 🎵 Music Table
 
-Tap or slide across colorful xylophone and bell pads, or play four percussion sounds. The pitched instruments use the same gentle pentatonic scale as Play Table. Multiple fingers can play together; sound follows parent volume and mute settings. No songs to complete, scores, recording or microphone.
+Tap or slide across colorful xylophone bars, bells, pentatonic piano keys, or play four percussion sounds. Optional Repeat mode loops your notes in eight gentle beats; Clear or leaving the instrument stops it. The pitched instruments use the same gentle pentatonic scale as Play Table. Multiple fingers can play together; sound follows parent volume and mute settings. No songs to complete, scores, recording or microphone.
 
 ### 🌈 Light Table
 

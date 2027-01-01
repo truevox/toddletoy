@@ -5,6 +5,7 @@ import { noteFreq, noteName } from '../../game/audio/Scale.js';
 export const INSTRUMENTS = Object.freeze([
     { id: 'marimba', name: 'Xylophone', icon: '🎹', count: 8 },
     { id: 'bells', name: 'Bells', icon: '🔔', count: 8 },
+    { id: 'piano', name: 'Piano', icon: '🎹', count: 8 },
     { id: 'drums', name: 'Drums', icon: '🥁', count: 4 }
 ]);
 const DRUM_NAMES = ['Low drum', 'High drum', 'Shaker', 'Cymbal'];
@@ -16,7 +17,8 @@ export function musicSound(bank, index) {
     if (!instrument || !Number.isInteger(index) || index < 0 || index >= instrument.count) return null;
     const ctx = { kind: bank, noteIndex: index, pan: 0, priority: 3 };
     const f = noteFreq(index);
-    if (bank === 'marimba') return build('music', ctx, 0.40, noteParts('emoji', f, { decayScale: 0.65 }));
+    if (bank === 'marimba') return build('music', ctx, 0.40, noteParts('emoji', f, { decayScale: 0.75 }));
+    if (bank === 'piano') return build('music', ctx, 0.36, noteParts('letter', f, { decayScale: 1.4, bright:true }));
     if (bank === 'bells') return build('music', ctx, 0.36, noteParts('number', f));
     const parts = [
         [sweep('sine', [[0, 125], [1, 52]], 1, 0.004, 0.22)],

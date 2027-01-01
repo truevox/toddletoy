@@ -79,3 +79,39 @@ test('two real touch contacts can play independently and cancel cleanly', async 
         await expect.poll(()=>page.evaluate(()=>window.appRoutes.musicToy.pointers.size)).toBe(0);
     }finally{await session.detach();}
 });
+
+test('polished instrument shapes, loop playback and cleanup',async({page})=>{
+    await page.goto('/music');const root=page.locator('#music-table');await expect(root).toBeVisible();
+    const pads=root.locator('.mt-pad');
+    await root.getByRole('button',{name:'Piano',exact:true}).click();
+    await expect(pads).toHaveCount(8);
+    await expect(root.locator('.mt-pads')).toHaveAttribute('data-bank','piano');
+    await root.getByRole('button',{name:'Repeat your notes'}).click();
+    await pads.first().click();
+    await page.waitForFunction(()=>window.appRoutes.musicToy.engine?.ctx?.state==='running');
+    await expect.poll(()=>page.evaluate(()=>window.appRoutes.musicToy.loop.slots.some(s=>s.size>0))).toBe(true);
+    await expect.poll(()=>page.evaluate(()=>window.appRoutes.musicToy.engine.hasOwner('music-loop')),{timeout:6000,intervals:[50,100,100]}).toBe(true);
+    await root.getByRole('button',{name:'Clear musical loop'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.musicToy.loopTimer)).toBeNull();
+    expect(await page.evaluate(()=>window.appRoutes.musicToy.engine.hasOwner('music-loop'))).toBe(false);
+    await root.getByRole('button',{name:'Repeat your notes'}).click();await pads.nth(2).click();
+    await root.getByRole('button',{name:'Bells',exact:true}).click();
+    expect(await page.evaluate(()=>window.appRoutes.musicToy.loopTimer)).toBeNull();
+    await root.getByRole('button',{name:'Repeat your notes'}).click();await pads.nth(2).click();
+    await root.getByRole('button',{name:'Back to toy box'}).click();
+    expect(await page.evaluate(()=>window.appRoutes.musicToy.loopTimer)).toBeNull();
+    expect(await page.evaluate(()=>window.appRoutes.musicToy.engine)).toBeNull();
+});
+
+test('all four instruments and loop controls fit compact portrait and landscape',async({page})=>{
+    for(const vp of [{width:393,height:851},{width:851,height:393}]){
+        await page.setViewportSize(vp);await page.goto('/music');
+        const root=page.locator('#music-table');await expect(root).toBeVisible();
+        for(const name of ['Xylophone','Bells','Piano','Drums']){
+            await root.getByRole('button',{name,exact:true}).click();
+            for(const b of await root.locator('.mt-pad,.mt-loop-tools button').all()){
+                const r=await b.boundingBox();expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.y+r.height).toBeLessThanOrEqual(vp.height+1);
+            }
+        }
+    }
+});

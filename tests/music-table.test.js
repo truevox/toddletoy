@@ -56,3 +56,9 @@ describe('Music Table', () => {
         expect(engine.play).not.toHaveBeenCalled();
     });
 });
+
+test('piano voice is distinct from xylophone and stays bounded',()=>{
+    const a=musicSound('marimba',2),b=musicSound('piano',2);
+    expect(b.parts).not.toEqual(a.parts);expect(b.level).toBeLessThanOrEqual(.4);
+    expect(b.dur).toBeLessThan(2);
+});
