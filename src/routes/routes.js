@@ -27,6 +27,7 @@ export class AppRoutes {
         this.magnetToy = null;
         this.marbleToy = null;
         this.sandToy = null;
+        this.buildingToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -111,6 +112,11 @@ export class AppRoutes {
         this.router.addRoute('/sand', () => {
             if (!this.toyAccess.canOpen('sand')) { this.router.replace('/'); return; }
             this.showSandScreen();
+        });
+
+        this.router.addRoute('/building', () => {
+            if (!this.toyAccess.canOpen('building')) { this.router.replace('/'); return; }
+            this.showBuildingScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -384,6 +390,23 @@ export class AppRoutes {
         }
     }
 
+    async showBuildingScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'building';
+        document.title = 'ToddleToy – Building Table';
+        try {
+            if (!this.buildingToy) {
+                const { BuildingTable } = await import('../toys/building/BuildingTable.js');
+                if (this.router.getCurrentRoute() !== '/building') return;
+                if (!this.buildingToy) this.buildingToy = new BuildingTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/building') this.buildingToy.show();
+        } catch (err) {
+            console.error('Building Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/building') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -431,6 +454,9 @@ export class AppRoutes {
                 break;
             case 'sand':
                 if (this.sandToy) this.sandToy.hide();
+                break;
+            case 'building':
+                if (this.buildingToy) this.buildingToy.hide();
                 break;
         }
     }
