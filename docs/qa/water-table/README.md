@@ -1,0 +1,2 @@
+# Water Table — actual production-build browser evidence
+Source commit 8425ddbeadf36d31aa6bc0f6c7ff6366839d8553, v2.34.0, PR #47. Silent 960×540, 12.08-second video and screenshot of actual pointer-drawn dams and channels, poured water, boat and duck. 57 focused unit and 71 applicable desktop/mobile Chromium browser checks passed (one desktop-only touch skip). Conservative qualitative 64×44 grid, not a calibrated fluid solver; dams built on dry cells. No physical-device or child playtest. Evidence-only branch; do not merge media into app.
