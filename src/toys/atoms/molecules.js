@@ -17,6 +17,12 @@ export const KNOWN = {
   h2o2: ['OOHH', [[0, 1, 1], [0, 2, 1], [1, 3, 1]]],
   c2h4: ['CCHHHH', [[0, 1, 2], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1]]],
   ethanol: ['CCOHHHHHH', [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [1, 6, 1], [1, 7, 1], [2, 8, 1]]],
+  acetylene: ['CCHH', [[0,1,3],[0,2,1],[1,3,1]]],
+  ethane: ['CCHHHHHH', [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1],[1,7,1]]],
+  formaldehyde: ['COHH', [[0,1,2],[0,2,1],[0,3,1]]],
+  methanol: ['COHHHH', [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1]]],
+  dimethylEther: ['COCHHHHHH', [[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[2,6,1],[2,7,1],[2,8,1]]],
+  methylamine: ['CNHHHHH', [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1]]],
 };
 
 /** Canonical text for a tree of `nodes` = Map id -> { el, bonds: Map id -> order }. */
@@ -50,3 +56,23 @@ export function identify(g, ids) {
   if (!isComplete(g, ids) || ids.length > 9) return null;
   return BY_SIGNATURE.get(signature(g.atoms, ids)) || null;
 }
+
+/** Hill-system formula for the connected atoms, regardless of identification.
+ *  A formula is a composition, not evidence that a structure is stable.
+ */
+export function formulaFor(g, ids) {
+  const counts = new Map();
+  for (const id of ids) {
+    const el = g.atoms.get(id)?.el;
+    if (el) counts.set(el, (counts.get(el) || 0) + 1);
+  }
+  const order = [...counts.keys()].sort();
+  if (counts.has('C')) {
+    order.splice(order.indexOf('C'), 1);
+    if (counts.has('H')) { order.splice(order.indexOf('H'), 1); order.unshift('H'); }
+    order.unshift('C');
+  }
+  return order.map(el => el + (counts.get(el) === 1 ? '' : counts.get(el))).join('');
+}
+
+export const displayFormula = formula => formula.replace(/[0-9]/g, digit => '₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);

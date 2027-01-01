@@ -11,6 +11,7 @@ import { Effects, drawGlow } from './fx.js';
 import { AtomAudio } from './audio.js';
 import { buildUI } from './ui.js';
 import { labelFor, spokenNames } from './names.js';
+import { displayFormula } from './molecules.js';
 import { enabledLanguages } from '../globe-intl.js';
 import { speakText, cancelSpeech } from '../toy-speech.js';
 
@@ -175,17 +176,18 @@ export class AtomsToy {
 
   /** What a finished molecule does: the same every time. */
   _celebrate(key, ids) {
-    if (!key) { this.audio.hum(); return; }
+    const m = this.world.finished(ids[0]);
+    if (!key) { this.audio.hum(); if (this.ui && m) this.ui.live.textContent = 'Unidentified structure — ' + m.formula; return; }
     this.effects.add(key, ids);
     this.audio.became(key);
     if (key === 'h2' && !this.reduced) this.world.float(ids, 9);
-    this._say(key);
+    this._say(key, m?.formula);
   }
 
-  _say(key) {
+  _say(key, formula) {
     const names = spokenNames(key, this.configManager);
     names.forEach((n, i) => speakText(this.configManager, n.text, 1.1, n.lang, i > 0));
-    if (this.ui) this.ui.live.textContent = labelFor(key, this.configManager);
+    if (this.ui) this.ui.live.textContent = labelFor(key, this.configManager) + (formula ? ' — ' + formula : '');
   }
 
   _tapAtom(id) {
@@ -284,6 +286,7 @@ export class AtomsToy {
       atoms: [...world.bodies.values()].map(b => ({ id: b.id, el: world.el(b.id), x: b.x, y: b.y })),
       holds: world.sim.holds.map(h => [h.a.id, h.b.id, h.order]),
       finished: [...world.done.values()].filter(m => m.wait <= 0).map(m => m.key || 'unnamed'),
+      identified: [...world.done.values()].filter(m => m.wait <= 0).map(m => ({ key:m.key, formula:m.formula, text:displayFormula(m.formula) })),
     };
   }
 }

@@ -4,7 +4,7 @@
  */
 import { createGraph, addAtom, removeAtom, component, components, isComplete, meeting, meet,
   breakBond, freeHands } from './rules.js';
-import { identify } from './molecules.js';
+import { identify, formulaFor } from './molecules.js';
 import { Sim, makeBody, STEP, REST, key } from './physics.js';
 import { SOFT_LIMIT } from './layout.js';
 
@@ -213,7 +213,7 @@ export class World {
       const sig = ids.map(i => `${i}:${[...this.graph.atoms.get(i).bonds].sort((p, q) => p[0] - q[0]).join('.')}`).join('|');
       now.add(sig);
       if (!this.done.has(sig)) {
-        this.done.set(sig, { ids, key: identify(this.graph, ids), wait: CONTENT_AFTER });
+        this.done.set(sig, { ids, key: identify(this.graph, ids), formula: formulaFor(this.graph, ids), wait: CONTENT_AFTER });
       }
     }
     for (const sig of this.done.keys()) if (!now.has(sig)) this.done.delete(sig);

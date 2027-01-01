@@ -115,13 +115,13 @@ describe('recognition is by structure', () => {
     expect(build(els, holds)).toBe(key);
   });
 
-  test('dimethyl ether has the atoms of ethanol but is not ethanol', () => {
-    expect(build('COCHHHHHH', [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1]])).toBeNull();
+  test('dimethyl ether has the atoms of ethanol but is identified separately', () => {
+    expect(build('COCHHHHHH', [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1]])).toBe('dimethylEther');
   });
 
   test('a free hand means not yet; other complete shapes have no name', () => {
     expect(build('OH', [[0, 1, 1]])).toBeNull();
-    expect(build('CCHH', [[0, 1, 3], [0, 2, 1], [1, 3, 1]])).toBeNull();
+    expect(build('NNHHHH', [[0,1,1],[0,2,1],[0,3,1],[1,4,1],[1,5,1]])).toBeNull();
   });
 });
 

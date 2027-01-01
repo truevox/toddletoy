@@ -36,6 +36,16 @@ export const NAMES = {
   ethanol: row(['Ethanol', 'Etanol', '乙醇', 'इथेनॉल', 'إيثانول', 'Éthanol', 'ইথানল', 'Etanol', 'Этанол', 'Etanol', 'Etanolo']),
 };
 
+// New structural matches use verified English names until translated.
+Object.assign(NAMES, {
+  acetylene: { en: 'Acetylene' },
+  ethane: { en: 'Ethane' },
+  formaldehyde: { en: 'Formaldehyde' },
+  methanol: { en: 'Methanol' },
+  dimethylEther: { en: 'Dimethyl ether' },
+  methylamine: { en: 'Methylamine' },
+});
+
 export const nameOf = (key, code) => NAMES[key]?.[code] || NAMES[key]?.en || '';
 
 /** The name to show: in the first enabled language. */
@@ -43,8 +53,9 @@ export const labelFor = (key, configManager) => nameOf(key, enabledLanguages(con
 
 /** [{ text, lang }] to say, one per enabled language that has a voice. */
 export function spokenNames(key, configManager) {
+  const seen = new Set();
   return speakableLanguages(configManager).map(code => ({
     text: nameOf(key, code),
     lang: NAMES[key]?.[code] ? SPEECH_LANG[code] : 'en-US',
-  }));
+  })).filter(n => { const id = n.lang + ':' + n.text; if (seen.has(id)) return false; seen.add(id); return true; });
 }

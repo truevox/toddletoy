@@ -98,9 +98,16 @@ test.describe('Atoms toy', () => {
     test('hydrogen and oxygen become water, named once and again on a tap', async ({ page, context }) => {
         const errors = collectErrors(page);
         await open(page, context);
+        await page.evaluate(()=>{
+            const ctx=window.appRoutes.atomsToy.ctx,fill=ctx.fillText.bind(ctx);
+            window.__atomLabels=[];
+            ctx.fillText=(text,...args)=>{if(window.__atomLabels.length<20000)window.__atomLabels.push(String(text));return fill(text,...args);};
+        });
         const { o } = await makeWater(page);
+        await expect.poll(()=>page.evaluate(()=>window.__atomLabels.includes('H₂O'))).toBe(true);
         expect((await snap(page)).holds).toHaveLength(2);
-        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('Water');
+        await expect(page.locator('#atoms-toy [aria-live]')).toHaveText('Water — H2O');
+        expect((await snap(page)).identified).toEqual([{key:'h2o',formula:'H2O',text:'H₂O'}]);
         expect((await said(page)).filter(t => t === 'Water')).toHaveLength(1);
         expect(await said(page)).toContain('Agua');
         const now = await atom(page, o.id);

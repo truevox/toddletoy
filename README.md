@@ -76,6 +76,10 @@ Drag reversible magnetic pucks, flip north and south faces, and explore attracti
 
 Build a side-view marble run with movable and rotatable ramps, curved tracks, funnels and bumpers. Drop marbles, drag them, watch gravity and collisions, and freely add, remove or reset pieces. Send marbles back to the top or turn on continuous return. Gentle synthesized collision chimes follow parent audio settings. Fixed-step circle-and-segment physics; no score or finish line.
 
+### Molecule identification
+
+Atomic Table recognizes 16 exact connected bond structures, including water, methane, ethane, acetylene, methanol, formaldehyde, methylamine and dimethyl ether. Finished structures show their name and chemical formula; unfamiliar ones show Unidentified and their composition, not a guessed chemical identity. Ethanol and dimethyl ether share C₂H₆O but are distinguished by their bonds. The six new names currently use English fallback in other languages. The valence-based toy does not model chemical reaction conditions or stability.
+
 ## Preview access
 
 All eight tables are currently playable without payment. Play and Globe are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
