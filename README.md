@@ -60,6 +60,10 @@ Throw a comet: drag one out of its tray and flick it. The Sun's pull bends its p
 
 A fourth toy, at `/atoms`, with its own card on the selector. Four balls sit along the bottom: hydrogen, with one hand; oxygen, with two; nitrogen, with three; and carbon, with four. Drag balls out and bring two together. Free hands reach out and clasp with a click. When every hand is holding and the group is a known molecule, such as water, carbon dioxide or methane, it turns into that molecule and its name is said. Pull an atom away firmly and its hands let go.
 
+### 🎵 Music Table
+
+Tap or slide across colorful xylophone and bell pads, or play four percussion sounds. The pitched instruments use the same gentle pentatonic scale as Play Table. Multiple fingers can play together; sound follows parent volume and mute settings. No songs to complete, scores, recording or microphone.
+
 ## Design principles
 
 - **For non-readers.** Every interaction works without reading; text and facts are there for older children and adults.
@@ -79,7 +83,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 

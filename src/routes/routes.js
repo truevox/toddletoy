@@ -22,6 +22,7 @@ export class AppRoutes {
         this.orreryToy = null;
         this.globeToy = null;
         this.atomsToy = null;
+        this.musicToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -81,6 +82,11 @@ export class AppRoutes {
                 return;
             }
             this.showAtomsScreen();
+        });
+
+        this.router.addRoute('/music', () => {
+            if (!this.toyAccess.canOpen('music')) { this.router.replace('/'); return; }
+            this.showMusicScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -269,6 +275,23 @@ export class AppRoutes {
         this.atomsToy.show();
     }
 
+    async showMusicScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'music';
+        document.title = 'ToddleToy – Music Table';
+        try {
+            if (!this.musicToy) {
+                const { MusicTable } = await import('../toys/music/MusicTable.js');
+                if (this.router.getCurrentRoute() !== '/music') return;
+                if (!this.musicToy) this.musicToy = new MusicTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/music') this.musicToy.show();
+        } catch (err) {
+            console.error('Music Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/music') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -301,6 +324,9 @@ export class AppRoutes {
                 break;
             case 'atoms':
                 if (this.atomsToy) this.atomsToy.hide();
+                break;
+            case 'music':
+                if (this.musicToy) this.musicToy.hide();
                 break;
         }
     }

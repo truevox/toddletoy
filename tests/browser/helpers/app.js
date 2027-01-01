@@ -2,7 +2,7 @@
  * Shared helpers for the ToddleToy Playwright suite.
  *
  * Navigation model (see src/routes/routes.js):
- *   /          toy selector  (#toy-mode-selector, four cards)
+ *   /          toy selector  (#toy-mode-selector, five cards)
  *   /config    parent config (#config-screen) -> "START PLAYING" -> /toy
  *   /toy       Phaser sandbox (#game-container > canvas); locked, hold-to-exit
  *   /admin     config, always shown
@@ -14,6 +14,7 @@ export const SANDBOX_CARD = '#toy-mode-selector [aria-label*="Play Table"]';
 export const ORRERY_CARD = '#toy-mode-selector [aria-label*="Space Table"]';
 export const GLOBE_CARD = '#toy-mode-selector [aria-label*="Globe Table"]';
 export const ATOMS_CARD = '#toy-mode-selector [aria-label*="Atomic Table"]';
+export const MUSIC_CARD = '#toy-mode-selector [aria-label*="Music Table"]';
 export const START_BUTTON = 'button:has-text("START PLAYING")';
 
 // Headless Chromium has no speech voices, so every utterance errors instantly.

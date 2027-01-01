@@ -1,10 +1,10 @@
 /** Product catalog and UI availability only; not proof of purchase.
- * The live preview deliberately exposes all four toys. A future commerce
+ * The live preview deliberately exposes all current toys. A future commerce
  * controller must supply verified ownership before opting out of preview.
  * Never accept ownership from a query parameter or an editable storage flag.
  */
 const FREE = Object.freeze(['sandbox']);
-const ALL = Object.freeze([...FREE, 'orrery', 'globe', 'atoms']);
+const ALL = Object.freeze([...FREE, 'orrery', 'globe', 'atoms', 'music']);
 
 export function createToyAccess({ preview = true, plusOwned = false } = {}) {
     const modes = preview === true || plusOwned === true ? ALL : FREE;

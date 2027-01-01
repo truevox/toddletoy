@@ -1,7 +1,7 @@
 import { createToyAccess } from './ToyAccess.js';
 
 // Phones, either way up: smaller cards with the picture beside the words, so
-// all four toys are on screen at once. (!important beats the inline styles.)
+// the toy cards stay compact and reachable. (!important beats the inline styles.)
 const COMPACT_CSS = `
 @media (max-width: 600px), (max-height: 500px) {
   #toy-mode-selector { padding: 10px !important; }
@@ -98,7 +98,7 @@ export class ToyModeSelector {
 
         const grid = document.createElement('div');
         grid.className = 'toy-grid';
-        // Four cards: two by two where there is room, else one column.
+        // Responsive catalog: two columns where there is room, else one.
         grid.style.cssText = `
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(max(260px, 40%), 100%), 1fr));
@@ -118,6 +118,9 @@ export class ToyModeSelector {
             { mode: 'atoms',   emoji: '⚛️', title: 'Atomic Table',
               desc: 'Balls with hands. See what they turn into when they hold on!',
               borderColor: '#B46CE0', bgColor: '#35154a' },
+            { mode: 'music', emoji: '🎵', title: 'Music Table',
+              desc: 'Tap and slide to play xylophone, bells and drums!',
+              borderColor: '#F2A9D3', bgColor: '#4b2c55' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -230,6 +233,9 @@ export class ToyModeSelector {
                 break;
             case 'atoms':
                 this.router.navigate('/atoms');
+                break;
+            case 'music':
+                this.router.navigate('/music');
                 break;
         }
     }
