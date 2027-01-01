@@ -1,0 +1,2 @@
+# Building Table — actual production-build browser evidence
+Source commit e288543749ddbd93f222fc84cafcf6c76a855ab5, v2.33.0, PR #46. Silent 960×540 video and screenshot: actual pointer placement, stacking and tumble. Initial 50 focused unit and 67 applicable browser checks passed; roof orientation correction passed all four focused model tests and all five applicable Building browser checks (desktop-only touch skip). Existing Phaser-bundled Matter solver. No physical-device or child playtest. Evidence-only branch; do not merge media into app.
