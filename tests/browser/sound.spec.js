@@ -163,9 +163,10 @@ test.describe('sound', () => {
         expect(c.pageErrors).toEqual([]);
     });
 
-    test('removing an object plays a pop; so does auto-cleanup; a reset is silent', async ({ page, context }) => {
+    test('removing an object plays a pop; so does auto-cleanup; a reset is silent', async ({ page }) => {
         await enterSandbox(page);
-        await spawnAt(page, 0.3, 0.4);
+        await page.evaluate(() => { window.appRoutes.getGameScene().selectSpawnType = () => 'shapes'; });
+        await tapSpawn(page, 0.3, 0.4); // real gesture unlocks the audio context
         await page.evaluate(() => { const s = window.appRoutes.getGameScene(); s.removeObject(s.objects[0]); });
         expect((await log(page, 'pop')).length).toBe(1);
         const before = (await log(page)).length;
@@ -176,11 +177,26 @@ test.describe('sound', () => {
         expect((await log(page)).length).toBe(before + 2);        // just the two spawns
     });
 
-    test('auto-cleanup of an idle object pops', async ({ page, context }) => {
-        await seedConfig(context, { advanced: { autoCleanup: { enabled: true, timeoutSeconds: 5 } } });
+    test('auto-cleanup of an idle object pops', async ({ page }) => {
         await enterSandbox(page);
-        await tapSpawn(page, 0.5, 0.5);
-        await expect.poll(async () => (await log(page, 'pop')).length, { timeout: 20000, intervals: [500] }).toBe(1);
+        await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            s.selectSpawnType = () => 'shapes';
+            s.configManager.config.advanced.autoCleanup = { enabled: true, timeoutSeconds: 5 };
+            s.autoCleanupManager.updateAutoCleanupConfig();
+        });
+        await tapSpawn(page, 0.5, 0.5); // real gesture unlocks audio; forced shape is not a kept toy
+        await page.waitForFunction(() => {
+            const s = window.appRoutes.getGameScene(), o = s.objects.at(-1);
+            return o && !s.speechManager.isObjectSpeaking(o);
+        });
+        const config = await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            s.objects.at(-1).lastTouchedTime = Date.now() - 5500;
+            return { enabled: s.autoCleanupManager.isEnabled(), timeout: s.autoCleanupManager.getTimeout() };
+        });
+        expect(config).toEqual({ enabled: true, timeout: 5000 });
+        await expect.poll(async () => (await log(page, 'pop')).length, { timeout: 5000, intervals: [100, 250, 500] }).toBe(1);
     });
 
     test('notes end by themselves; exiting the toy leaves nothing sounding', async ({ page }) => {

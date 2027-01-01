@@ -167,3 +167,80 @@ export async function flick(page, from, to, { steps = 3, stepMs = 15 } = {}) {
         s.events.emit('input:pointerUp', { x: to.x, y: to.y, id: 0 });
     }, [from, to, steps, stepMs]);
 }
+
+/** Hold a genuinely empty canvas point until the spawned thing is inside a growing bubble. */
+export async function holdFreeSpot(page) {
+    await waitForSpawnReady(page);
+    const spot = await page.evaluate(() => {
+        const s = window.appRoutes.getGameScene();
+        const { width: W, height: H } = s.debugSnapshot(), margin = 60;
+        let best = null;
+        for (let gy = 0; gy < 14; gy++) for (let gx = 0; gx < 8; gx++) {
+            const x = margin + (gx + 0.5) * ((W - 2 * margin) / 8);
+            const y = margin + (gy + 0.5) * ((H - 2 * margin) / 14);
+            // Keep clear of the persistent top-right hold-to-exit control.
+            if (x > W - 90 && y < 90) continue;
+            if (s.getObjectUnderPointer(x, y)) continue;
+            const distance = Math.min(1e9, ...s.objects.map(o => Math.hypot(o.x - x, o.y - y)));
+            if (!best || distance > best.distance) best = { x, y, fx: x / W, fy: y / H, distance };
+        }
+        return best;
+    });
+    if (!spot) throw new Error('no free spot available for a bubble hold');
+    const before = await page.evaluate(() => {
+        const s = window.appRoutes.getGameScene();
+        s.__holdFreeSpotOriginalSelectSpawnType = s.selectSpawnType;
+        s.selectSpawnType = () => 'shapes';
+        if (s.combine) {
+            s.__holdFreeSpotOriginalLuckySpawnType = s.combine.luckySpawnType;
+            s.combine.luckySpawnType = () => null;
+        }
+        return s.objects.map(o => o.id);
+    });
+    const point = await canvasPoint(page, spot.fx, spot.fy);
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    try {
+        await page.waitForFunction(ids => window.appRoutes.getGameScene().objects.some(o => !ids.includes(o.id)), before, { timeout: 6000 });
+        const id = await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            const spawned = s.objects.at(-1);
+            s.selectSpawnType = s.__holdFreeSpotOriginalSelectSpawnType;
+            delete s.__holdFreeSpotOriginalSelectSpawnType;
+            if (s.combine && s.__holdFreeSpotOriginalLuckySpawnType) {
+                s.combine.luckySpawnType = s.__holdFreeSpotOriginalLuckySpawnType;
+                delete s.__holdFreeSpotOriginalLuckySpawnType;
+            }
+            return spawned.id;
+        });
+        try {
+            await expect.poll(() => page.evaluate(id => window.appRoutes.getGameScene().playthings.modules
+                .find(m => m.id === 'bubbles').list.some(b => b.thing?.id === id && b.growing), id),
+            { timeout: 5000 }).toBe(true);
+        } catch (error) {
+            const debug = await page.evaluate(id => {
+                const s = window.appRoutes.getGameScene(), m = s.playthings.modules.find(x => x.id === 'bubbles');
+                return { pointerIds: s.pointerRegistry.ids(), pointer0: s.pointerRegistry.get(0),
+                    object: s.objects.find(o => o.id === id), enabled: s.playthings.enabled(),
+                    owned: s.playthings.owns(s.objects.find(o => o.id === id)),
+                    bubbles: m.list.map(b => ({ thing: b.thing?.id, growing: b.growing })) };
+            }, id);
+            throw new Error('bubble did not start: ' + JSON.stringify(debug));
+        }
+        await page.waitForTimeout(250);
+        return id;
+    } finally {
+        await page.mouse.up();
+        await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            if (s.__holdFreeSpotOriginalSelectSpawnType) {
+                s.selectSpawnType = s.__holdFreeSpotOriginalSelectSpawnType;
+                delete s.__holdFreeSpotOriginalSelectSpawnType;
+            }
+            if (s.combine && s.__holdFreeSpotOriginalLuckySpawnType) {
+                s.combine.luckySpawnType = s.__holdFreeSpotOriginalLuckySpawnType;
+                delete s.__holdFreeSpotOriginalLuckySpawnType;
+            }
+        });
+    }
+}

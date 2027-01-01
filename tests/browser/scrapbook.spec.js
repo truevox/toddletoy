@@ -139,6 +139,11 @@ test.describe('Scrapbook', () => {
         await openBook(page);
         await expect(page.locator('.book-card')).toHaveCount(2);
         await page.locator('.book-close').click();
+        // The close animation removes the overlay asynchronously. Do not tap
+        // through its final transition frame on Mobile Chrome.
+        await expect(book(page)).toHaveCount(0);
+        await expect(button(page)).toBeVisible();
+        await expect.poll(() => paused(page)).toBe(false);
         await tapSpawn(page, 0.5, 0.5);
         expect(c.pageErrors).toEqual([]);
     });
