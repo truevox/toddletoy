@@ -84,9 +84,21 @@ Atomic Table recognizes 3,204 distinct exact connected bond structures using a g
 
 Draw trenches, pile hills and smooth a deformable sand surface. Place or move colored balls and watch them roll downhill, collide and settle. Terrain is a bounded 96×64 heightfield, not individual grains; no score, goals, timer or network service. Sand joins Play and Globe as a permanent free table.
 
+### Building Table
+
+Stack colorful rigid blocks, beams, pillars, triangular roofs and round pieces. Drag, rotate and tumble them under gravity. Uses the existing Matter.js solver bundled with Phaser (MIT; see public/building-physics-notice.txt); no additional runtime dependency.
+
+### Water Table
+
+Pour water downhill, build dams on dry ground, dig channels through dams, drain pools and float boats or ducks. A bounded conservative 64×44 surface-flow grid drives floating toys; qualitative water flow rather than a calibrated fluid simulation.
+
+### Machine Table
+
+Build little mechanisms with small and large meshing gears, pulleys, open belts, a hand crank, a motor and a spinning fan. Drag the crank to turn a gear train by hand, or start the motor and watch motion travel through the connected parts. Meshed gears reverse direction; an open belt carries rotation in the same direction, with speed changing by wheel size. A bounded kinematic model, not a calibrated engineering simulator.
+
 ## Preview access
 
-All nine tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet and Marble are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
+All twelve tables are currently playable without payment. Play, Globe and Sand are planned to remain free; Space, Atomic, Music, Light, Magnet, Marble, Building, Water and Machine are labeled Temporarily free ahead of the planned single Plus purchase. No checkout or trial countdown is active.
 
 ## Design principles
 
@@ -107,7 +119,7 @@ npm run dev
 
 The dev server runs at http://localhost:4001. Requires Node 20 or newer (the version CI and the Netlify build use).
 
-Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/marble` Marble Table · `/admin` settings (always shown, even if "skip this screen" is on).
+Routes: `/` toy selector · `/config` Play Table settings · `/toy` Play Table · `/orrery` Space Table · `/globe` Globe Table · `/atoms` Atomic Table · `/music` Music Table · `/light` Light Table · `/magnet` Magnet Table · `/marble` Marble Table · `/sand` Sand Table · `/building` Building Table · `/water` Water Table · `/machine` Machine Table · `/admin` settings (always shown, even if "skip this screen" is on).
 
 ## Development
 

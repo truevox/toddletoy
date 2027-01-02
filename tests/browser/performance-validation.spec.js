@@ -1,14 +1,28 @@
 import { test, expect } from '@playwright/test';
 import {
-    collectErrors, seedConfig, spawnForced, sceneSize, skipOnboarding, gotoSelector, enterSandbox, startPlaying, tapSpawn, objectCount,
+    collectErrors, seedConfig, skipOnboarding, gotoSelector, enterSandbox, startPlaying, tapSpawn, objectCount,
     waitForSpawnReady, SANDBOX_CARD,
 } from './helpers/app.js';
 import { tapFreeSpot, allowManyObjects } from './helpers/scene.js';
 
 /**
- * Performance and resource budgets. Budgets are deliberately generous (CI
- * boxes are slow); they catch order-of-magnitude regressions, not jitter.
+ * Performance and resource budgets. App work is timed inside the browser so
+ * Playwright/CDP round-trip latency is not mistaken for application latency.
  */
+
+async function instrumentSpawnDuration(page) {
+    await page.evaluate(() => {
+        const s = window.appRoutes.getGameScene();
+        const original = s.spawnAndAnnounce.bind(s);
+        s.spawnAndAnnounce = async (...args) => {
+            const start = performance.now();
+            try { return await original(...args); }
+            finally { window.__spawnAndAnnounceDuration = performance.now() - start; }
+        };
+    });
+}
+const spawnDuration = (page) => page.evaluate(() => window.__spawnAndAnnounceDuration);
+
 test.describe('Performance budgets', () => {
     test.beforeEach(async ({ context }) => {
         await skipOnboarding(context);
@@ -27,31 +41,78 @@ test.describe('Performance budgets', () => {
         const t1 = Date.now();
         await startPlaying(page);
         expect(Date.now() - t1).toBeLessThan(6000);
-        // interactive means the first tap spawns
-        const t2 = Date.now();
+        // Measure the actual spawn-and-announce work inside the browser. A wall-clock
+        // measurement around Playwright's click/wait also measures driver latency.
+        await instrumentSpawnDuration(page);
         await tapSpawn(page, 0.5, 0.5);
-        expect(Date.now() - t2).toBeLessThan(2000);
+        expect(await spawnDuration(page)).toBeLessThan(2000);
     });
 
     test('20 spawns produce exactly 20 objects within budget', async ({ page }) => {
         test.setTimeout(60000);
         const c = collectErrors(page);
         await enterSandbox(page);
-        const { width, height } = await sceneSize(page);
-        const start = Date.now();
-        // spawned through the scene: 20 big objects leave no free space for a tap to land on
-        // (tap -> spawn is covered by the sandbox spec; this one budgets the spawn path)
-        for (let i = 0; i < 20; i++) {
-            await spawnForced(page, width * (0.1 + 0.2 * (i % 5)), height * (0.15 + 0.23 * Math.floor(i / 5)), 'emoji');
-        }
-        expect(Date.now() - start).toBeLessThan(30000);
-        expect(await objectCount(page)).toBe(20);
+        // Batch the same production spawn method in one browser task. The previous
+        // per-object page.evaluate loop measured 20 CDP round trips as well as spawning.
+        const result = await page.evaluate(async () => {
+            const s = window.appRoutes.getGameScene(), { width, height } = s.debugSnapshot();
+            const start = performance.now();
+            for (let i = 0; i < 20; i++) {
+                await s.spawnObjectAt(width * (0.1 + 0.2 * (i % 5)), height * (0.15 + 0.23 * Math.floor(i / 5)), 'emoji');
+            }
+            return { elapsed: performance.now() - start, count: s.objects.length };
+        });
+        expect(result.elapsed).toBeLessThan(5000);
+        expect(result.count).toBe(20);
         expect(c.pageErrors).toEqual([]);
     });
 
-    test('the frame loop keeps running with many objects on screen', async ({ page }) => {
+    test('the frame loop keeps running with many objects on screen', async ({ page }, testInfo) => {
+        // Pin the compact phone case that exposed the capacity-dependent assertion.
+        if (testInfo.project.name === 'Mobile Chrome') {
+            await page.setViewportSize({ width: 393, height: 727 });
+        }
         await enterSandbox(page);
-        for (let i = 0; i < 12; i++) await tapFreeSpot(page);
+        // The suite normally lifts the object cap to 500 for unrelated load tests.
+        // Restore automatic screen capacity here so this regression actually tests
+        // the same mobile limit children encounter.
+        const configuredMax = await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            s.configManager.config.advanced.maxObjects = 0;
+            s.softPhysics.wake();
+            return s.softPhysics.maxObjects();
+        });
+        expect(configuredMax).toBe(0);
+        // The supported object count is screen- and content-dependent. In particular,
+        // the phone viewport can reach its calculated capacity before 12 objects.
+        // Fill to the live capacity rather than treating a correctly rejected 12th
+        // spawn as a browser-input failure.
+        await tapFreeSpot(page);
+        for (let i = 1; i < 12; i++) {
+            const { count, capacity } = await page.evaluate(() => {
+                const s = window.appRoutes.getGameScene();
+                return { count: s.objects.length, capacity: s.softPhysics.capacity() };
+            });
+            if (count >= capacity) break;
+            await tapFreeSpot(page);
+        }
+        const { loaded, capacity } = await page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            return { loaded: s.objects.length, capacity: s.softPhysics.capacity() };
+        });
+        // Eight is the desired load where the screen supports it. On a compact
+        // phone, large objects can correctly reduce automatic capacity to six or
+        // seven; compare against that live supported count instead of an impossible
+        // fixed target. Keep the frame-loop assertion active at every capacity.
+        const expectedLoad = Math.min(8, capacity);
+        if (capacity < 8) {
+            testInfo.annotations.push({
+                type: 'info',
+                description: `Automatic screen capacity is ${capacity}; load assertion uses the supported count ${expectedLoad}.`,
+            });
+        }
+        expect(loaded, `expected at least ${expectedLoad} objects at automatic capacity ${capacity}, got ${loaded}`)
+            .toBeGreaterThanOrEqual(expectedLoad);
         const fps = await page.evaluate(() => new Promise((resolve) => {
             let n = 0; const t0 = performance.now();
             const tick = () => { n++; if (performance.now() - t0 >= 1000) resolve(n); else requestAnimationFrame(tick); };
@@ -63,11 +124,25 @@ test.describe('Performance budgets', () => {
     test('rapid keyboard input is absorbed without errors or lag', async ({ page }) => {
         const c = collectErrors(page);
         await enterSandbox(page);
-        const start = Date.now();
-        for (const key of ['KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyX', 'KeyC']) {
-            await page.keyboard.press(key);
-        }
-        expect(Date.now() - start).toBeLessThan(2000);
+        const keys = ['KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyX', 'KeyC'];
+        const result = await page.evaluate((codes) => {
+            const scene = window.appRoutes.getGameScene();
+            const received = [];
+            const onKey = event => received.push(event.code);
+            scene.events.on('input:keyPress', onKey);
+            const start = performance.now();
+            for (const code of codes) {
+                const key = code.slice(3).toLowerCase();
+                const keyCode = key.toUpperCase().charCodeAt(0);
+                window.dispatchEvent(new KeyboardEvent('keydown', { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+                window.dispatchEvent(new KeyboardEvent('keyup', { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+            }
+            const elapsedMs = performance.now() - start;
+            scene.events.off('input:keyPress', onKey);
+            return { elapsedMs, received };
+        }, keys);
+        expect(result.received).toEqual(keys);
+        expect(result.elapsedMs).toBeLessThan(1000);
         // the page is still responsive afterwards
         await waitForSpawnReady(page);
         // a free spot: on a phone the nine big objects cover any fixed point
@@ -78,12 +153,12 @@ test.describe('Performance budgets', () => {
     });
 
     for (const vp of [{ width: 1200, height: 800 }, { width: 375, height: 667 }]) {
-        test(`a tap responds in under 1s at ${vp.width}x${vp.height}`, async ({ page }) => {
+        test(`spawn-and-announce completes in under 1s at ${vp.width}x${vp.height}`, async ({ page }) => {
             await page.setViewportSize(vp);
             await enterSandbox(page);
-            const t = Date.now();
+            await instrumentSpawnDuration(page);
             await tapSpawn(page, 0.5, 0.5);
-            expect(Date.now() - t).toBeLessThan(1000);
+            expect(await spawnDuration(page)).toBeLessThan(1000);
         });
     }
 });

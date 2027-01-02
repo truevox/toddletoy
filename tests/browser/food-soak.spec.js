@@ -113,6 +113,8 @@ test.describe('Soak', () => {
                 }
             }
             if (step % 9 === 4) {
+                // Opportunistic during the randomized soak; the dedicated Bubbles
+                // spec deterministically verifies dropping a thing into an empty bubble.
                 const empty = (await bubbles(page)).filter((b) => !b.thing && b.r > 50 && b.y > 120);
                 const movers = (await things(page)).filter((o) => o.name === 'Basket' || o.name === 'Pizza');
                 if (empty.length && movers.length) {
@@ -196,7 +198,10 @@ test.describe('Soak', () => {
         expect(end.total + end.eaten + end.gone).toBe(placed + end.made);
         expect(used.blown, 'bubbles blown').toBeGreaterThan(0);
         expect(used.popped, 'bubbles popped').toBeGreaterThan(0);
-        for (const kind of ['into', 'dropped', 'tapped', 'moved', 'counted', 'marched']) expect(used[kind], kind).toBeGreaterThan(0);
+        // Empty-bubble drops are asserted deterministically in bubbles.spec.js;
+        // this soak records opportunistic `into` events without requiring one to
+        // occur under every viewport/timing combination.
+        for (const kind of ['dropped', 'tapped', 'moved', 'counted', 'marched']) expect(used[kind], kind).toBeGreaterThan(0);
         console.log('soak', JSON.stringify({ ...used, ...end }));
         await page.evaluate(() => window.appRoutes.getGameScene().resetToyState());
         await settle(page);

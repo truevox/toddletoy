@@ -75,6 +75,10 @@ test.describe('Speech', () => {
     test('a red star is "Estrella roja" in speech and caption, and captions highlight on boundaries', async ({ page }) => {
         await enterSandbox(page);
         await page.evaluate(async () => {
+            // Hold only the Spanish segment so the test can dispatch its boundary
+            // while that utterance is unquestionably active.
+            window.__speech.holdIndex = 1;
+            window.__speech.suppressBoundaryIndex = 1;
             const s = window.appRoutes.getGameScene();
             const things = await (await fetch('/things.json')).json();
             const star = things.shapes.find((x) => x.value === 'Star');
@@ -84,12 +88,38 @@ test.describe('Speech', () => {
             s.announceObject(s.objects[s.objects.length - 1], width / 2, height * 0.4);
         });
         expect(await captions(page)).toEqual([['Red Star', 'Estrella roja']]);
-        await expect.poll(() => spoken(page), { timeout: 10000 }).toEqual(['Red Star', 'Estrella roja']);
-        // while the Spanish utterance runs, the second word gets the gold tint from the boundary event
+        // Wait until the Spanish utterance is active, then deliver a deterministic
+        // word-boundary event. Polling a 120ms highlight window is inherently racy on CI.
+        await expect.poll(() => page.evaluate(() => window.__speech.utterances[1]?.started === true), { timeout: 10000 }).toBe(true);
+        await page.evaluate(() => {
+            const spanish = window.__speech.utterances[1].u;
+            if (typeof spanish.onboundary !== 'function') throw new Error('Spanish utterance has no boundary handler');
+            spanish.onboundary({ name: 'word', charIndex: 9 });
+            window.__speech.holdIndex = null;
+            window.__speech.suppressBoundaryIndex = null;
+        });
         await expect.poll(() => page.evaluate(() => {
-            const o = window.appRoutes.getGameScene().objects[0];
-            return o.allLanguageWords[1].words.map((w) => w.isTinted);
-        }), { timeout: 10000 }).toContain(true);
+            const s = window.appRoutes.getGameScene();
+            const o = s.objects[0];
+            const words = o.allLanguageWords[1].words;
+            const highlighter = s.speechManager.highlighter;
+            return {
+                lit: highlighter.lit,
+                colors: words.map(w => !!w.isTinted ||
+                    w.tintTopLeft === 0xffff00 || w.tintTopRight === 0xffff00 ||
+                    w.tintBottomLeft === 0xffff00 || w.tintBottomRight === 0xffff00 ||
+                    w.style?.color === '#ffff00' || w.style?.color === 'rgb(255, 255, 0)'),
+            };
+        }), { timeout: 5000, intervals: [10, 25, 50] }).toEqual({ lit: 1, colors: [false, true] });
+        await expect.poll(() => spoken(page), { timeout: 10000 }).toEqual(['Red Star', 'Estrella roja']);
+        await expect.poll(() => page.evaluate(() => {
+            const s = window.appRoutes.getGameScene();
+            return s.speechManager.highlighter.lit === -1 &&
+                s.objects[0].allLanguageWords[1].words.every(w =>
+                    w.tintTopLeft !== 0xffff00 && w.tintTopRight !== 0xffff00 &&
+                    w.tintBottomLeft !== 0xffff00 && w.tintBottomRight !== 0xffff00 &&
+                    w.style?.color !== '#ffff00');
+        }), { timeout: 5000 }).toBe(true);
     });
 
     test('tapping the object that is speaking does not queue a duplicate', async ({ page }) => {

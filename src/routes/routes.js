@@ -27,6 +27,9 @@ export class AppRoutes {
         this.magnetToy = null;
         this.marbleToy = null;
         this.sandToy = null;
+        this.buildingToy = null;
+        this.waterToy = null;
+        this.machineToy = null;
         this.parentExit = null; // hold-to-exit corner control, shown only on the sandbox toy
         // Cached GlobeToy class from lazy import (instance-scoped, not module-level)
         this._GlobeToyClass = null;
@@ -111,6 +114,21 @@ export class AppRoutes {
         this.router.addRoute('/sand', () => {
             if (!this.toyAccess.canOpen('sand')) { this.router.replace('/'); return; }
             this.showSandScreen();
+        });
+
+        this.router.addRoute('/building', () => {
+            if (!this.toyAccess.canOpen('building')) { this.router.replace('/'); return; }
+            this.showBuildingScreen();
+        });
+
+        this.router.addRoute('/water', () => {
+            if (!this.toyAccess.canOpen('water')) { this.router.replace('/'); return; }
+            this.showWaterScreen();
+        });
+
+        this.router.addRoute('/machine', () => {
+            if (!this.toyAccess.canOpen('machine')) { this.router.replace('/'); return; }
+            this.showMachineScreen();
         });
 
         // Admin: force-show config with admin flag
@@ -384,6 +402,57 @@ export class AppRoutes {
         }
     }
 
+    async showBuildingScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'building';
+        document.title = 'ToddleToy – Building Table';
+        try {
+            if (!this.buildingToy) {
+                const { BuildingTable } = await import('../toys/building/BuildingTable.js');
+                if (this.router.getCurrentRoute() !== '/building') return;
+                if (!this.buildingToy) this.buildingToy = new BuildingTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/building') this.buildingToy.show();
+        } catch (err) {
+            console.error('Building Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/building') this.router.replace('/');
+        }
+    }
+
+    async showWaterScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'water';
+        document.title = 'ToddleToy – Water Table';
+        try {
+            if (!this.waterToy) {
+                const { WaterTable } = await import('../toys/water/WaterTable.js');
+                if (this.router.getCurrentRoute() !== '/water') return;
+                if (!this.waterToy) this.waterToy = new WaterTable(this.router, this.configManager);
+            }
+            if (this.router.getCurrentRoute() === '/water') this.waterToy.show();
+        } catch (err) {
+            console.error('Water Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/water') this.router.replace('/');
+        }
+    }
+
+    async showMachineScreen() {
+        this.hideCurrentScreen();
+        this.currentScreen = 'machine';
+        document.title = 'ToddleToy – Machine Table';
+        try {
+            if (!this.machineToy) {
+                const { MachineTable } = await import('../toys/machine/MachineTable.js');
+                if (this.router.getCurrentRoute() !== '/machine') return;
+                if (!this.machineToy) this.machineToy = new MachineTable(this.router);
+            }
+            if (this.router.getCurrentRoute() === '/machine') this.machineToy.show();
+        } catch (err) {
+            console.error('Machine Table failed to load:', err);
+            if (this.router.getCurrentRoute() === '/machine') this.router.replace('/');
+        }
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
     hideCurrentScreen() {
         switch (this.currentScreen) {
@@ -431,6 +500,15 @@ export class AppRoutes {
                 break;
             case 'sand':
                 if (this.sandToy) this.sandToy.hide();
+                break;
+            case 'building':
+                if (this.buildingToy) this.buildingToy.hide();
+                break;
+            case 'water':
+                if (this.waterToy) this.waterToy.hide();
+                break;
+            case 'machine':
+                if (this.machineToy) this.machineToy.hide();
                 break;
         }
     }

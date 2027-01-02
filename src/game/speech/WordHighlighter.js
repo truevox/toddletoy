@@ -18,6 +18,7 @@ export class WordHighlighter {
         this.timers = [];
         this.wordDuration = 500;
         this.usingBoundaries = false;
+        this.originalColors = new WeakMap();
     }
 
     /** Begin a language segment: `words` are the caption Text objects. */
@@ -59,14 +60,26 @@ export class WordHighlighter {
         const word = this.words[index];
         this.lit = index;
         if (!word || !word.active) return;
-        word.setTint(0xffff00);
+        // Text tint is WebGL-only in Phaser; set the Text fill colour as well so
+        // the spoken word highlights on Canvas-rendered/mobile fallback devices.
+        if (typeof word.setColor === 'function') {
+            if (!this.originalColors.has(word)) this.originalColors.set(word, word.style?.color ?? '#ffffff');
+            word.setColor('#ffff00');
+        }
+        if (typeof word.setTint === 'function') word.setTint(0xffff00);
         const pm = this.scene.particleManager;
         if (pm && pm.createWordSparkleEffect) pm.createWordSparkleEffect(word, this.wordDuration);
     }
 
     unlight(index) {
         const word = this.words[index];
-        if (word && word.active && word.clearTint) word.clearTint();
+        if (word && word.active) {
+            if (word.clearTint) word.clearTint();
+            if (this.originalColors.has(word) && typeof word.setColor === 'function') {
+                word.setColor(this.originalColors.get(word));
+                this.originalColors.delete(word);
+            }
+        }
         if (this.lit === index) this.lit = -1;
     }
 
@@ -80,7 +93,7 @@ export class WordHighlighter {
         this.generation++;
         this.cancelTimers();
         const { obj, words } = this;
-        words.forEach(word => { if (word && word.active && word.clearTint) word.clearTint(); });
+        words.forEach((word, index) => this.unlight(index));
         if (obj && this.scene.particleManager && this.scene.particleManager.cleanupWordSparkles) {
             try {
                 this.scene.particleManager.cleanupWordSparkles(obj);

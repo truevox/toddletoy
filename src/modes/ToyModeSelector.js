@@ -135,6 +135,15 @@ export class ToyModeSelector {
             { mode: 'sand', emoji: '🏖️', title: 'Sand Table',
               desc: 'Draw in the sand, make hills and valleys, and roll balls down your slopes!',
               borderColor: '#E3B77F', bgColor: '#5a493d' },
+            { mode: 'building', emoji: '🧱', title: 'Building Table',
+              desc: 'Stack colorful blocks, build towers and bridges, then knock them down!',
+              borderColor: '#AECFBA', bgColor: '#354e57' },
+            { mode: 'water', emoji: '🌊', title: 'Water Table',
+              desc: 'Pour water, dig channels, build dams and float boats and ducks!',
+              borderColor: '#8DD9ED', bgColor: '#284e66' },
+            { mode: 'machine', emoji: '⚙️', title: 'Machine Table',
+              desc: 'Make gears turn, connect pulleys with belts, and power little machines!',
+              borderColor: '#D9B77C', bgColor: '#594b40' },
         ];
 
         cards.filter(({ mode }) => this.toyAccess.canOpen(mode)).forEach(({ mode, emoji, title, desc, borderColor, bgColor }) => {
@@ -276,6 +285,15 @@ export class ToyModeSelector {
                 break;
             case 'sand':
                 this.router.navigate('/sand');
+                break;
+            case 'building':
+                this.router.navigate('/building');
+                break;
+            case 'water':
+                this.router.navigate('/water');
+                break;
+            case 'machine':
+                this.router.navigate('/machine');
                 break;
         }
     }
