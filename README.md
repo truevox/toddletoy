@@ -184,8 +184,8 @@ Current Chrome, Edge, Safari and Firefox on desktop, Android and iOS/iPadOS. Aut
 
 ToddleToy is designed with child safety in mind:
 
-- **No ads or external links**: Children can't accidentally leave the app
-- **No data collection**: Everything stays on your device
+- **No ads or external links in toy play**: Optional links are in grown-up settings.
+- **Local play, no app-level play tracking**: Settings stay on the device. Hosting receives ordinary requests; browser speech providers may process label text. See the [configuration guide](docs/CONFIG-GUIDE.md#privacy--safety).
 - **PWA Installation**: Install as an app to prevent accidental exits
 - **Guided Access (iOS) / Screen Pinning (Android)**: Lock device to ToddleToy
 - **Age-appropriate content**: Carefully curated emojis and vocabulary
