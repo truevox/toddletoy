@@ -30,6 +30,15 @@ describe('Documentation Viewer', () => {
             });
         });
 
+        test('privacy guidance distinguishes local play, hosting, and browser speech', () => {
+            const content = documentationSections.map(section => section.content).join(' ');
+            expect(content).not.toMatch(/COPPA compliant|doesn't send any data to servers|no data collection|no ads or external links|works completely offline/i);
+            expect(content).toMatch(/hosting providers/i);
+            expect(content).toMatch(/remote voices may send label text/i);
+            expect(content).toMatch(/mute speech/i);
+            expect(content).toMatch(/grown-up settings/i);
+        });
+
         test('section IDs should be unique', () => {
             const ids = documentationSections.map(s => s.id);
             const uniqueIds = new Set(ids);

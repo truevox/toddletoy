@@ -17,6 +17,7 @@ This document tracks the structured implementation of the toddler-toy PWA follow
 - [ ] Parent-only purchase/restore, offline ownership, refunds and privacy review. Full existing Sandbox stays free; other independent toys may be paid. No tier within the Sandbox and no prompts to children.
 - [ ] Android signed release, DAL, physical QA, store declarations and closed test (issue #22).
 - [ ] PR #43: verify grown-up-only Family link on current twelve-table baseline, then promote after strict CI; physical device and child playtests remain under #40.
+- [x] Correct unsupported absolute privacy, speech/offline and compliance claims in parent help, guide and README; formal privacy notice, provider review and real-device validation remain open (#40, #22).
 
 
 ### ✅ Phase 13: Grid Mode Implementation (COMPLETED v1.0.35)

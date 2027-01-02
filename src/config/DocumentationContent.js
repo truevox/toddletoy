@@ -456,7 +456,7 @@ export const documentationSections = [
         <li>Settings persist across sessions (you don't need to reconfigure every time)</li>
         <li>Settings are device-specific (different devices can have different settings)</li>
         <li>Clearing browser data will reset settings to defaults</li>
-        <li>Works offline once installed as PWA</li>
+        <li>Play can work offline after the app and toy files have downloaded; speech may vary</li>
       </ul>
     `
   },
@@ -506,7 +506,7 @@ export const documentationSections = [
       <h2>Frequently Asked Questions</h2>
 
       <h3>Can I use ToddleToy without internet?</h3>
-      <p><strong>Yes!</strong> Once installed as a PWA, ToddleToy works completely offline. However, speech synthesis for new languages may require initial internet connection.</p>
+      <p><strong>Yes!</strong> After the app and toy files have downloaded, play can work offline. Speech availability depends on the browser, device and installed voices; remote voices may require internet.</p>
 
       <h3>How do I update settings later?</h3>
       <p>Visit <code>/admin</code> in your browser URL, or if skip-config is disabled, you'll see settings automatically. While playing, press and hold the small corner button in the top-right for 2 seconds to leave the toy and return to the toy selector.</p>
@@ -517,8 +517,8 @@ export const documentationSections = [
       <h3>Is ToddleToy safe for toddlers?</h3>
       <p>Yes! It's designed with safety in mind:</p>
       <ul>
-        <li>No ads or external links</li>
-        <li>No data collection</li>
+        <li>Toy play contains neither advertising nor external links; grown-up settings contain optional links</li>
+        <li>No child accounts or app-level play tracking; see Privacy &amp; Safety for hosting and speech details</li>
         <li>Age-appropriate content only</li>
         <li>Install as PWA + use Guided Access/Screen Pinning for maximum safety</li>
       </ul>
@@ -586,18 +586,20 @@ export const documentationSections = [
       <h3>Browser Compatibility</h3>
       <p>ToddleToy works best on:</p>
       <ul>
-        <li><strong>Mobile:</strong> Modern iOS Safari (iOS 12+), Android Chrome (Chrome 80+)</li>
+        <li><strong>Mobile:</strong> Current iOS Safari and Android Chrome; older versions have not been verified</li>
         <li><strong>Desktop:</strong> Chrome, Firefox, Safari, Edge (all current versions)</li>
-        <li><strong>Features:</strong> Speech synthesis requires internet on first use per language</li>
+        <li><strong>Features:</strong> Speech availability and internet requirements depend on the browser, device and selected voice</li>
       </ul>
 
       <h3>Privacy & Safety</h3>
       <ul>
-        <li><strong>No data collection:</strong> ToddleToy doesn't send any data to servers</li>
-        <li><strong>No accounts required:</strong> Everything works locally on your device</li>
+        <li><strong>Local play:</strong> Toy settings stay in browser storage. ToddleToy does not include app-level play tracking or advertising analytics.</li>
+        <li><strong>Hosting:</strong> Hosting providers receive ordinary requests when the app loads or updates, which may include IP addresses and browser information.</li>
+        <li><strong>Speech:</strong> ToddleToy uses browser/device speech synthesis, not microphone recording. Remote voices may send label text to the speech provider. Grown-ups can mute speech in settings.</li>
+        <li><strong>No accounts required:</strong> Current toy play does not require sign-in.</li>
         <li><strong>No ads:</strong> Clean, distraction-free experience</li>
-        <li><strong>No external links:</strong> Child can't accidentally leave the app</li>
-        <li><strong>COPPA compliant:</strong> No personal information collected</li>
+        <li><strong>External links:</strong> Optional links are in grown-up settings, not toy play. Use Guided Access or Screen Pinning to limit accidental exits.</li>
+        <li><strong>Privacy review:</strong> Hosting and speech-provider behavior must be considered separately; this help page is not a compliance certification.</li>
       </ul>
 
       <h3>Data Storage</h3>
@@ -606,7 +608,7 @@ export const documentationSections = [
         <li>Settings persist across sessions</li>
         <li>Settings are device-specific</li>
         <li>Clearing browser data will reset settings to defaults</li>
-        <li>Works offline once installed as PWA</li>
+        <li>Play can work offline after the app and toy files have downloaded; speech may vary</li>
       </ul>
     `
   }

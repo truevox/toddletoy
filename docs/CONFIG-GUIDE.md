@@ -885,20 +885,22 @@ All your settings are saved in your browser's local storage. This means:
 - Settings persist across sessions (you don't need to reconfigure every time)
 - Settings are device-specific (different devices can have different settings)
 - Clearing browser data will reset settings to defaults
-- Works offline once installed as PWA
+- Play can work offline after the app and toy files have downloaded; speech may vary
 
 ### Browser Compatibility
 ToddleToy works best on:
-- **Mobile**: Modern iOS Safari (iOS 12+), Android Chrome (Chrome 80+)
+- **Mobile**: Current iOS Safari and Android Chrome; older versions have not been verified
 - **Desktop**: Chrome, Firefox, Safari, Edge (all current versions)
-- **Features**: Speech synthesis requires internet on first use per language
+- **Features**: Speech availability and internet requirements depend on the browser, device and selected voice
 
 ### Privacy & Safety
-- **No data collection**: ToddleToy doesn't send any data to servers
-- **No accounts required**: Everything works locally on your device
+- **Local play**: Settings stay in browser storage. ToddleToy does not include app-level play tracking or advertising analytics.
+- **Hosting**: Hosting providers receive ordinary requests when the app loads or updates, which may include IP addresses and browser information.
+- **Speech**: Browser/device speech synthesis does not use the microphone; remote voices may send label text to the speech provider. Grown-ups can mute speech in settings.
+- **No accounts required**: Current toy play does not require sign-in.
 - **No ads**: Clean, distraction-free experience
-- **No external links**: Child can't accidentally leave the app (especially in installed PWA mode)
-- **COPPA compliant**: No personal information collected
+- **External links**: Optional links are in grown-up settings, not toy play. Use Guided Access or Screen Pinning to limit accidental exits.
+- **Privacy review**: Hosting and speech-provider behavior must be considered separately; this guide is not a compliance certification.
 
 ---
 
@@ -1010,7 +1012,7 @@ ToddleToy works best on:
 ## ❓ Frequently Asked Questions
 
 ### Can I use ToddleToy without internet?
-**Yes!** Once installed as a PWA, ToddleToy works completely offline. However, speech synthesis for new languages may require initial internet connection.
+**Yes!** After the app and toy files have downloaded, play can work offline. Speech availability depends on the browser, device and installed voices; remote voices may require internet.
 
 ### How do I update settings later?
 Visit `/admin` in your browser URL, or if skip-config is disabled, you'll see settings automatically.
@@ -1020,8 +1022,8 @@ Yes, but settings are global. You may want to adjust settings for each play sess
 
 ### Is ToddleToy safe for toddlers?
 Yes! It's designed with safety in mind:
-- No ads or external links
-- No data collection
+- No ads or external links in toy play; grown-up settings contain optional links
+- No child accounts or app-level play tracking; see Privacy & Safety for hosting and speech details
 - Age-appropriate content only
 - Install as PWA + use Guided Access/Screen Pinning for maximum safety
 
