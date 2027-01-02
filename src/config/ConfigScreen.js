@@ -105,6 +105,7 @@ export class ConfigScreen {
                         </label>
                     </div>
                     <button class="reset-undo-button" id="reset-undo-btn">Reset to Defaults</button>
+                    <p class="family-parent-link"><a href="https://bitstreambluffs.com/family/" target="_blank" rel="noopener noreferrer">For grown-ups: explore the Bitstream Family ↗</a></p>
                     <p class="config-data-credit"><a href="/atomic-catalog-notice.txt" target="_blank" rel="noopener">Atomic molecule data: ChEBI (CC BY 4.0)</a></p>
                 </footer>
             </div>

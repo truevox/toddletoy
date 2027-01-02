@@ -598,8 +598,8 @@
     color: #fff;
 }
 
-.config-data-credit { font-size: .85rem; margin: 16px 0 0; }
-.config-data-credit a { color: inherit; text-decoration: underline; }
+.family-parent-link, .config-data-credit { font-size: .85rem; margin: 16px 0 0; }
+.family-parent-link a, .config-data-credit a { color: inherit; text-decoration: underline; }
 
 .config-footer {
     position: relative;
